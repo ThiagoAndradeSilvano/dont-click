@@ -1545,7 +1545,8 @@ body.cave-mode {
 /* Janela de câmera responsiva que preenche a tela acompanhando o personagem! */
 .cave-stage-root {
   position: fixed;
-  left: clamp(232px, 19vw, 268px);
+  /* Largura fixa: a mochila abre por cima (z-index 48), não empurra o mapa */
+  left: 78px;
   right: 16px;
   top: clamp(54px, 8.8dvh, 68px);
   bottom: clamp(44px, 7.2dvh, 54px);
@@ -1554,11 +1555,6 @@ body.cave-mode {
   border-radius: 8px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9);
   overflow: hidden;
-  transition: left 0.22s ease;
-}
-
-body.cave-mode:has(.cave-inventory.bag-collapsed) .cave-stage-root {
-  left: 78px;
 }
 
 .cave-stage-root.shake-blast {
@@ -1831,7 +1827,8 @@ body.cave-mode:has(.cave-inventory.bag-collapsed) .cave-stage-root {
   width: clamp(208px, 17.5vw, 244px);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  /* Topo fixo: o botão da mochila não pula de lugar ao abrir/fechar */
+  justify-content: flex-start;
   color: #fff;
   font-size: 10px;
   pointer-events: none;
@@ -1883,12 +1880,19 @@ body.cave-mode:has(.cave-inventory.bag-collapsed) .cave-stage-root {
   grid-auto-rows: auto;
   align-items: stretch;
   gap: clamp(4px, 0.7dvh, 6px);
-  background: rgba(12, 12, 16, 0.94);
+  background: rgba(12, 12, 16, 0.96);
   border: 2px solid #3f3f46;
   border-radius: 8px;
   padding: clamp(5px, 0.9dvh, 8px);
   overflow: visible;
   pointer-events: auto;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+  animation: caveBagOpen 0.14s ease-out;
+}
+
+@keyframes caveBagOpen {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
 }
 
 .cave-inv-grid.compact-bag .cave-inv-item img {
@@ -1922,8 +1926,7 @@ body.cave-mode:has(.cave-inventory.bag-collapsed) .cave-stage-root {
 }
 
 @media (max-width: 900px) {
-  .cave-stage-root,
-  body.cave-mode:has(.cave-inventory.bag-collapsed) .cave-stage-root {
+  .cave-stage-root {
     left: 10px;
     right: 10px;
   }

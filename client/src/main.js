@@ -4136,14 +4136,12 @@ function renderCaveChapterScreen(savedCave = null, { justFell = false, justEarne
     vp.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${caveCamScale})`;
   }
 
+  // Mochila sempre entra fechada; aberta ela flutua POR CIMA do mapa (o mapa não encolhe nem pula de lugar)
   const invEl = document.getElementById('cave-inventory');
-  if (invEl && window.innerWidth <= 900) {
-    invEl.classList.add('bag-collapsed');
-  }
+  invEl?.classList.add('bag-collapsed');
   document.getElementById('cave-backpack-toggle')?.addEventListener('click', () => {
     playCheapBeep();
     invEl?.classList.toggle('bag-collapsed');
-    requestAnimationFrame(() => updateCaveCamera(true));
   });
 
   caveResizeHandler = () => updateCaveCamera(true);
