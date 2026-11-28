@@ -3664,3 +3664,33 @@ body.story-mode-2 {
 .pp-mini-walker.entering {
   z-index: 6;
 }
+
+/* Livro: a contracapa fica SÓ embaixo da página da direita (não estica pra esquerda no meio do giro).
+   Quem ocupa a esquerda é a própria capa aberta: couro na borda + guarda de papel colada por dentro. */
+.bk-base,
+.bk.closed .bk-base {
+  left: calc(50% - 2px);
+  transition: none;
+  border-radius: 3px 10px 10px 3px;
+}
+.bk-cover {
+  top: -10px;
+  height: calc(100% + 20px);
+  width: calc(50% + 12px);
+}
+.bk-back {
+  background: var(--bk-leather);
+}
+.bk-back::before {
+  content: '';
+  position: absolute;
+  inset: 10px 2px 10px 12px;
+  border-radius: 4px 0 0 4px;
+  background:
+    linear-gradient(270deg, rgba(60, 40, 20, 0.3) 0%, rgba(60, 40, 20, 0) 9%),
+    linear-gradient(180deg, #efe4c8 0%, #e4d5b2 100%);
+}
+.bk-back > * {
+  position: relative;
+  z-index: 1;
+}
