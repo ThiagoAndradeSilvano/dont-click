@@ -191,19 +191,14 @@ const TEIMOSO_VOICE_POOL = [
   {
     text: 'para de cutucar seu porra! quer que eu fique cutucando sua casa inteira também? ...não fode.',
     voiceUrl: '/voices/react_teimoso_4.mp3',
-    // Envelope real (14.84s): "para de cutucar" 0.44–1.40 → "seu porra" 2.00–3.18 → "quer que eu fique" 3.56–4.92
-    // → "cutucando sua casa inteira também" 5.30–8.24 → silêncio + bufada → "não fode" 10.82–11.68
+    // Envelope real (6.35s): "para de cutucar seu porra" 0.11–1.81 → "quer que eu fique…também?" 2.60–4.72 → "não fode" 5.58–6.06
     steps: [
-      { pause: 440 },
-      { text: 'para de cutucar ', durationMs: 960 },
-      { pause: 600 },
-      { text: 'seu porra! ', durationMs: 1180 },
-      { pause: 380 },
-      { text: 'quer que eu fique ', durationMs: 1360 },
-      { pause: 380 },
-      { text: 'cutucando sua casa inteira também? ', durationMs: 2940 },
-      { pause: 2580 },
-      { text: '...não fode.', durationMs: 860 },
+      { pause: 110 },
+      { text: 'para de cutucar seu porra! ', durationMs: 1700 },
+      { pause: 790 },
+      { text: 'quer que eu fique cutucando sua casa inteira também? ', durationMs: 2120 },
+      { pause: 860 },
+      { text: '...não fode.', durationMs: 480 },
     ],
   },
 ];
@@ -4730,24 +4725,26 @@ function renderCaveChapterScreen(savedCave = null, { justFell = false, justEarne
 }
 
 // Primeira vez que ele perde o controle: ele NÃO fez aquela mina nem aquela abertura de fada.
-// cave_intro_reacao.mp3 (6.35s) cravado no envelope real: grito 0.11–1.81 → fada/caverna 2.60–4.72 → "pera" 5.58–6.06.
-// Depois que a voz acaba ele fica quieto e DIGITA o resto, sem voz — o grito vira silêncio e a ficha cai no teclado.
+// cave_intro_reacao.mp3 (14.84s) cravado no envelope real: grito 0.40–1.40 → fada 2.00–3.20 → caverna 3.55–4.95
+// → disney/caralho 5.30–8.25 → silêncio → "pera" 9.80–10.10 → "não fiz isso" 10.85–11.70 → sussurro 12.00–14.50
 const CAVE_INTRO_REACTION = {
   voiceUrl: '/voices/cave_intro_reacao.mp3',
-  text: 'QUE PORRA É ESSA?! musiquinha de fada?! "caverna dos contos"?! ...pera. eu não fiz isso não, mano. eu não programei mina nenhuma aqui embaixo.',
+  text: 'QUE PORRA É ESSA?! musiquinha de fada?! "caverna dos contos"?! quem enfiou abertura da disney debaixo do meu porão, caralho?! ...pera. eu não fiz isso não, mano. eu não programei mina nenhuma aqui embaixo.',
   steps: [
-    { pause: 110 },
-    { text: 'QUE PORRA É ESSA?! ', durationMs: 1700 },
-    { pause: 790 },
-    { text: 'musiquinha de fada?! ', durationMs: 950 },
-    { pause: 50 },
-    { text: '"caverna dos contos"?! ', durationMs: 1120 },
-    { pause: 860 },
-    { text: '...pera. ', durationMs: 480 },
-    { pause: 1600 },
-    { text: 'eu não fiz isso não, mano. ', durationMs: 1500 },
-    { pause: 900 },
-    { text: 'eu não programei mina nenhuma aqui embaixo.', durationMs: 2100 },
+    { pause: 400 },
+    { text: 'QUE PORRA É ESSA?! ', durationMs: 1000 },
+    { pause: 600 },
+    { text: 'musiquinha de fada?! ', durationMs: 1200 },
+    { pause: 350 },
+    { text: '"caverna dos contos"?! ', durationMs: 1400 },
+    { pause: 350 },
+    { text: 'quem enfiou abertura da disney debaixo do meu porão, caralho?! ', durationMs: 2950 },
+    { pause: 1550 },
+    { text: '...pera. ', durationMs: 300 },
+    { pause: 750 },
+    { text: 'eu não fiz isso não, mano. ', durationMs: 850 },
+    { pause: 300 },
+    { text: 'eu não programei mina nenhuma aqui embaixo.', durationMs: 2500 },
   ],
   fallback: [
     'QUE PORRA É ESSA?!',
