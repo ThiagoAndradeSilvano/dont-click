@@ -1,6 +1,16 @@
 import './stories.css';
 import { BOOKS_META, openBookReaderModal, openFinalShelfModal, launchStory } from './stories/storyRegistry.js';
 import { createTroteScope, TROTE_RUNNERS } from './trote.js';
+import {
+  mountClutter,
+  syncClutter,
+  disposeClutter,
+  clutterOnClick,
+  clutterOnTax,
+  clutterAddMedal,
+  clutterAddCrumbs,
+  clutterSetSky,
+} from './clutter.js';
 
 const TOKEN_KEY = '_sys_ref';
 let currentStage = 'button';
@@ -692,6 +702,7 @@ function showUselessAchievement(customText) {
   el.className = 'achievement-toast';
   el.textContent = customText || USELESS_ACHIEVEMENTS[achIdx % USELESS_ACHIEVEMENTS.length];
   achIdx += 1;
+  if (currentUpgrades.includes('achievements')) clutterAddMedal();
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 3500);
 }
@@ -1048,6 +1059,7 @@ function clearTimers() {
   if (emberTimer) { clearInterval(emberTimer); emberTimer = null; }
   if (idleNudgeTimer) { clearTimeout(idleNudgeTimer); idleNudgeTimer = null; }
   if (activeTroteScope) { activeTroteScope.dispose(); activeTroteScope = null; }
+  disposeClutter();
   if (subsoloChatTimer) { clearInterval(subsoloChatTimer); subsoloChatTimer = null; }
   meltdownInactivityTimers.forEach((t) => clearTimeout(t));
   meltdownInactivityTimers = [];
@@ -1352,9 +1364,11 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
             )} / seg</div>
           </div>
 
-          <div class="box-button ${isGold ? 'vip-gold-btn' : ''}" id="clicker-button">
-            <div class="button">
-              <span>${btnLabel}</span>
+          <div class="btn-rig" id="btn-rig">
+            <div class="box-button ${isGold ? 'vip-gold-btn' : ''}" id="clicker-button">
+              <div class="button">
+                <span>${btnLabel}</span>
+              </div>
             </div>
           </div>
         </div>
@@ -1393,6 +1407,8 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
   });
 
   renderActiveShopTab();
+  // A bagunça: cada compra deixa uma tralha a mais na tela (client/src/clutter.js)
+  mountClutter(app, state);
   const shopListEl = document.getElementById('shop-list');
   if (shopListEl) shopListEl.scrollTop = prevShopScroll;
   if (prevPageScroll) window.scrollTo(0, prevPageScroll);
@@ -1413,6 +1429,7 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
           weatherSkyIdx += 1;
           const sky = document.getElementById('weather-sky');
           if (sky) sky.textContent = WEATHER_SKY[weatherSkyIdx % WEATHER_SKY.length];
+          clutterSetSky(WEATHER_SKY[weatherSkyIdx % WEATHER_SKY.length]);
         }
       }
     };
@@ -1592,6 +1609,7 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
     document.getElementById('cookie-blocker-alert')?.remove();
     isCookieOpen = false;
     if (bar) bar.style.display = 'none';
+    clutterAddCrumbs();
 
     cookieRespawnTimer = setTimeout(() => {
       const b = document.getElementById('cookie-bar');
@@ -1666,6 +1684,7 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
     if (currentUpgrades.includes('sound')) {
       playUpgradeClickSound();
     }
+    clutterOnClick();
     // "Mola de Sofá Velho": o botão volta quicando
     if (currentUpgrades.includes('click_plus_4')) {
       const cb = document.getElementById('clicker-button');
@@ -1684,6 +1703,7 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
     refreshShopAffordability();
 
     if (res.tax > 0) {
+      clutterOnTax();
       spawnFloatingNumber(x - 14, y - 18, `+${formatPts(res.grossGain)}`, 'gain');
       setTimeout(() => {
         spawnFloatingNumber(x + 10, y - 6, `-${formatPts(res.tax)} (${TAX_NAMES[Math.floor(Math.random() * TAX_NAMES.length)]})`, 'tax');
@@ -1791,17 +1811,45 @@ function renderActiveShopTab() {
         renderClickerScreen(res, { newlyBought: res.bought });
         if (res.stage === 'awakened_clicker') {
           if (res.allOwned) {
-            setOperatorRemark('pronto... 100%, botão dourado. acabou o jogo, beleza? tchau.', {
-              delayBefore: 220,
-              force: true,
-              voiceUrl: '/voices/clicker_100pct.mp3',
-              steps: [
-                { text: 'pronto... ', durationMs: 1650 },
-                { text: '100%, botão dourado. ', durationMs: 2100 },
-                { text: 'acabou o jogo, beleza? ', durationMs: 1450 },
-                { pause: 250 },
-                { text: 'tchau.', durationMs: 650 },
-              ],
+            // 100%: ele olha o lixão que a tela virou. Slot novo (clicker_100pct_v2.mp3) entra sozinho
+            // quando o arquivo existir; até lá toca a fala antiga do botão dourado.
+            probeVoiceExists('/voices/clicker_100pct_v2.mp3').then((hasV2) => {
+              if (hasV2) {
+                setOperatorRemark(
+                  'pronto. 100%. olha o estado da minha casa mano... pombo, ventilador, lan house, o sobrinho... tem cocô de pombo na minha tela cara. acabou o jogo. tchau.',
+                  {
+                    delayBefore: 220,
+                    force: true,
+                    voiceUrl: '/voices/clicker_100pct_v2.mp3',
+                    fitToAudio: true,
+                    steps: [
+                      { text: 'pronto. ', durationMs: 900 },
+                      { text: '100%. ', durationMs: 1000 },
+                      { pause: 350 },
+                      { text: 'olha o estado da minha casa mano... ', durationMs: 1900 },
+                      { text: 'pombo, ventilador, lan house, o sobrinho... ', durationMs: 2400 },
+                      { text: 'tem cocô de pombo na minha tela cara. ', durationMs: 2100 },
+                      { pause: 300 },
+                      { text: 'acabou o jogo. ', durationMs: 900 },
+                      { pause: 250 },
+                      { text: 'tchau.', durationMs: 600 },
+                    ],
+                  }
+                );
+                return;
+              }
+              setOperatorRemark('pronto... 100%, botão dourado. acabou o jogo, beleza? tchau.', {
+                delayBefore: 220,
+                force: true,
+                voiceUrl: '/voices/clicker_100pct.mp3',
+                steps: [
+                  { text: 'pronto... ', durationMs: 1650 },
+                  { text: '100%, botão dourado. ', durationMs: 2100 },
+                  { text: 'acabou o jogo, beleza? ', durationMs: 1450 },
+                  { pause: 250 },
+                  { text: 'tchau.', durationMs: 650 },
+                ],
+              });
             });
           } else if (res.remark) {
             setOperatorRemark(res.remark, { delayBefore: 250 });
@@ -1856,6 +1904,7 @@ function renderActiveShopTab() {
         if (currentUpgrades.includes('sound')) playCheapBeep();
         updatePointsAndCpsUI(res.points, res.cps);
         renderActiveShopTab();
+        syncClutter(res);
         if (res.remark && res.stage === 'awakened_clicker') {
           setOperatorRemark(res.remark, { delayBefore: 250 });
           flashCursorMood('thumb', 1800);
