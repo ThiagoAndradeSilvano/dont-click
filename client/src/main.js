@@ -1,5 +1,6 @@
 import './stories.css';
 import { BOOKS_META, openBookReaderModal, openFinalShelfModal, launchStory } from './stories/storyRegistry.js';
+import { createTroteScope, TROTE_RUNNERS } from './trote.js';
 
 const TOKEN_KEY = '_sys_ref';
 let currentStage = 'button';
@@ -21,6 +22,7 @@ let clockWidgetTimer = null;
 let emberTimer = null;
 let meltdownInactivityTimers = [];
 let idleNudgeTimer = null;
+let activeTroteScope = null;
 let subsoloChatTimer = null;
 let subsoloRaf = null;
 let caveRaf = null;
@@ -969,6 +971,7 @@ function clearTimers() {
   if (clockWidgetTimer) { clearInterval(clockWidgetTimer); clockWidgetTimer = null; }
   if (emberTimer) { clearInterval(emberTimer); emberTimer = null; }
   if (idleNudgeTimer) { clearTimeout(idleNudgeTimer); idleNudgeTimer = null; }
+  if (activeTroteScope) { activeTroteScope.dispose(); activeTroteScope = null; }
   if (subsoloChatTimer) { clearInterval(subsoloChatTimer); subsoloChatTimer = null; }
   meltdownInactivityTimers.forEach((t) => clearTimeout(t));
   meltdownInactivityTimers = [];
@@ -1039,6 +1042,67 @@ function renderInitialButtonScreen(buttonLabel = 'Botão') {
       }, 140);
     }
   });
+}
+
+// ============================================================================
+// CAP 0.5: O TROTE (mudo) — pegadinhas entre a 2ª queda do botão e o clicker (client/src/trote.js)
+// O servidor diz em qual etapa o jogador está; cada etapa vencida avisa /api/trote/advance.
+// ============================================================================
+const TROTE_CRASH_DELAY = { timeout: 1200, redirect: 260, reset: 140 };
+
+function renderTroteScreen(troteId) {
+  clearTimers();
+  if (!troteId) {
+    window.location.reload();
+    return;
+  }
+  const app = document.getElementById('app');
+  app.style.visibility = 'visible';
+
+  let finished = false;
+  const done = async () => {
+    if (finished) return;
+    finished = true;
+    const res = await apiPost('/api/trote/advance', { step: troteId });
+    if (!res) {
+      window.location.reload();
+      return;
+    }
+    if (!res.ok) {
+      // fora de sincronia (aba duplicada, F5 no meio): desenha a etapa que o servidor diz
+      if (res.stage === 'trote' && res.troteId) renderTroteScreen(res.troteId);
+      else window.location.reload();
+      return;
+    }
+    if (res.crash) {
+      // a página "cai" de novo: tela vazia, aba carregando, erro do navegador
+      clearTimers();
+      app.innerHTML = '';
+      document.body.className = '';
+      document.title = 'Carregando...';
+      setTimeout(() => renderFakeBrowserCrash({ awakening: false, variant: res.crash }), TROTE_CRASH_DELAY[res.crash] || 200);
+      return;
+    }
+    renderTroteScreen(res.troteId);
+  };
+
+  // Os bloquinhos originais viraram uma etapa do trote
+  if (troteId === 'bloquinhos') {
+    renderShapeTestScreen({ onDone: done });
+    return;
+  }
+
+  const runner = TROTE_RUNNERS[troteId];
+  if (!runner) {
+    done();
+    return;
+  }
+  currentStage = 'trote';
+  document.body.className = 'trote-mode';
+  resetFaviconAndTitle('naoclique');
+  const scope = createTroteScope();
+  activeTroteScope = scope;
+  runner({ app, scope, beep: playCheapBeep, done });
 }
 
 // ============================================================================
@@ -1698,7 +1762,7 @@ function renderActiveShopTab() {
 // ============================================================================
 // CAP 0.5: BLOQUINHOS DE ENCAIXAR (SECO, SEM COR, SEM 3D, SEM TEXTO — BEM PORCO!)
 // ============================================================================
-function renderShapeTestScreen() {
+function renderShapeTestScreen({ onDone = null } = {}) {
   clearTimers();
   currentStage = 'shape_test';
   document.body.className = 'shapes-mode';
@@ -1770,6 +1834,10 @@ function renderShapeTestScreen() {
     if (placedCount >= 3) {
       finished = true;
       await sleep(420);
+      if (onDone) {
+        onDone();
+        return;
+      }
       await apiPost('/api/complete-shapes');
       app.innerHTML = '';
       setTimeout(() => {
@@ -1817,8 +1885,40 @@ function renderShapeTestScreen() {
 // ============================================================================
 // TELA DE ERRO DO NAVEGADOR (Normal vs O DESPERTAR DELE AOS ~15 MIN!)
 // ============================================================================
+// Variações mudas do erro de conexão (o trote derruba a página de jeitos diferentes)
+const CRASH_VARIANTS = {
+  reset: {
+    title: 'Não é possível acessar esse site',
+    edgeTitle: 'Hmmm... não é possível acessar esta página',
+    desc: (h) => `A conexão com <strong>${h}</strong> foi redefinida.`,
+    hints: ['Verificar a conexão', 'Verificar o proxy e o firewall'],
+    code: 'ERR_CONNECTION_RESET',
+    ffTitle: 'A conexão foi reiniciada',
+    ffDesc: 'A conexão com o servidor foi redefinida durante o carregamento da página.',
+  },
+  timeout: {
+    title: 'Não é possível acessar esse site',
+    edgeTitle: 'Hmmm... não é possível acessar esta página',
+    desc: (h) => `<strong>${h}</strong> demorou muito para responder.`,
+    hints: ['Verificar a conexão', 'Verificar o proxy e o firewall', 'Executar o Diagnóstico de Rede do Windows'],
+    code: 'ERR_TIMED_OUT',
+    ffTitle: 'O tempo de conexão esgotou',
+    ffDesc: 'O servidor está demorando demais para responder.',
+  },
+  redirect: {
+    title: 'Esta página não está funcionando',
+    edgeTitle: 'Esta página não está funcionando no momento',
+    desc: (h) => `<strong>${h}</strong> redirecionou você muitas vezes.`,
+    hints: ['Excluir cookies', 'Verificar o proxy e o firewall'],
+    code: 'ERR_TOO_MANY_REDIRECTS',
+    ffTitle: 'A página não está redirecionando corretamente',
+    ffDesc: 'O servidor está redirecionando a requisição de um jeito que nunca vai terminar.',
+  },
+};
+
 function renderFakeBrowserCrash({
   awakening = false,
+  variant = 'reset',
   caughtCounting = false,
   crashClickCount = 9,
   totalClicks = 600,
@@ -1848,35 +1948,34 @@ function renderFakeBrowserCrash({
     </svg>
   `;
 
+  const V = CRASH_VARIANTS[variant] || CRASH_VARIANTS.reset;
+
   if (isFirefox && !awakening && !caughtCounting) {
     document.body.className = 'firefox-error-mode';
     app.innerHTML = `
       <div class="ff-wrapper">
-        <h1 class="ff-title">A conexão foi reiniciada</h1>
-        <p class="ff-desc">A conexão com o servidor foi redefinida durante o carregamento da página.</p>
+        <h1 class="ff-title">${V.ffTitle}</h1>
+        <p class="ff-desc">${V.ffDesc}</p>
         <button class="neterror-btn-reload" id="fake-reload-btn">Tentar novamente</button>
       </div>
     `;
   } else {
     document.body.className = 'native-error-mode';
-    const titleText = isEdge
-      ? 'Hmmm... não é possível acessar esta página'
-      : 'Não é possível acessar esse site';
+    const titleText = isEdge ? V.edgeTitle : V.title;
 
     app.innerHTML = `
       <div class="neterror-wrapper">
         ${sadPageSvg}
         <h1 class="neterror-title">${titleText}</h1>
-        <p class="neterror-desc">A conexão com <strong>${host}</strong> foi redefinida.</p>
+        <p class="neterror-desc">${V.desc(host)}</p>
         <div id="err-standard-hints">
           <p class="neterror-desc">Tente:</p>
           <ul class="neterror-list">
-            <li>Verificar a conexão</li>
-            <li>Verificar o proxy e o firewall</li>
+            ${V.hints.map((h) => `<li>${h}</li>`).join('')}
           </ul>
         </div>
         <div id="hijack-slot"></div>
-        <div class="neterror-code" id="err-code">ERR_CONNECTION_RESET</div>
+        <div class="neterror-code" id="err-code">${V.code}</div>
         <div class="neterror-actions">
           <button class="neterror-btn-reload" id="fake-reload-btn" ${awakening ? 'disabled' : ''}>Recarregar</button>
           <button class="neterror-btn-details" id="fake-details-btn">Detalhes</button>
@@ -2247,7 +2346,7 @@ function getLivingStageKey() {
 // Capítulos mudos (antes do despertar): a porta (botão/forminhas/erro) e o clicker burocrático
 function getMuteStageKey() {
   if (currentStage === 'mundane_clicker') return 'mute_clicker';
-  if (['button', 'crashed', 'shape_test'].includes(currentStage)) return 'mute_door';
+  if (['button', 'crashed', 'shape_test', 'trote'].includes(currentStage)) return 'mute_door';
   return null;
 }
 
@@ -2325,6 +2424,7 @@ const INTERACTIVE_SELECTOR = [
   '.box-button', '.shop-item', '.temp-hitbox', '.derpy-sun', '.screen-fly', '.mystery-box-floater',
   '.survey-popup', '.dumb-window', '.dumb-toast', '.dev-panel', '.cave-obj-btn', '.annoying-cookie-bar', '.terms-modal', '.sl-loading', '.lb-overlay',
   '.hijack-box', '.operator-feed',
+  '.tr-dialog', '.tr-cap', '.tr-dots', '.tr-tower', '.tr-blocks', '.hole-slot', '.tr-load',
 ].join(', ');
 
 // "Vazio" = fundo, parede, moldura: o alvo é o body/#app, um tile vazio da caverna,
@@ -5068,8 +5168,23 @@ const DEV_TREE = [
       ['dev_crash_1', '1.2 Erro da 1ª queda (Recarregar → loading)'],
       ['dev_crash_counting', '1.3 Erro "contando no dedinho"'],
       ['goto_page_1_button_2nd', '1.4 Botão 2ª vez (cai no 5º)'],
-      ['goto_page_2_shapes', '1.5 Formas secas de encaixar'],
-      ['dev_crash_shapes', '1.6 Erro pós-formas (→ clicker)'],
+    ],
+  },
+  {
+    cap: 'Cap. 1½ — O Trote (mudo)',
+    items: [
+      ['trote_foge', 'T1 Botão que foge, cai e espia'],
+      ['trote_multidao', 'T2 Multidão de botões (→ ERR_TIMED_OUT)'],
+      ['trote_carregando', 'T3 Carregando 99%'],
+      ['trote_certeza', 'T4 Tem certeza?'],
+      ['trote_captcha', 'T5 Captcha (→ ERR_TOO_MANY_REDIRECTS)'],
+      ['trote_parado', 'T6 Em manutenção (não mexe)'],
+      ['trote_bloquinhos', 'T7 Formas secas (bloquinhos)'],
+      ['trote_quadrado', 'T8 Tudo no buraco quadrado'],
+      ['trote_torre', 'T9 Torre de blocos'],
+      ['trote_pontos', 'T10 Ligue os pontos'],
+      ['trote_fim', 'T11 FIM falso + créditos'],
+      ['dev_crash_shapes', 'T✕ Erro final do trote (→ clicker)'],
     ],
   },
   {
@@ -5221,6 +5336,13 @@ function mountDevTestPanel() {
         renderFakeBrowserCrash({ awakening: false, ...opts });
         return;
       }
+      if (action.startsWith('trote_')) {
+        const step = action.slice(6);
+        const st = await apiPost('/api/_dev/action', { action: 'goto_trote', step });
+        if (window.location.pathname !== '/') window.history.replaceState(null, '', '/');
+        renderTroteScreen(st?.troteId || step);
+        return;
+      }
       if (action.startsWith('story_')) {
         const n = Number(action.split('_')[1]);
         const st = await apiPost('/api/_dev/action', { action: 'goto_page_8_cave_ready', upToBook: n - 1 });
@@ -5304,6 +5426,8 @@ async function init() {
 
   if (data.stage === 'mundane_clicker' || data.stage === 'awakened_clicker') {
     renderClickerScreen(data);
+  } else if (data.stage === 'trote') {
+    renderTroteScreen(data.troteId);
   } else if (data.stage === 'shape_test') {
     renderShapeTestScreen();
   } else if (data.stage === 'shitty_loading') {

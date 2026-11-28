@@ -19,7 +19,7 @@
 - **Pilares Inegociáveis:**
   1. **Psicologia Reversa & Sistema Onisciente:** Tudo o que o jogador tentar por instinto (`Ctrl+A`, botão direito, trocar de aba pro Google, ficar parado olhando pro nada, abrir o site no celular/4G só pra contar quantos cliques deu antes do erro) já tem reação prevista.
   2. **Enigmas Anti-IA (Pensamento Humano + Pesquisa Externa):** Nenhum puzzle deve ser resolvido só tirando print estático e jogando no ChatGPT. Usar tempo real (Morse piscando sem dica), física contínua (água escoando até o ralo + faíscas = vapor temporário no visor), pesquisa estilo *Don't Believe His Lies* (quarto do Hotel New Yorker de Tesla, Günter Schabowski em Berlim, Charles Perrault 1697, Kubrick, Orwell) e cruzamento de camadas.
-  3. **Mutação Visual Constante & Responsividade Total (`100dvh`):** HTML anos 90 cru → Falso Erro Nativo → Brinquedo Infantil → Clicker Burocrático → Incêndio → Janela Win98 → Porão 2D em Canvas → Caverna dos Contos (`follow-camera` responsiva + `WASD` + Lanterna + 6 Livros/Mundos Jogáveis + Estante Final). **Regra Inegociável:** TODAS as telas, capítulos, contos e modais DEVEM ser 100% responsivos (`100dvh`, `flex: 1; min-height: 0`, `clamp()`, zero barra de rolagem na página em notebooks `1366×768`/`1280×640`, `1080p` e mobile).
+  3. **Mutação Visual Constante & Responsividade Total (`100dvh`):** HTML anos 90 cru → Falso Erro Nativo → O Trote (botão fugindo, diálogos Win98, captcha, brinquedos de criança, FIM falso) → Clicker Burocrático → Incêndio → Janela Win98 → Porão 2D em Canvas → Caverna dos Contos (`follow-camera` responsiva + `WASD` + Lanterna + 6 Livros/Mundos Jogáveis + Estante Final). **Regra Inegociável:** TODAS as telas, capítulos, contos e modais DEVEM ser 100% responsivos (`100dvh`, `flex: 1; min-height: 0`, `clamp()`, zero barra de rolagem na página em notebooks `1366×768`/`1280×640`, `1080p` e mobile).
 
 ---
 
@@ -34,7 +34,7 @@ O coração do jogo inteiro é **o cara que fala pela tag `log` (e `[log]:` no c
   - Amargurado consigo mesmo, tudo o que ele queria era passar a eternidade dele em **paz e silêncio absoluto**, sem ninguém enchendo o saco.
   - Por isso ele montou várias **barreiras anti-curiosos** na porta do domínio:
     1. Um botão idiota anos 90 que derruba a conexão de propósito (9 cliques, depois 5 cliques);
-    2. Um teste humilhante de encaixar forminhas de bebê;
+    2. O trote: botão que foge, multidão de botões falsos, carregamento eterno, "tem certeza?", captcha impossível, manutenção que só anda se você ficar parado, forminhas de bebê (inclusive o buraco quadrado), torre, ligue-os-pontos e um FIM falso com créditos;
     3. Um *Fake Game* Clicker insuportável de ~20 minutos cheio de burocracia (aviso de cookie que trava a tela, barra que trava em 99%, papel de parede de creche no Paint, pombos e ventilador amarrado no mouse) pra pessoa achar que zerou um joguinho besta e **ir embora sozinha**.
 - **O Que o Jogador Acha Que Ele É Agora (Regra de Ouro):**
   - Nos capítulos atuais, **NÃO revele e NÃO dê dicas óbvias de que ele é uma mente clonada/IA ou cientista preso!**
@@ -85,8 +85,20 @@ Toda validação sensível de senhas/enigmas fica em `server/src/index.js`.
 ### Página 1 — Botão Inicial + Detector Psicológico de Contagem (`stage: 'button'`)
 - Tela branca anos 90 (`Botão`). Cai no **9º clique** (`ERR_CONNECTION_RESET`), ou `ERR_CONTANDO_NO_DEDINHO_9` se o `detectDeliberateCounting` pegar clique cadenciado (`340ms–1850ms`, `CV <= 0.23`). No reload, cai no **5º clique**.
 
-### Página 2 — Formas Secas de Encaixar (`stage: 'shape_test'`)
-- Zero cor, zero 3D e zero texto na tela inteira: apenas uma caixa preta chapada no fundo branco com 3 buracos tracejados (`◻ ◯ △`) e 3 peças cinzas → dispara 3ª queda (`post_shapes_crash`).
+### Página 2 — O Trote (`stage: 'trote'`, mudo, ~6 min) — `client/src/trote.js` + `trote.css`
+- Depois da 2ª queda do botão (as 2 primeiras quedas NÃO mudam), o site tenta de tudo pro visitante desistir e fechar a aba. **Zero `log`, zero voz**: só HTML anos 90 cru, caixas de sistema estilo Windows 98 e brinquedo de criança. O jogador tem que achar que o "jogo" é só isso. Ordem e validação no servidor (`TROTE_STEPS` + `POST /api/trote/advance {step}`; F5 recomeça a etapa atual; `crash` = a página cai de novo com erro do navegador + Recarregar):
+  1. `foge` — o botão foge do mouse (13 pulos; no celular foge do toque 6x), escorrega pra fora da tela, encolhe, cansa tremendo no canto; clicado, **despenca da página**; depois espia do rodapé e se esconde 2x.
+  2. `multidao` — 24 botões, só um se chama exatamente "Botão" (falsos: Botâo, Bolão, B0tão...). Falso some (os primeiros viram dois); achar o real de primeira embaralha tudo. → cai com **ERR_TIMED_OUT**.
+  3. `carregando` — barra trava em 99%, volta pra 31%, vai a 99,9999%, "Carregando o carregamento...", e o Cancelar abre um "Cancelando..." que termina em "Não foi possível cancelar.".
+  4. `certeza` — "Deseja continuar?" → "Tem certeza?" → "Tem certeza que tem certeza?" (botões trocam de lugar) → "Isso não poderá ser desfeito." → "Clique em Não para continuar." (Sim volta pro começo) → "Última chance de sair." com um "continuar" miudinho que foge 3x. Não/Sair/X = "Você já pode fechar esta aba." e um botãozinho num canto te devolve pro começo.
+  5. `captcha` — verificação genérica (sem marca de ninguém): botões / "sem nada" / "com um humano" = sempre "Tente novamente."; no fim a caixinha vira **"Sou um robô"** e aí passa. → cai com **ERR_TOO_MANY_REDIRECTS**.
+  6. `parado` — "Em manutenção. Volte em 00:20": o relógio **só anda se ninguém encostar em nada** (mouse/tecla/toque volta pra 00:20; depois de 45s só +4s; depois de 90s para de punir).
+  7. `bloquinhos` — as formas secas originais (`renderShapeTestScreen({ onDone })`).
+  8. `quadrado` — mesmos bloquinhos + estrela, mas **tudo só entra no buraco quadrado** (o círculo não entra no círculo).
+  9. `torre` — empilhar 3 blocos; grande em cima de pequeno balança e desaba de volta pra bandeja.
+  10. `pontos` — ligue os pontos 1→6→1; o contorno fecha e vira o próprio Botão.
+  11. `fim` — "FIM / Obrigado por jogar!", confete cinza, créditos (Direção — Botão... "Nenhum botão foi ferido durante as gravações. (um caiu)"), "Você já pode fechar esta aba." e **cena pós-créditos** (botãozinho no canto). → cai com ERR_CONNECTION_RESET → Recarregar abre o clicker.
+- Erros variados em `renderFakeBrowserCrash({ variant: 'reset' | 'timeout' | 'redirect' })` (`CRASH_VARIANTS`, Chrome/Edge/Firefox). DEV: capítulo "Cap. 1½ — O Trote" com cada etapa (`goto_trote` + `step`). Aba: `mute_door`.
 
 ### Página 3 — O Fake Game Mudo de ~20 Minutos (`stage: 'mundane_clicker'`)
 - Sem `log` ainda. Abas `⚙️ Automação` (6 geradores repetíveis: Dedo Terceirizado, Pombo, Ventilador no Mouse, Sobrinho, Macro Excel, Lan House 2007) e `🛠️ Melhorias` (16 upgrades: som xoxo, barra 99%, Tema Creche + Sol, Cookie Banner bloqueante a cada 45s, Barra de Pesquisa, Tarifa x2, Clima `23°C` + Relógio, Conquistas, Contrato com receita de bolo e botão fujão, etc.) + eventos a cada 38s (Mosca, Pesquisa nota 10, Caixa Rara de +1 pt).

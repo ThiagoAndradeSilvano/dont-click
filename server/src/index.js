@@ -230,6 +230,7 @@ function normalizePlayer(player) {
     'button_crashed_1',
     'button_2',
     'button_crashed_2',
+    'trote',
     'shape_test',
     'post_shapes_crash',
     'mundane_clicker',
@@ -241,6 +242,7 @@ function normalizePlayer(player) {
     'cave_escaped',
   ];
   if (!validStages.includes(player.stage)) player.stage = 'button';
+  if (typeof player.troteStep !== 'number' || player.troteStep < 0 || player.troteStep >= TROTE_STEPS.length) player.troteStep = 0;
   if (typeof player.sessionClicks !== 'number') player.sessionClicks = 0;
   if (typeof player.crashes !== 'number') player.crashes = 0;
   if (typeof player.firstCrashClicks !== 'number') player.firstCrashClicks = 9;
@@ -440,6 +442,8 @@ function buildClientPayload(player) {
   return {
     token: player.id,
     stage: player.stage,
+    troteStep: player.troteStep,
+    troteId: player.stage === 'trote' ? TROTE_STEPS[player.troteStep]?.id || null : null,
     totalClicks: player.clicks,
     points: Math.floor(player.points * 10) / 10,
     cps: computeTotalCps(player),
@@ -458,6 +462,26 @@ function buildClientPayload(player) {
   };
 }
 
+// ============================================================================
+// O TROTE (Cap. 1, mudo): depois da 2ª queda do botão, ~6 min de pegadinhas sem uma palavra dele.
+// É mais uma barreira anti-curioso: o site tenta de tudo pro visitante desistir e fechar a aba.
+// Cada etapa termina com ação do jogador; `crash` = a página "cai" de novo (erro falso + Recarregar).
+// A ordem vive aqui no servidor: o cliente só avança a etapa em que o servidor diz que ele está.
+// ============================================================================
+const TROTE_STEPS = [
+  { id: 'foge' },                          // o botão foge do mouse, cai da página e espia do rodapé
+  { id: 'multidao', crash: 'timeout' },    // 24 botões, só um é o "Botão" de verdade
+  { id: 'carregando' },                    // barra que trava em 99%, volta, carrega o carregamento
+  { id: 'certeza' },                       // "Deseja continuar?" → "Tem certeza?" → ...
+  { id: 'captcha', crash: 'redirect' },    // verificação humana impossível até admitir ser robô
+  { id: 'parado' },                        // "em manutenção": o relógio só anda se você não mexer em nada
+  { id: 'bloquinhos' },                    // as formas secas originais
+  { id: 'quadrado' },                      // tudo só entra no buraco quadrado
+  { id: 'torre' },                         // empilhar 3 blocos (do maior pro menor)
+  { id: 'pontos' },                        // ligue os pontos 1→6 e o desenho vira o botão
+  { id: 'fim', crash: 'reset' },           // FIM falso com créditos e cena pós-créditos
+];
+
 // Sessão / Reload — Máquina de Estados 100% imune a cliques rápidos extras!
 // Fluxo exato:
 // 1) 'button' (9 cliques) -> 'button_crashed_1'
@@ -472,12 +496,13 @@ app.post('/api/session', (req, res) => {
 
   if (player.stage === 'button_crashed_1') {
     player.stage = 'button_2';
-  } else if (player.stage === 'button_crashed_2') {
-    player.stage = 'shape_test';
+  } else if (player.stage === 'button_crashed_2' || (player.stage === 'button' && player.crashes >= 2)) {
+    // Depois da 2ª queda começa o trote (antes ia direto pros bloquinhos, que agora são uma etapa dele)
+    player.stage = 'trote';
+    player.troteStep = 0;
+    player.troteStartedAt = new Date().toISOString();
   } else if (player.stage === 'button' && player.crashes === 1) {
     player.stage = 'button_2';
-  } else if (player.stage === 'button' && player.crashes >= 2) {
-    player.stage = 'shape_test';
   } else if (player.stage === 'post_shapes_crash') {
     player.stage = 'mundane_clicker';
     if (!player.clickerStartedAt) player.clickerStartedAt = new Date().toISOString();
@@ -485,6 +510,34 @@ app.post('/api/session', (req, res) => {
 
   saveDb(db);
   return res.json(buildClientPayload(player));
+});
+
+// Avança uma etapa do trote. O cliente diz qual etapa terminou; se não for a atual, nada muda
+// (F5 no meio, aba duplicada, clique fantasma). Etapa com `crash` faz a página "cair" de novo.
+app.post('/api/trote/advance', (req, res) => {
+  const { db, player } = resolvePlayer(req, res, req.body);
+  if (player.stage !== 'trote') return res.json({ ok: false, stage: player.stage });
+  const cur = TROTE_STEPS[player.troteStep];
+  if (!cur || String(req.body?.step || '') !== cur.id) {
+    return res.json({ ok: false, stage: player.stage, troteStep: player.troteStep, troteId: cur?.id });
+  }
+  const isLast = player.troteStep >= TROTE_STEPS.length - 1;
+  if (isLast) {
+    // Fim do trote: cai igual aos bloquinhos caíam antes, e o próximo Recarregar abre o clicker
+    player.stage = 'post_shapes_crash';
+    player.crashes += 1;
+    player.troteFinishedAt = new Date().toISOString();
+  } else {
+    player.troteStep += 1;
+  }
+  saveDb(db);
+  res.json({
+    ok: true,
+    stage: player.stage,
+    crash: cur.crash || null,
+    troteStep: player.troteStep,
+    troteId: isLast ? null : TROTE_STEPS[player.troteStep].id,
+  });
 });
 
 // Conclusão dos bloquinhos -> Erro normal -> próximo F5 abre o Clicker!
@@ -1254,6 +1307,7 @@ const STAGE_ORDER = [
   'button_crashed_1',
   'button_2',
   'button_crashed_2',
+  'trote',
   'shape_test',
   'post_shapes_crash',
   'mundane_clicker',
@@ -1537,6 +1591,19 @@ if (process.env.NODE_ENV !== 'production') {
       cleanBase();
       player.stage = 'post_shapes_crash';
       player.crashes = 3;
+      player.clicks = 14;
+      player.upgrades = [];
+      player.generators = {};
+      player.points = 0;
+    } else if (action === 'goto_trote') {
+      // DEV: cai direto numa etapa do trote (por id ou índice)
+      cleanBase();
+      const want = String(req.body?.step ?? '0');
+      const idx = TROTE_STEPS.findIndex((t) => t.id === want);
+      player.stage = 'trote';
+      player.troteStep = idx >= 0 ? idx : Math.max(0, Math.min(TROTE_STEPS.length - 1, Number(want) || 0));
+      player.troteStartedAt = new Date().toISOString();
+      player.crashes = 2;
       player.clicks = 14;
       player.upgrades = [];
       player.generators = {};
