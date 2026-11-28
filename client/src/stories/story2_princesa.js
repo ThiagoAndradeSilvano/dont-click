@@ -237,7 +237,12 @@ export function runStory2Princesa({
     // Atualiza retrato caso mude o humor (normal/happy/angry)
     const portraitSlot = document.getElementById('s2-actor-slot');
     if (portraitSlot && portraitSlot.dataset.actor) {
-      portraitSlot.innerHTML = renderCharacterCutout(portraitSlot.dataset.actor, mood);
+      // troca só o desenho: pontos clicáveis dentro do personagem (coleira do dragão) continuam lá
+      const oldCut = portraitSlot.querySelector(':scope > .s2-cutout-wrap');
+      if (oldCut) oldCut.outerHTML = renderCharacterCutout(portraitSlot.dataset.actor, mood);
+      else portraitSlot.insertAdjacentHTML('afterbegin', renderCharacterCutout(portraitSlot.dataset.actor, mood));
+      const sub = portraitSlot.querySelector('.s2-actor-sub');
+      if (sub) sub.style.setProperty('--y', mood === 'happy' ? '49%' : '57%');
     }
     bubbleTimer = setTimeout(() => {
       b.classList.remove('visible');
@@ -643,19 +648,26 @@ export function runStory2Princesa({
     if (room === 'dragon') {
       return `
         <div class="s2-stage-room s2-bg-dragon" style="--s2-scene:url('/story2/scenes/dragon.webp');">
-          <button type="button" class="s2-stage-prop" data-stage-act="curtain" style="left:10%; top:38px;" ${st.curtainOpened ? 'disabled' : ''}>
-            <span class="s2-prop-emoji">${st.curtainOpened ? '🪟' : ' drapes' ? '🧱' : '🪟'}</span>
-            <span class="s2-prop-tag">${st.curtainOpened ? 'Janela Aberta ✓' : 'Cortina Empoada'}</span>
-          </button>
+          <div class="s2-artboard">
+            <span class="s2-glow" style="--x:50%; --y:9%; --s:42%; animation-duration:5.5s;"></span>
+            <span class="s2-glow s2-glow-fire" style="--x:91%; --y:28%; --s:15%;"></span>
+            <span class="s2-glow s2-glow-fire" style="--x:3%; --y:55%; --s:13%; animation-delay:-0.8s;"></span>
+            <span class="s2-glow s2-glow-pink" style="--x:26%; --y:48%; --s:11%; animation-duration:3.2s;"></span>
+            ${st.curtainOpened ? '<span class="s2-glow s2-glow-cold s2-window-light" style="--x:15%; --y:28%; --s:34%;"></span>' : ''}
+
+            <!-- a cortina É a cortina de veludo empoeirada pintada na janelinha do castelo -->
+            <button type="button" class="s2-art-hotspot ${st.curtainOpened ? 'checked' : ''}" data-stage-act="curtain" style="--x:5%; --y:9%; --w:18%; --h:35%;" title="${st.curtainOpened ? 'Janela aberta' : 'Cortina empoeirada'}" ${st.curtainOpened ? 'disabled' : ''}>
+              <span class="s2-hotspot-tag">${st.curtainOpened ? '🪟 Janela Aberta ✓' : 'Cortina Empoada'}</span>
+            </button>
+          </div>
 
           <div class="s2-actor-hitbox" id="s2-actor-slot" data-actor="dragao" data-stage-act="dragon" style="left:36%; bottom:6px;" title="Clicar no Dragão com item equipado">
             ${renderCharacterCutout('dragao', st.dragonAsleep ? 'happy' : st.actorMood)}
+            <!-- a placa #0x2F é a da coleira NO PESCOÇO dele (dormindo ele encolhe e a placa sobe) -->
+            <button type="button" class="s2-actor-sub ${st.collarInspected ? 'checked' : ''}" data-stage-act="collar" style="--x:30%; --y:${(st.dragonAsleep ? 'happy' : st.actorMood) === 'happy' ? 49 : 57}%; --w:29%; --h:14%;" title="Ler a placa da coleira">
+              <span class="s2-hotspot-tag">🏷️ Coleira de Latão ${st.collarInspected ? '✓' : ''}</span>
+            </button>
           </div>
-
-          <button type="button" class="s2-stage-prop" data-stage-act="collar" style="right:13%; bottom:28px;">
-            <span class="s2-prop-emoji">🏷️</span>
-            <span class="s2-prop-tag">Coleira de Latão ${st.collarInspected ? '✓' : ''}</span>
-          </button>
         </div>
       `;
     }
@@ -1176,7 +1188,11 @@ export function runStory2Princesa({
 
     // Bind de todos os objetos/personagens clicáveis direto dentro do palco!
     canvas.querySelectorAll('[data-stage-act]').forEach((el) => {
-      el.addEventListener('click', () => handleStageAction(el.getAttribute('data-stage-act')));
+      // stopPropagation: um ponto clicável DENTRO do personagem (ex.: coleira do dragão) não dispara o personagem junto
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        handleStageAction(el.getAttribute('data-stage-act'));
+      });
     });
 
     if (st.room === 'tavern') {

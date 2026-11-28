@@ -2046,6 +2046,48 @@ body.story-mode-2 {
   font-weight: bold;
   pointer-events: none;
 }
+/* ponto clicável DENTRO do recorte do personagem (ex.: placa da coleira do dragão) */
+.s2-actor-sub {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  background: transparent;
+  border: 2px dashed transparent;
+  border-radius: 10px;
+  padding: 0;
+  cursor: inherit;
+  z-index: 2;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.s2-actor-sub:hover,
+.s2-actor-sub:focus-visible {
+  border-color: rgba(253, 224, 71, 0.95);
+  background: radial-gradient(ellipse at 50% 50%, rgba(253, 224, 71, 0.25), transparent 75%);
+  box-shadow: 0 0 16px rgba(253, 224, 71, 0.55);
+}
+.s2-actor-sub .s2-hotspot-tag {
+  top: auto;
+  bottom: 100%;
+  translate: -50% -4px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.s2-actor-sub:hover .s2-hotspot-tag,
+.s2-actor-sub:focus-visible .s2-hotspot-tag,
+.s2-actor-sub.checked .s2-hotspot-tag {
+  opacity: 1;
+}
+.s2-art-hotspot:disabled {
+  cursor: default;
+}
+/* janela do dragão aberta: entra luz fria e ela "respira" devagar */
+.s2-window-light {
+  animation-duration: 6s;
+  opacity: 0.9;
+}
+
 /* objeto colado na cortina direita: etiqueta sai pela esquerda */
 .s2-tag-left .s2-hotspot-tag {
   left: auto;
