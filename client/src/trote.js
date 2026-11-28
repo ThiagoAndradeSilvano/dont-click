@@ -898,6 +898,8 @@ async function stepFim({ app, scope, beep, done }) {
   document.title = 'naoclique — fim';
   await scope.wait(5200);
   app.querySelector('#tr-close')?.classList.add('on');
+  // o risquinho do botão caído só aparece 5s depois do "pode fechar a aba"
+  await scope.wait(5000);
 
   // O botão que caiu na 1ª pegadinha: deitado embaixo da página, só um risquinho aparecendo
   end.insertAdjacentHTML(
