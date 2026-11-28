@@ -2852,3 +2852,49 @@ body:not(.clicker-mode) #dumb-toast-stack,
 body:not(.clicker-mode) .survey-popup {
   display: none !important;
 }
+
+/* ===== UPGRADES INÚTEIS DO CLICKER (efeitos extras) ===== */
+/* "Mola de Sofá Velho": o botão volta quicando (usa `scale` pra não brigar com o :active) */
+#clicker-button.sofa-boing {
+  animation: sofaBoing 0.42s ease-out;
+}
+@keyframes sofaBoing {
+  0% { scale: 1 1; }
+  30% { scale: 1.12 0.86; }
+  55% { scale: 0.93 1.09; }
+  75% { scale: 1.04 0.97; }
+  100% { scale: 1 1; }
+}
+/* "Tema Creche Premium": o sol pisca */
+.derpy-sun .sun-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sunBlink 5.5s infinite;
+}
+@keyframes sunBlink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+/* "Café Requentado": caneca soltando fumacinha no placar */
+.coffee-mug {
+  position: relative;
+  display: inline-block;
+  font-size: 13px;
+}
+.coffee-mug::after {
+  content: '~';
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  font-size: 11px;
+  color: #aaa;
+  animation: coffeeSteam 2.2s ease-in-out infinite;
+}
+@keyframes coffeeSteam {
+  0% { opacity: 0; translate: -50% 4px; }
+  40% { opacity: 1; }
+  100% { opacity: 0; translate: -30% -6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #clicker-button.sofa-boing, .derpy-sun .sun-blink, .coffee-mug::after { animation: none; }
+}

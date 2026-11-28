@@ -835,7 +835,11 @@ async function stepPontos({ app, scope, beep, done }) {
 }
 
 // ----------------------------------------------------------------------------
-// 11) FIM — fim de jogo falso, créditos, e cena pós-créditos
+// 11) FIM — fim de jogo falso, créditos... e um silêncio comprido de "acabou mesmo".
+// A cena pós-créditos existe, mas está escondida: um texto branco no branco (só aparece
+// selecionando, ou se a pessoa ficar MUITO tempo ali) e o próprio botão que caiu da página
+// na 1ª pegadinha, deitado no rodapé, aparecendo só como um risquinho. Achou, ele sobe,
+// as letras do FIM despencam e a tela fica igualzinha ao começo do jogo. Um botão. Clica.
 // ----------------------------------------------------------------------------
 const CREDITS = [
   'naoclique.net',
@@ -850,10 +854,12 @@ const CREDITS = [
   'Bolão',
   'Botâo',
   'Um círculo que não entrou no círculo',
+  'Bloco grande (não aceitou ficar embaixo)',
   '',
   'Carregamento — 99%',
   'Captcha — um robô',
   'Relógio — parado',
+  'Cena pós-créditos — sim',
   '',
   'Nenhum botão foi ferido durante as gravações.',
   '(um caiu)',
@@ -867,22 +873,97 @@ async function stepFim({ app, scope, beep, done }) {
     () =>
       `<i class="tr-conf" style="left:${rand(0, 100).toFixed(1)}%; animation-delay:${rand(0, 2.6).toFixed(2)}s; animation-duration:${rand(2.6, 4.2).toFixed(2)}s; --rot:${rand(-200, 200).toFixed(0)}deg"></i>`,
   ).join('');
+  const letters = ['F', 'I', 'M'].map((l) => `<span class="tr-fim-l">${l}</span>`).join('');
   app.innerHTML = `
-    <div class="tr-stage tr-center tr-end">
+    <div class="tr-stage tr-center tr-end" id="tr-end">
       <div class="tr-conf-layer">${confetti}</div>
-      <h1 class="tr-fim">FIM</h1>
-      <p class="tr-fim-sub">Obrigado por jogar!</p>
+      <h1 class="tr-fim">${letters}</h1>
+      <p class="tr-fim-sub tr-drop">Obrigado por jogar!</p>
       <div class="tr-credits" id="tr-credits" hidden><div class="tr-credits-roll">${CREDITS.map((c) => `<p>${c || '&nbsp;'}</p>`).join('')}</div></div>
+      <p class="tr-hidden-ink tr-drop" id="tr-ink" aria-hidden="true">a cena pós-créditos ficou onde o botão caiu.</p>
+      <p class="tr-fim-close tr-drop" id="tr-close">Você já pode fechar esta aba.</p>
     </div>`;
+  const end = app.querySelector('#tr-end');
   beep();
   await scope.wait(3200);
   const credits = app.querySelector('#tr-credits');
   credits.hidden = false;
   await scope.wait(16500);
-  app.querySelector('.tr-end')?.classList.add('tr-end-fade');
+
+  // Os créditos somem, o confete acaba. Fica só o FIM. E fica. E fica.
+  credits.classList.add('tr-gone');
+  end.querySelector('.tr-conf-layer')?.remove();
   await scope.wait(900);
-  // "pode fechar a aba"... e depois dos créditos, a cena escondida
-  await closeTabScreen(app, scope, beep, { corner: 'br', after: 6000 });
+  credits.hidden = true;
+  document.title = 'naoclique — fim';
+  await scope.wait(5200);
+  app.querySelector('#tr-close')?.classList.add('on');
+
+  // O botão que caiu na 1ª pegadinha: deitado embaixo da página, só um risquinho aparecendo
+  end.insertAdjacentHTML(
+    'beforeend',
+    `<div class="tr-fallen-hit" id="tr-fallen-hit"></div>${btnHtml('Botão', 'id="tr-fallen"')}`,
+  );
+  const fallen = end.querySelector('#tr-fallen');
+  const hit = end.querySelector('#tr-fallen-hit');
+  fallen.classList.add('tr-fallen');
+
+  // Quem fica parado olhando pro FIM tempo demais começa a ver a tinta branca
+  const ink = app.querySelector('#tr-ink');
+  let found = false;
+  const hint = (fn, ms) => scope.later(() => { if (!found) fn(); }, ms);
+  hint(() => { document.title = 'naoclique — fim.'; }, 30000);
+  hint(() => ink?.classList.add('tr-ink-1'), 50000);
+  hint(() => { document.title = 'naoclique — fim?'; }, 75000);
+  hint(() => ink?.classList.add('tr-ink-2'), 100000);
+  hint(() => fallen.classList.add('tr-fallen-hint'), 130000);
+
+  // 1º toque: ele espia e se esconde de novo. 2º: ele sobe.
+  await new Promise((resolve) => {
+    let pokes = 0;
+    let busy = false;
+    const poke = () => {
+      if (busy) return;
+      pokes += 1;
+      beep();
+      if (pokes === 1) {
+        busy = true;
+        fallen.classList.add('tr-fallen-peek');
+        scope.later(() => {
+          fallen.classList.remove('tr-fallen-peek');
+          busy = false;
+        }, 1500);
+        return;
+      }
+      resolve();
+    };
+    scope.on(hit, 'click', poke);
+    scope.on(fallen, 'click', poke);
+  });
+
+  // Cena pós-créditos
+  found = true;
+  hit.remove();
+  fallen.classList.remove('tr-fallen-peek', 'tr-fallen-hint');
+  fallen.classList.add('tr-fallen-up');
+  await scope.wait(900);
+  const drops = [...end.querySelectorAll('.tr-fim-l'), ...end.querySelectorAll('.tr-drop')];
+  for (const el of drops) {
+    el.style.setProperty('--rot', `${rand(-70, 70).toFixed(0)}deg`);
+    el.classList.add('tr-letter-fall');
+    beep();
+    await scope.wait(rand(380, 620));
+  }
+  await scope.wait(900);
+  end.querySelector('.tr-fim')?.remove();
+  drops.forEach((el) => el.remove());
+  fallen.classList.add('tr-fallen-center');
+  document.title = 'naoclique';
+  await scope.wait(1300);
+
+  // Tela branca, um botão no meio. Igualzinho ao começo.
+  await new Promise((r) => scope.on(fallen, 'click', r, { once: true }));
+  beep();
   done();
 }
 

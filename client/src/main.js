@@ -528,6 +528,33 @@ function playCollapseRumble() {
   } catch {}
 }
 
+// "Som de Botão (Grátis*)": de vez em quando o pi sai errado (buzina de palhaço murcha)
+let cheapSoundClicks = 0;
+function playUpgradeClickSound() {
+  cheapSoundClicks += 1;
+  if (cheapSoundClicks % 23 !== 0) {
+    playCheapBeep();
+    return;
+  }
+  try {
+    const ctx = ensureAudio();
+    [0, 0.13].forEach((t, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(i ? 233 : 311, ctx.currentTime + t);
+      osc.frequency.exponentialRampToValueAtTime(i ? 150 : 260, ctx.currentTime + t + 0.12);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.setValueAtTime(0.05, ctx.currentTime + t);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.12);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + t);
+      osc.stop(ctx.currentTime + t + 0.13);
+    });
+  } catch {}
+}
+
 function playErrorBuzzer() {
   try {
     const ctx = ensureAudio();
@@ -603,11 +630,60 @@ function checkCookieBlock() {
 const USELESS_ACHIEVEMENTS = [
   '🏅 Conquista: Olhou para a Tela',
   '🏅 Conquista: Moveu o Dedo Indicador',
+  '🏅 Conquista: Leu uma Conquista',
   '🏅 Conquista: Gerente de Pombos Nível 1',
+  '🏅 Conquista: Piscou',
   '🏅 Conquista: Cidadão Obediente aos Cookies',
+  '🏅 Conquista: Respirou (opcional)',
   '🏅 Conquista: Zero Produtividade Atingida',
+  '🏅 Conquista: Ganhou uma Conquista',
+  '🏅 Conquista: Quase Fechou a Aba',
   '🏅 Conquista: Investidor de Pontos Imaginários',
+  '🏅 Conquista: Aceitou Cookies sem Ler',
+  '🏅 Conquista: Pombo do Mês',
+  '🏅 Conquista: Ainda Aqui',
 ];
+
+// "Multiplicador Corporativo x2": a tarifa muda de nome toda vez (o valor não)
+const TAX_NAMES = ['tarifa', 'IOF do dedo', 'taxa da taxa', 'conveniência', 'imposto do clique', 'manutenção do botão', 'tarifa'];
+
+// "Barra de Progresso": ela enche... do quê, ninguém sabe
+const FAKE_PROGRESS_LABELS = [
+  'Sincronizando módulos...',
+  'Baixando mais barra...',
+  'Contando até 100 (devagar)...',
+  'Aquecendo os pixels...',
+  'Procurando o 1% que falta...',
+  'Desfragmentando o botão...',
+  'Quase lá (mentira)...',
+  'Carregando o carregamento...',
+];
+let fakeProgressLabelIdx = 0;
+
+// "Widget de Clima": o céu muda toda hora, a temperatura nunca
+const WEATHER_SKY = ['🌦️', '☀️', '🌧️', '⛈️', '🌨️', '🌫️', '🌪️', '🌈'];
+let weatherSkyIdx = 0;
+
+// "Tema Creche Premium": o sol acompanha o mouse com os olhos (listener único na página)
+let derpySunEyesBound = false;
+function bindDerpySunEyes() {
+  if (derpySunEyesBound) return;
+  derpySunEyesBound = true;
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      const sun = document.getElementById('derpy-sun');
+      const eyes = sun?.querySelector('.sun-eyes');
+      if (!eyes) return;
+      const r = sun.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const len = Math.hypot(dx, dy) || 1;
+      eyes.setAttribute('transform', `translate(${((dx / len) * 3).toFixed(2)} ${((dy / len) * 3).toFixed(2)})`);
+    },
+    { passive: true }
+  );
+}
 let achIdx = 0;
 
 function showUselessAchievement(customText) {
@@ -1142,12 +1218,16 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
           <line x1="27" y1="73" x2="17" y2="83"/>
         </g>
         <circle cx="50" cy="50" r="27" fill="#ffdf00" stroke="#e09f00" stroke-width="3"/>
-        <circle cx="41" cy="44" r="3" fill="#222"/>
-        <circle cx="60" cy="46" r="3" fill="#222"/>
+        <g class="sun-eyes"><g class="sun-blink">
+          <circle cx="41" cy="44" r="3" fill="#222"/>
+          <circle cx="60" cy="46" r="3" fill="#222"/>
+        </g></g>
         <path d="M 38 56 Q 50 67 62 55" stroke="#222" stroke-width="3" fill="none"/>
       </svg>
     `
     : '';
+
+  if (sunHtml) bindDerpySunEyes();
 
   const operatorHtml = isAwakened
     ? `
@@ -1185,7 +1265,7 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
         <div class="widgets-strip">
           ${
             hasWeather
-              ? `<div class="idiotic-widget"><span class="temp-hitbox" id="temp-hitbox">🌦️ <strong>Ambiente Interno:</strong> <span id="temp-slot"><span class="temp-editable-num" id="temp-display">${curTemp}</span></span>°C</span> | 🕒 <span id="live-clock">--:--:--</span></div>`
+              ? `<div class="idiotic-widget"><span class="temp-hitbox" id="temp-hitbox"><span id="weather-sky">${WEATHER_SKY[weatherSkyIdx % WEATHER_SKY.length]}</span> <strong>Ambiente Interno:</strong> <span id="temp-slot"><span class="temp-editable-num" id="temp-display">${curTemp}</span></span>°C</span> | 🕒 <span id="live-clock">--:--:--</span></div>`
               : ''
           }
           ${
@@ -1203,7 +1283,7 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
     ? `
       <div class="fake-progress-wrap">
         <div class="fake-progress-label">
-          <span>Sincronizando módulos...</span>
+          <span id="fake-progress-label">${FAKE_PROGRESS_LABELS[fakeProgressLabelIdx % FAKE_PROGRESS_LABELS.length]}</span>
           <span id="fake-progress-pct">${fakeProgressPctMemo}%</span>
         </div>
         <div class="fake-progress-track">
@@ -1235,6 +1315,13 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
             <p><strong>Cláusula 1:</strong> O usuário reconhece que pombos treinados e ventiladores amarrados em mouses não possuem vínculo empregatício.</p>
             <p><strong>Cláusula 2:</strong> Para uma massa fofinha, bata 3 ovos com 2 xícaras de açúcar, farinha peneirada, leite morno e 1 colher de fermento. Asse a 180°C por 35 minutos.</p>
             <p><strong>Cláusula 3:</strong> Ao concordar, você confirma que está se divertindo espontaneamente.</p>
+            <p><strong>Cláusula 4:</strong> Os pontos acumulados não valem nada, não podem ser trocados por dinheiro, milho ou afeto, e não entram em herança.</p>
+            <p><strong>Cláusula 5:</strong> O botão não se responsabiliza por tendinite, sono perdido ou pela conta de luz da Lan House.</p>
+            <p><strong>Cláusula 6:</strong> É proibido clicar com raiva. Cliques com raiva serão contados normalmente.</p>
+            <p><strong>Cláusula 7:</strong> Esta cláusula foi deixada em branco intencionalmente.</p>
+            <p><strong>Cláusula 8:</strong> Ver Cláusula 7.</p>
+            <p><strong>Cláusula 9:</strong> Desligue o forno.</p>
+            <p><strong>Cláusula 10:</strong> Se você leu até aqui, você já concordou. O botão abaixo é decorativo.</p>
           </div>
           <div class="terms-actions">
             <button type="button" class="terms-accept-btn" id="terms-accept-btn">Li e Concordo</button>
@@ -1258,7 +1345,7 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
       <div class="clicker-main">
         <div class="clicker-arena">
           <div class="score-board">
-            <div class="score-title">Pontos Acumulados</div>
+            <div class="score-title">Pontos Acumulados${currentUpgrades.includes('gen_boost') ? ' <span class="coffee-mug" title="café requentado">☕</span>' : ''}</div>
             <div class="score-value" id="clicker-points">${formatPts(state.points ?? 0)}</div>
             <div style="font-size:12px; color:#666; margin-top:4px;" id="clicker-cps">Produção: +${formatPts(
               state.cps ?? 0
@@ -1321,8 +1408,15 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
         c.textContent = glitched[Math.floor(Math.random() * glitched.length)];
       } else {
         c.textContent = new Date().toLocaleTimeString('pt-BR');
+        skyTicks += 1;
+        if (skyTicks % 20 === 0) {
+          weatherSkyIdx += 1;
+          const sky = document.getElementById('weather-sky');
+          if (sky) sky.textContent = WEATHER_SKY[weatherSkyIdx % WEATHER_SKY.length];
+        }
       }
     };
+    let skyTicks = 0;
     updateClock();
     clockWidgetTimer = setInterval(updateClock, 450);
 
@@ -1445,6 +1539,9 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
             const l = document.getElementById('fake-progress-pct');
             if (f) { f.classList.remove('fake-progress-error'); f.style.width = '0%'; }
             if (l) l.textContent = '0%';
+            fakeProgressLabelIdx += 1;
+            const tl = document.getElementById('fake-progress-label');
+            if (tl) tl.textContent = FAKE_PROGRESS_LABELS[fakeProgressLabelIdx % FAKE_PROGRESS_LABELS.length];
           });
           return;
         }
@@ -1567,7 +1664,16 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
     const y = ev.clientY || window.innerHeight / 2;
 
     if (currentUpgrades.includes('sound')) {
-      playCheapBeep();
+      playUpgradeClickSound();
+    }
+    // "Mola de Sofá Velho": o botão volta quicando
+    if (currentUpgrades.includes('click_plus_4')) {
+      const cb = document.getElementById('clicker-button');
+      if (cb) {
+        cb.classList.remove('sofa-boing');
+        void cb.offsetWidth;
+        cb.classList.add('sofa-boing');
+      }
     }
 
     const res = await apiPost('/api/click');
@@ -1580,7 +1686,7 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
     if (res.tax > 0) {
       spawnFloatingNumber(x - 14, y - 18, `+${formatPts(res.grossGain)}`, 'gain');
       setTimeout(() => {
-        spawnFloatingNumber(x + 10, y - 6, `-${formatPts(res.tax)} (tarifa)`, 'tax');
+        spawnFloatingNumber(x + 10, y - 6, `-${formatPts(res.tax)} (${TAX_NAMES[Math.floor(Math.random() * TAX_NAMES.length)]})`, 'tax');
       }, 150);
     } else {
       spawnFloatingNumber(x - 6, y - 16, `+${formatPts(res.grossGain)}`, 'gain');
@@ -2424,7 +2530,7 @@ const INTERACTIVE_SELECTOR = [
   '.box-button', '.shop-item', '.temp-hitbox', '.derpy-sun', '.screen-fly', '.mystery-box-floater',
   '.survey-popup', '.dumb-window', '.dumb-toast', '.dev-panel', '.cave-obj-btn', '.annoying-cookie-bar', '.terms-modal', '.sl-loading', '.lb-overlay',
   '.hijack-box', '.operator-feed',
-  '.tr-dialog', '.tr-cap', '.tr-dots', '.tr-tower', '.tr-blocks', '.hole-slot', '.tr-load',
+  '.tr-dialog', '.tr-cap', '.tr-dots', '.tr-tower', '.tr-blocks', '.hole-slot', '.tr-load', '.tr-fallen-hit',
 ].join(', ');
 
 // "Vazio" = fundo, parede, moldura: o alvo é o body/#app, um tile vazio da caverna,

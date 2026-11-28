@@ -28,42 +28,42 @@ const GENERATORS = [
     name: 'Dedo Indicador Terceirizado',
     baseCost: 15,
     cps: 0.5,
-    desc: 'Aperta o botão sem vontade uma vez a cada dois segundos.',
+    desc: 'Um dedo de aluguel. Aperta o botão a cada dois segundos, sem nenhuma vontade.',
   },
   {
     id: 'pigeon',
     name: 'Pombo Treinado com Milho',
     baseCost: 90,
     cps: 2.5,
-    desc: 'Bica o botão esquerdo em troca de farelo imaginário.',
+    desc: 'Bica o botão esquerdo em troca de farelo imaginário. Às vezes bica você.',
   },
   {
     id: 'oscillating_fan',
     name: 'Ventilador Amarrado no Mouse',
     baseCost: 480,
     cps: 11,
-    desc: 'Toda vez que gira pra direita puxa o fio e dá uns cliques.',
+    desc: 'Toda vez que gira pra direita puxa o fio e dá uns cliques. Refresca também.',
   },
   {
     id: 'nephew',
     name: 'Sobrinho que Mexe com PC',
     baseCost: 2200,
     cps: 42,
-    desc: 'Clica rápido enquanto baixa 4 antivírus diferentes sem querer.',
+    desc: 'Clica rápido enquanto instala 4 antivírus diferentes sem querer.',
   },
   {
     id: 'excel_macro',
     name: 'Planilha do Excel com Macro Travada',
     baseCost: 9500,
     cps: 150,
-    desc: 'Ninguém sabe quem fez em 2011, mas se fechar para tudo.',
+    desc: 'Ninguém sabe quem fez em 2011. Se fechar, para tudo. Não fecha.',
   },
   {
     id: 'lan_house',
     name: 'Lan House Abandonada de 2007',
     baseCost: 42000,
     cps: 520,
-    desc: '14 computadores com teclado engordurado clicando 24h.',
+    desc: '14 computadores de teclado engordurado clicando 24h. O dono sumiu em 2009.',
   },
 ];
 
@@ -84,102 +84,102 @@ function getGeneratorCost(gen, ownedCount) {
 const SHOP_ITEMS = [
   {
     id: 'sound',
-    name: 'Áudio do Botão',
+    name: 'Som de Botão (Grátis*)',
     cost: 12,
-    desc: 'Habilita emissão sonora simples ao pressionar.',
+    desc: 'Agora o botão faz "pi". *O "pi" é cobrado à parte.',
   },
   {
     id: 'click_plus_1',
-    name: 'Dedo Calibrado (+1/clique)',
+    name: 'Dedo de Academia (+1/clique)',
     cost: 45,
-    desc: 'Aumenta o clique manual base em +1 ponto.',
+    desc: 'Seu indicador começou a fazer supino. +1 por clique, -1 de dignidade.',
   },
   {
     id: 'fake_progress',
-    name: 'Barra de Carregamento',
+    name: 'Barra de Progresso',
     cost: 120,
-    desc: 'Adiciona barra visual de sincronização do sistema.',
+    desc: 'Uma barra que enche. Ninguém sabe do quê. Nem ela.',
   },
   {
     id: 'kids_theme',
-    name: 'Tema Colorido Amigável',
+    name: 'Tema Creche Premium',
     cost: 280,
-    desc: 'Substitui o visual cinza por um plano de fundo alegre.',
+    desc: 'Papel de parede feito no Paint por um estagiário de 6 anos. Acompanha um sol.',
   },
   {
     id: 'cookie_banner',
-    name: 'Conformidade de Cookies',
+    name: 'Lei dos Biscoitos (Conformidade)',
     cost: 650,
-    desc: 'Implementa aviso obrigatório de privacidade no rodapé.',
+    desc: 'Um aviso de cookies que trava tudo até você aceitar. Ele volta. Você pagou por isso.',
   },
   {
     id: 'click_plus_4',
-    name: 'Mola Lubrificada (+4/clique)',
+    name: 'Mola de Sofá Velho (+4/clique)',
     cost: 1400,
-    desc: 'Adiciona +4 pontos ao clique manual.',
+    desc: 'Arrancada do sofá da sua tia. Range um pouco, mas rende +4.',
   },
   {
     id: 'search_bar',
     name: 'Barra de Pesquisa',
     cost: 3000,
-    desc: 'Libera campo de busca global no topo da página.',
+    desc: 'Pesquisa qualquer coisa dentro desta página. A página tem um botão.',
   },
   {
     id: 'tax_mult',
     name: 'Multiplicador Corporativo x2',
     cost: 6500,
-    desc: 'Dobra os pontos do clique manual (*sujeito a tarifa na fonte).',
+    desc: 'Dobra o seu clique!* *Sujeito a tarifa de conveniência, IOF do dedo e taxa da taxa.',
   },
   {
     id: 'weather_widget',
     name: 'Widget de Clima & Relógio',
     cost: 13500,
-    desc: 'Exibe condições meteorológicas do seu ambiente atual.',
+    desc: 'Mostra o tempo lá fora e a temperatura aqui dentro. Dá 23°C. Sempre deu.',
   },
   {
     id: 'achievements',
     name: 'Sistema de Conquistas',
     cost: 26000,
-    desc: 'Habilita medalhas comemorativas e eventos aleatórios na tela.',
+    desc: 'Medalhas por coisas que você ia fazer de qualquer jeito.',
   },
   {
     id: 'terms_popup',
     name: 'Contrato de Licença v4.2',
     cost: 50000,
-    desc: 'Regulamenta juridicamente seus cliques acumulados.',
+    desc: 'Quarenta páginas de juridiquês. Ninguém lê. Nem quem escreveu.',
   },
   {
     id: 'gen_boost',
-    name: 'Café Quente pra Equipe (Produção x2)',
+    name: 'Café Requentado pra Equipe (x2)',
     cost: 95000,
-    desc: 'Dobra a produção por segundo de todas as automações!',
+    desc: 'Pombo, ventilador e sobrinho produzem o dobro. Ninguém lavou a garrafa térmica.',
   },
   // === 13º ITEM (FALTANDO OS 3 ÚLTIMOS!): DISPARA O ERRO ONDE ELE APARECE FALANDO! ===
   {
     id: 'cloud_sync',
     name: 'Backup em Nuvem Oficial',
     cost: 175000,
-    desc: 'Conecta e salva seu progresso nos servidores centrais.',
+    desc: 'Salva seu progresso numa nuvem de verdade. Pode chover.',
     triggersAwakening: true,
   },
   // === OS 3 ÚLTIMOS POWER-UPS APÓS VOLTAR DO ERRO (~16 min -> ~20 min) ===
   {
     id: 'elevator_music',
-    name: 'Rádio Ambiente Relaxante',
+    name: 'Rádio Sala de Espera FM',
     cost: 280000,
-    desc: 'Desbloqueia trilha musical exclusiva de sala de espera.',
+    desc: 'Trilha exclusiva de consultório de dentista, em loop eterno. Dá pra mutar (não recomendamos).',
   },
   {
     id: 'turbo_click',
     name: 'Overclock Geral (Tudo x3)',
     cost: 460000,
-    desc: 'Triplica tanto seus cliques manuais quanto toda a produção automática!',
+    desc: 'Triplica cliques e produção. O cooler do seu PC pediu as contas.',
   },
   {
     id: 'vip_gold',
-    name: 'Troféu Botão Dourado (100%)',
+    name: 'Botão Dourado VIP™ (100%)',
     cost: 850000,
-    desc: 'Reveste o botão de ouro puro e conclui 100% do jogo.',
+    desc: 'Pinta o botão de dourado e zera o jogo. É isso. É o final. Pode ir.',
   },
 ];
 
@@ -805,10 +805,22 @@ app.post('/api/search', (req, res) => {
   const query = String(req.body?.query || '').trim().toLowerCase();
 
   if (player.stage !== 'awakened_clicker') {
-    return res.json({
-      mode: 'silent',
-      result: `0 resultados encontrados para "${query.slice(0, 30)}".`,
-    });
+    // Antes do despertar a busca é só mais uma inutilidade (e nunca dá pista de nada)
+    const q = query.slice(0, 30);
+    const silentPool = q
+      ? [
+          `0 resultados encontrados para "${q}".`,
+          `Nenhum resultado para "${q}". Você quis dizer: "botão"?`,
+          `"${q}" não foi encontrado nesta página. Esta página tem um botão.`,
+          `Pesquisando "${q}"... 0 de 1 páginas verificadas. Concluído.`,
+          `Resultado 1 de 0 para "${q}".`,
+          `"${q}" foi encontrado 0 vezes. É um recorde.`,
+        ]
+      : ['Digite algo para não encontrar.'];
+    const result = ['botao', 'botão', 'o botão', 'o botao'].includes(q)
+      ? '1 resultado: o botão. Ele está bem ali.'
+      : silentPool[Math.floor(Math.random() * silentPool.length)];
+    return res.json({ mode: 'silent', result });
   }
 
   saveDb(db);

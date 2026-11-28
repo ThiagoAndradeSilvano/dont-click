@@ -678,11 +678,14 @@ body.trote-mode #app {
   font-style: italic;
 }
 .tr-credits {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  bottom: clamp(10px, 4dvh, 40px);
+  translate: -50% 0;
   width: min(420px, 90vw);
-  height: min(34dvh, 240px);
+  height: min(32dvh, 240px);
   overflow: hidden;
-  margin-top: clamp(6px, 2dvh, 18px);
+  transition: opacity 0.9s ease;
   text-align: center;
   mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
 }
@@ -721,7 +724,86 @@ body.trote-mode #app {
   to { top: 105%; rotate: var(--rot); }
 }
 
+/* FIM: o silêncio comprido e a cena pós-créditos escondida */
+.tr-end .tr-fim {
+  margin-top: calc(-1 * min(18dvh, 140px));
+}
+.tr-credits.tr-gone {
+  opacity: 0;
+}
+.tr-fim-l {
+  display: inline-block;
+}
+.tr-fim-close {
+  margin: clamp(10px, 3dvh, 26px) 0 0;
+  font-size: clamp(0.85rem, 2dvh, 1rem);
+  color: #777;
+  opacity: 0;
+  transition: opacity 2.4s ease;
+}
+.tr-fim-close.on {
+  opacity: 1;
+}
+/* tinta branca no papel branco: só aparece selecionando (ou pra quem espera demais) */
+.tr-hidden-ink {
+  margin: 0;
+  font-size: clamp(0.8rem, 1.9dvh, 0.95rem);
+  font-style: italic;
+  color: #fff;
+  user-select: text;
+  transition: color 6s ease;
+}
+.tr-hidden-ink::selection {
+  background: #000080;
+  color: #fff;
+}
+.tr-hidden-ink.tr-ink-1 { color: #f1f1f1; }
+.tr-hidden-ink.tr-ink-2 { color: #cfcfcf; }
+.tr-letter-fall {
+  transition: transform 1.15s cubic-bezier(0.55, 0, 0.9, 0.4), opacity 0.3s ease 0.85s;
+  transform: translateY(115dvh) rotate(var(--rot, 30deg));
+  opacity: 0;
+}
+/* o botão que caiu na 1ª pegadinha, deitado embaixo da página: só um risquinho aparece */
+.tr-fallen {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% calc(100% - 6px);
+  transition: translate 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+  z-index: 3;
+}
+.tr-fallen.tr-fallen-hint {
+  animation: trFallenTwitch 7s ease-in-out infinite;
+}
+@keyframes trFallenTwitch {
+  0%, 88%, 100% { translate: -50% calc(100% - 6px); }
+  92% { translate: -50% calc(100% - 15px); }
+  96% { translate: -50% calc(100% - 6px); }
+}
+.tr-fallen.tr-fallen-peek {
+  translate: -50% 50%;
+}
+.tr-fallen.tr-fallen-up {
+  translate: -50% -18px;
+  transition: translate 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.tr-fallen.tr-fallen-center {
+  translate: -50% calc(-50dvh + 50%);
+  transition: translate 1.2s cubic-bezier(0.45, 0, 0.3, 1);
+}
+.tr-fallen-hit {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  width: min(220px, 60vw);
+  height: 48px;
+  z-index: 4;
+  cursor: default;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tr-abs, .tr-peek, .tr-fall { transition-duration: 0.01s !important; }
-  .tr-tired, .tr-conf { animation: none; }
+  .tr-tired, .tr-conf, .tr-fallen-hint { animation: none; }
 }
