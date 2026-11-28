@@ -1022,6 +1022,7 @@ export function runStory1Burocracia({
   let canDetainNow = false;
   let uvOn = false;
   let activeRuleTab = 'rules';
+  const RB_PAGES = ['rules', 'map', 'seals', 'notes'];
   let capturedClue1 = false;
   let capturedClue2 = false;
   let topZ = 15;
@@ -1126,16 +1127,25 @@ export function runStory1Burocracia({
 
           <div id="pp-docs-layer"></div>
 
-          <!-- Manual do Inspetor: livreto arrastável em cima da mesa (igual ao Papers, Please) -->
-          <div class="pp-doc-item pp-manual-doc" id="pp-manual">
-            <div class="pp-manual-cover">MANUAL DO INSPETOR · POSTO 04</div>
-            <div class="pp-rulebook-tabs">
-              <button type="button" class="pp-rb-tab active" data-rbtab="rules">📜 Regras</button>
-              <button type="button" class="pp-rb-tab" data-rbtab="map">🗺️ Mapa</button>
-              <button type="button" class="pp-rb-tab" data-rbtab="seals">🛡️ Brasões</button>
-              <button type="button" class="pp-rb-tab" data-rbtab="notes">✎ Notas</button>
+          <!-- Manual do Inspetor: prancheta com páginas presas no prendedor (arrastável pela mesa) -->
+          <div class="pp-doc-item pp-manual-doc pp-clipboard" id="pp-manual">
+            <button type="button" class="pp-clip-toggle" id="pp-clip-toggle">📋 Manual</button>
+            <div class="pp-clip" aria-hidden="true"><i></i></div>
+            <div class="pp-clip-paper">
+              <div class="pp-manual-cover">MANUAL DO INSPETOR · POSTO 04</div>
+              <div class="pp-rulebook-tabs">
+                <button type="button" class="pp-rb-tab active" data-rbtab="rules">Regras</button>
+                <button type="button" class="pp-rb-tab" data-rbtab="map">Mapa</button>
+                <button type="button" class="pp-rb-tab" data-rbtab="seals">Brasões</button>
+                <button type="button" class="pp-rb-tab" data-rbtab="notes">Notas</button>
+              </div>
+              <div class="pp-rulebook-content" id="pp-rb-body"></div>
+              <div class="pp-clip-foot">
+                <button type="button" class="pp-clip-turn" id="pp-rb-prev" aria-label="Página anterior">◀</button>
+                <span id="pp-rb-page">pág. 1 / 4</span>
+                <button type="button" class="pp-clip-turn" id="pp-rb-next" aria-label="Próxima página">▶</button>
+              </div>
             </div>
-            <div class="pp-rulebook-content" id="pp-rb-body"></div>
           </div>
 
           <!-- Gaveta lateral deslizante dos 2 Carimbos Pesados (Alça horizontal 100% nítida!) -->
@@ -1255,7 +1265,7 @@ export function runStory1Burocracia({
       const desk = document.getElementById('pp-desk');
       if (!desk) return;
       manualEl.style.left = '10px';
-      manualEl.style.top = `${Math.max(52, desk.clientHeight - manualEl.offsetHeight - 10)}px`;
+      manualEl.style.top = '58px';
       manualEl.style.zIndex = String(++topZ);
     });
   }
@@ -1271,10 +1281,18 @@ export function runStory1Burocracia({
     });
 
     body.classList.toggle('no-scroll', activeRuleTab === 'seals');
+    const pageIdx = RB_PAGES.indexOf(activeRuleTab);
+    const pageEl = document.getElementById('pp-rb-page');
+    if (pageEl) pageEl.textContent = `pág. ${pageIdx + 1} / ${RB_PAGES.length}`;
+    body.scrollTop = 0;
+    body.classList.remove('pp-page-flip');
+    void body.offsetWidth;
+    body.classList.add('pp-page-flip');
 
     if (activeRuleTab === 'rules') {
       body.innerHTML = `
-        <div style="font-weight:bold; margin-bottom:5px; border-bottom:1px solid #8c6d46; display:flex; justify-content:space-between; gap:6px;"><span>DIRETRIZES — DIA ${dayObj.day}</span><span>HOJE: ${todayStr()}</span></div>
+        <div style="font-weight:bold; border-bottom:1px solid #8c6d46;">DIRETRIZES — DIA ${dayObj.day}</div>
+        <div style="font-size:0.85em; font-style:italic; margin:2px 0 6px; opacity:0.8;">hoje: ${todayStr()}</div>
         ${dayObj.rules.map((r) => `<div style="margin-bottom:4px;">${r}</div>`).join('')}
       `;
     } else if (activeRuleTab === 'map') {
@@ -1289,13 +1307,13 @@ export function runStory1Burocracia({
     } else if (activeRuleTab === 'seals') {
       body.innerHTML = `
         <div style="font-weight:bold; margin-bottom:6px; border-bottom:1px solid #8c6d46;">BRASÕES OFICIAIS DAS 4 NAÇÕES</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+        <div class="pp-seal-list">
           ${Object.entries(KINGDOMS)
             .map(
               ([k]) => `
-            <div style="display:flex; align-items:center; gap:8px; background:#dfd0b4; padding:6px 7px; border:1px solid #8c6d46; border-radius:2px;">
-              ${renderSealSvg(k, false, 34)}
-              <span style="font-size:10.5px; font-weight:bold; line-height:1.2;">${k}</span>
+            <div class="pp-seal-card">
+              ${renderSealSvg(k, false, 54)}
+              <span style="font-size:0.92em; font-weight:bold; line-height:1.2;">${k}</span>
             </div>
           `
             )
@@ -1320,11 +1338,28 @@ export function runStory1Burocracia({
 
   app.querySelectorAll('.pp-rb-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
-      playBeep();
+      playPaperSlide();
       activeRuleTab = btn.getAttribute('data-rbtab');
       renderRulebook();
     });
   });
+  const turnPage = (dir) => {
+    playPaperSlide();
+    const i = RB_PAGES.indexOf(activeRuleTab);
+    activeRuleTab = RB_PAGES[(i + dir + RB_PAGES.length) % RB_PAGES.length];
+    renderRulebook();
+  };
+  document.getElementById('pp-rb-prev')?.addEventListener('click', () => turnPage(-1));
+  // celular: a prancheta fica guardada num botão e abre grande por cima da tela
+  document.getElementById('pp-clip-toggle')?.addEventListener('click', () => {
+    playPaperSlide();
+    const man = document.getElementById('pp-manual');
+    const open = !man?.classList.contains('pp-clip-open');
+    man?.classList.toggle('pp-clip-open', open);
+    const tg = document.getElementById('pp-clip-toggle');
+    if (tg) tg.textContent = open ? '✕ fechar' : '📋 Manual';
+  });
+  document.getElementById('pp-rb-next')?.addEventListener('click', () => turnPage(1));
 
   // ---- MINI-CENA EXTERNA: FILA DE BONEQUINHOS CAMINHANDO E ENTRANDO NA CABINE! ----
   function getCoatColorForPerson(p) {
@@ -1715,6 +1750,9 @@ export function runStory1Burocracia({
     const fitX = (pref, docW) => Math.max(12, Math.min(pref, deskW - docW - 14));
     const fitY = (pref, docH) => Math.max(52, Math.min(pref, deskH - docH - 12));
 
+    // coluna livre à direita da prancheta (a prancheta mora na esquerda da mesa)
+    const manualW = document.getElementById('pp-manual')?.offsetWidth || 0;
+    const colX = Math.min(manualW + 24, Math.max(12, deskW - 300));
     const kInfo = KINGDOMS[person.kingdom] || KINGDOMS['República de Vostok'];
     const passPhotoChar = person.photoCharId || person.charId;
     const uvLabel = person.uvText || '✦ AUTÊNTICO // CHANCELARIA';
@@ -1724,8 +1762,8 @@ export function runStory1Burocracia({
     passEl.className = 'pp-doc-item pp-passport-doc';
     passEl.id = 'pp-doc-passport';
     // passaporte no alto à esquerda (o manual fica embaixo dele), papéis extras na direita
-    passEl.style.left = `${fitX(12, 300)}px`;
-    passEl.style.top = `${fitY(60, 200)}px`;
+    passEl.style.left = `${fitX(colX, 300)}px`;
+    passEl.style.top = `${fitY(162, 200)}px`;
     passEl.style.zIndex = String(++topZ);
     passEl.innerHTML = `
       <div class="pp-pass-header ${kInfo.cls}">
@@ -1759,8 +1797,8 @@ export function runStory1Burocracia({
     if (person.entryTicket) {
       const tk = document.createElement('div');
       tk.className = 'pp-doc-item pp-permit-doc';
-      tk.style.left = `${fitX(deskW - 250, 236)}px`;
-      tk.style.top = `${fitY(132, 132)}px`;
+      tk.style.left = `${fitX(colX + 18, 236)}px`;
+      tk.style.top = `${fitY(372, 132)}px`;
       tk.style.zIndex = String(++topZ);
       tk.innerHTML = `
         <div class="pp-permit-header">TICKET DE ENTRADA // ${person.entryTicket.code}</div>
@@ -1778,8 +1816,8 @@ export function runStory1Burocracia({
       wp.className = 'pp-doc-item pp-permit-doc';
       wp.style.background = '#efe8f6';
       wp.style.borderColor = '#4c1d95';
-      wp.style.left = `${fitX(deskW - 262, 236)}px`;
-      wp.style.top = `${fitY(Math.round(deskH * 0.56), 130)}px`;
+      wp.style.left = `${fitX(colX + 40, 236)}px`;
+      wp.style.top = `${fitY(470, 130)}px`;
       wp.style.zIndex = String(++topZ);
       wp.innerHTML = `
         <div class="pp-permit-header" style="border-color:#4c1d95;">PERMISSÃO DE TRABALHO</div>
@@ -1795,8 +1833,8 @@ export function runStory1Burocracia({
     if (person.vaccineCert) {
       const vc = document.createElement('div');
       vc.className = 'pp-doc-item pp-vaccine-doc';
-      vc.style.left = `${fitX(Math.round(deskW * 0.47), 206)}px`;
-      vc.style.top = `${fitY(Math.round(deskH * 0.64), 122)}px`;
+      vc.style.left = `${fitX(colX + 40, 206)}px`;
+      vc.style.top = `${fitY(470, 122)}px`;
       vc.style.zIndex = String(++topZ);
       vc.innerHTML = `
         <div style="font-weight:bold; border-bottom:1px solid #854d0e; margin-bottom:4px;">💉 PROFILAXIA SANITÁRIA</div>
@@ -1812,8 +1850,8 @@ export function runStory1Burocracia({
     if (person.bribe) {
       const br = document.createElement('div');
       br.className = 'pp-doc-item pp-bribe-note';
-      br.style.left = `${fitX(Math.round(deskW * 0.52), 168)}px`;
-      br.style.top = `${fitY(Math.round(deskH * 0.68), 108)}px`;
+      br.style.left = `${fitX(deskW - 186, 168)}px`;
+      br.style.top = `${fitY(deskH - 130, 108)}px`;
       br.style.zIndex = String(++topZ);
       br.innerHTML = `
         <div style="font-weight:bold;">💵 +${person.bribe} CRÉDITOS VIVOS</div>

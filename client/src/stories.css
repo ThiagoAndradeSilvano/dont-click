@@ -3086,3 +3086,240 @@ body.story-mode-2 {
     padding: 4px 6px;
   }
 }
+
+/* ==========================================================================
+   CONTO 1 — MANUAL VIRA PRANCHETA (placa de eucatex + prendedor + folhas presas)
+   Ocupa a lateral esquerda da mesa inteira; letra grande; vira página nas abas ou no ◀ ▶
+   ========================================================================== */
+.pp-manual-doc.pp-clipboard {
+  width: clamp(270px, 25vw, 340px);
+  height: calc(100% - 68px);
+  max-height: 600px;
+  rotate: 0deg;
+  overflow: visible;
+  padding: 20px 10px 10px;
+  border: 2px solid #3b240f;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.04) 0 3px, transparent 3px 9px),
+    linear-gradient(135deg, #b07a43 0%, #8c5b2c 100%);
+  box-shadow: 6px 10px 22px rgba(0, 0, 0, 0.6), inset 0 0 0 3px rgba(0, 0, 0, 0.12);
+}
+/* prendedor de metal */
+.pp-clip {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  translate: -50% 0;
+  width: 46%;
+  height: 34px;
+  border-radius: 8px 8px 6px 6px;
+  background: linear-gradient(180deg, #f1f3f5 0%, #b9bec4 45%, #8d939a 100%);
+  border: 2px solid #3d4248;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.45);
+  z-index: 3;
+  pointer-events: none;
+}
+.pp-clip i {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  translate: -50% 0;
+  width: 30%;
+  height: 16px;
+  border: 4px solid #8d939a;
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+}
+/* folha presa (com as de baixo aparecendo) */
+.pp-clip-paper {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(80, 120, 170, 0.13) 25px 26px),
+    #f7f1e1;
+  border: 1px solid #c9b88f;
+  box-shadow: 3px 3px 0 #ebe2ca, 6px 6px 0 #ddd0b0, 6px 6px 0 1px #b9a57c;
+  color: #1f160d;
+}
+.pp-clipboard .pp-manual-cover {
+  background: none;
+  color: #3b240f;
+  border-bottom: 2px solid #3b240f;
+  font-size: clamp(10.5px, 1.5dvh, 12px);
+  letter-spacing: 1.5px;
+  padding: 20px 8px 4px;
+}
+.pp-clipboard .pp-rulebook-tabs {
+  background: none;
+  border-bottom: 1px solid #b9a57c;
+  gap: 3px;
+  padding: 5px 6px 0;
+}
+.pp-clipboard .pp-rb-tab {
+  flex: 1;
+  background: #e6d9bb;
+  color: #4a3520;
+  border: 1px solid #b9a57c;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  font-size: clamp(11px, 1.65dvh, 13px);
+  font-weight: bold;
+  padding: 5px 2px;
+}
+.pp-clipboard .pp-rb-tab.active {
+  background: #f7f1e1;
+  color: #000;
+  translate: 0 1px;
+  box-shadow: 0 -2px 0 #b45309 inset;
+}
+.pp-clipboard .pp-rulebook-content {
+  font-size: clamp(12.5px, 1.95dvh, 15px);
+  line-height: 1.5;
+  padding: 10px 14px;
+  color: #1f160d;
+}
+.pp-clipboard .pp-rulebook-content.pp-page-flip {
+  animation: ppPageFlip 0.3s ease-out;
+  transform-origin: top center;
+}
+@keyframes ppPageFlip {
+  0% { transform: perspective(600px) rotateX(-75deg); opacity: 0.15; }
+  100% { transform: perspective(600px) rotateX(0deg); opacity: 1; }
+}
+.pp-clip-foot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  border-top: 1px dashed #b9a57c;
+  font-size: 11.5px;
+  font-style: italic;
+  color: #6b4e2e;
+}
+.pp-clip-turn {
+  background: #4a3520;
+  color: #f5e6c8;
+  border: 1px solid #1f160d;
+  border-radius: 4px;
+  font-size: 11px;
+  padding: 2px 10px;
+  cursor: inherit;
+}
+.pp-clip-turn:hover {
+  background: #6b4e2e;
+}
+@media (max-width: 900px) {
+  .pp-manual-doc.pp-clipboard {
+    width: 230px;
+    height: calc(100% - 64px);
+    padding: 16px 7px 7px;
+  }
+  .pp-clipboard .pp-manual-cover {
+    padding-top: 14px;
+  }
+  .pp-clipboard .pp-rulebook-content {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-clipboard .pp-rulebook-content.pp-page-flip { animation: none; }
+}
+.pp-seal-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(4px, 1dvh, 8px);
+}
+.pp-seal-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ece2c8;
+  padding: clamp(3px, 0.7dvh, 6px) 10px;
+  border: 1px solid #8c6d46;
+  border-radius: 3px;
+}
+@media (max-height: 700px) {
+  .pp-seal-card svg {
+    width: 42px !important;
+    height: 42px !important;
+  }
+}
+@media (max-width: 900px) {
+  .pp-seal-list {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pp-seal-card svg {
+    width: 34px !important;
+    height: 34px !important;
+  }
+}
+.pp-clip-toggle {
+  display: none;
+}
+@media (max-width: 900px) {
+  /* guardada: só o botão em cima da mesa */
+  .pp-manual-doc.pp-clipboard:not(.pp-clip-open) {
+    width: auto;
+    height: auto;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+  .pp-clipboard:not(.pp-clip-open) .pp-clip,
+  .pp-clipboard:not(.pp-clip-open) .pp-clip-paper {
+    display: none;
+  }
+  .pp-clip-toggle {
+    display: block;
+    background: linear-gradient(135deg, #b07a43, #8c5b2c);
+    color: #fff7e6;
+    border: 2px solid #3b240f;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    cursor: inherit;
+  }
+  /* aberta: prancheta grande por cima da guarita */
+  .pp-manual-doc.pp-clipboard.pp-clip-open {
+    position: fixed;
+    left: 4vw !important;
+    right: 4vw;
+    top: 11dvh !important;
+    bottom: 7dvh;
+    width: auto;
+    height: auto;
+    max-height: none;
+    z-index: 80 !important;
+    padding: 22px 9px 9px;
+  }
+  .pp-clipboard.pp-clip-open .pp-clip-toggle {
+    position: absolute;
+    right: 6px;
+    top: -14px;
+    z-index: 4;
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .pp-clipboard.pp-clip-open .pp-rulebook-content {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+  .pp-clipboard.pp-clip-open .pp-seal-card svg {
+    width: 44px !important;
+    height: 44px !important;
+  }
+  .pp-clipboard.pp-clip-open .pp-seal-list {
+    grid-template-columns: 1fr;
+  }
+}
