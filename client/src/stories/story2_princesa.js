@@ -536,14 +536,20 @@ export function runStory2Princesa({
           ${hangingClouds}
           <div class="s2-cardboard-sign">🍺 TAVERNA &amp; AÇAITERIA DO REI</div>
 
-          <!-- Camada presa na pintura (16:9): caneco em cima da mesinha, preços a giz no quadro-negro -->
+          <!-- Camada presa na pintura 16:9 ("Taverna ao Luar"): o caneco É o caneco pintado na mesa da frente,
+               os preços são um pergaminho pregado na parede entre a pilastra e a lareira, e a luz das velas/lareira tremula -->
           <div class="s2-artboard">
-            <button type="button" class="s2-stage-prop s2-art-prop" data-stage-act="mug" style="--x:10.5%; --y:73%;" title="Levantar Caneco Virado">
-              <span class="s2-prop-emoji">${st.mugChecked ? '🫗' : '🍺'}</span>
-              <span class="s2-prop-tag">${st.mugChecked ? 'Vazio' : 'Caneco Suspeito'}</span>
+            <span class="s2-glow s2-glow-fire" style="--x:87%; --y:52%; --s:30%;"></span>
+            <span class="s2-glow" style="--x:24%; --y:62%; --s:15%; animation-delay:-0.7s;"></span>
+            <span class="s2-glow" style="--x:37%; --y:44%; --s:9%; animation-delay:-1.3s;"></span>
+            <span class="s2-glow" style="--x:63.5%; --y:44%; --s:9%; animation-delay:-0.4s;"></span>
+            <span class="s2-glow" style="--x:59%; --y:7%; --s:24%; animation-delay:-1.9s;"></span>
+
+            <button type="button" class="s2-art-hotspot ${st.mugChecked ? 'checked' : ''}" data-stage-act="mug" style="--x:9.5%; --y:57%; --w:11%; --h:19%;" title="Levantar o Caneco">
+              <span class="s2-hotspot-tag">${st.mugChecked ? '🫗 Vazio' : 'Caneco Suspeito'}</span>
             </button>
 
-            <div class="s2-menu-board s2-chalk" style="--x:83.4%; --y:25.2%; --w:13.4%; --h:23.4%; --rot:-4.5deg;">
+            <div class="s2-menu-board s2-anchored s2-parchment" style="--x:61.2%; --y:17%; --w:14.6%; --h:23.5%; --rot:2deg;">
               <div class="s2-menu-hdr">PREÇOS</div>
               <button type="button" class="s2-menu-item" data-stage-act="buy_carrot" title="Cenoura Sindical — 25 moedas" ${st.boughtCarrot ? 'disabled' : ''}><span class="s2-mi-ico">🥕</span><span class="s2-mi-name">Cenoura Sindical</span><span class="s2-mi-price">25🪙</span></button>
               <button type="button" class="s2-menu-item" data-stage-act="buy_acai" title="Açaí 500ml Real — 45 moedas" ${st.boughtAcai ? 'disabled' : ''}><span class="s2-mi-ico">🥣</span><span class="s2-mi-name">Açaí 500ml Real</span><span class="s2-mi-price">45🪙</span></button>
@@ -694,7 +700,7 @@ export function runStory2Princesa({
         playToyFanfare(true);
         showStageBubble('Bardo', 'Ei! Essa gorjeta de 25 moedas era minha... ah, tanto faz, nem recebo comissão.', 'angry');
         narratorThenLog(
-          'Debaixo do caneco virado havia +25 moedas esquecidas pelo último figurante!',
+          'Debaixo do caneco de espuma de isopor havia +25 moedas esquecidas pelo último figurante!',
           null,
           'action'
         );

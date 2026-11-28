@@ -1784,42 +1784,35 @@ body.story-mode-2 {
   font-size: clamp(9px, 0.85cqw, 12px);
 }
 
-/* Tabela de preços escrita A GIZ no quadro-negro pintado */
-/* sem pintura: quadro rosa antigo no canto direito; com pintura: encaixado no quadro-negro */
-.s2-stage-room.has-art .s2-menu-board.s2-chalk {
+/* ===== Tabela de preços PRESA NA PINTURA (.s2-anchored) — pele: giz (.s2-chalk) ou pergaminho (.s2-parchment) =====
+   sem pintura: vira o quadro rosa antigo no canto direito; com pintura: ocupa a área --x/--y/--w/--h da arte */
+.s2-stage-room.has-art .s2-menu-board.s2-anchored {
   right: auto;
   bottom: auto;
   left: var(--x);
   top: var(--y);
   width: var(--w);
   height: var(--h);
-  rotate: var(--rot);
-  background: transparent;
-  border: none;
+  rotate: var(--rot, 0deg);
   padding: 2% 3%;
   gap: 3%;
   justify-content: center;
   font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe Print', cursive;
 }
-.s2-stage-room.has-art .s2-chalk .s2-menu-hdr {
-  color: #fef9c3;
+.s2-stage-room.has-art .s2-anchored .s2-menu-hdr {
   font-family: inherit;
   font-size: clamp(8px, 0.95cqw, 14px);
   letter-spacing: 0.04em;
-  border-bottom: 1px dashed rgba(254, 249, 195, 0.55);
-  text-shadow: 0 0 2px rgba(255, 255, 255, 0.35);
 }
-.s2-stage-room.has-art .s2-chalk .s2-menu-item {
+.s2-stage-room.has-art .s2-anchored .s2-menu-item {
   background: transparent;
   border: none;
   border-radius: 3px;
   padding: 1px 2px;
-  color: #f5f5f0;
   font-family: inherit;
   font-size: clamp(9px, 1cqw, 14px);
   font-weight: bold;
   line-height: 1.05;
-  text-shadow: 0 0 2px rgba(255, 255, 255, 0.35);
   text-align: left;
   align-items: baseline;
   gap: 3px;
@@ -1828,62 +1821,197 @@ body.story-mode-2 {
   flex: 1 1 auto;
   text-align: left;
 }
-.s2-stage-room.has-art .s2-chalk .s2-mi-ico {
+.s2-stage-room.has-art .s2-anchored .s2-mi-ico {
   display: none;
 }
-.s2-stage-room.has-art .s2-chalk .s2-mi-price {
+.s2-stage-room.has-art .s2-anchored .s2-mi-price {
   flex-shrink: 0;
-  color: #fde68a;
 }
+/* comprou = riscado */
+.s2-stage-room.has-art .s2-anchored .s2-menu-item:disabled {
+  opacity: 0.55;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+/* pele GIZ (quadro-negro pintado) */
+.s2-stage-room.has-art .s2-chalk {
+  background: transparent;
+  border: none;
+}
+.s2-stage-room.has-art .s2-chalk .s2-menu-hdr {
+  color: #fef9c3;
+  border-bottom: 1px dashed rgba(254, 249, 195, 0.55);
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.35);
+}
+.s2-stage-room.has-art .s2-chalk .s2-menu-item {
+  color: #f5f5f0;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.35);
+}
+.s2-stage-room.has-art .s2-chalk .s2-mi-price { color: #fde68a; }
 .s2-stage-room.has-art .s2-chalk .s2-menu-item:hover:not(:disabled) {
   background: rgba(253, 224, 71, 0.14);
   color: #fde047;
 }
-/* Quadro-negro pequeno (palco < ~820px): giz só com ícone + preço, nome no title */
+
+/* pele PERGAMINHO (papel pregado na parede pintada) */
+.s2-stage-room.has-art .s2-parchment {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 250, 230, 0.6), transparent 70%),
+    linear-gradient(175deg, #f6e7bf 0%, #ead39c 60%, #d9b877 100%);
+  border: none;
+  border-radius: 2px 3px 2px 4px;
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.55), inset 0 0 12px rgba(120, 72, 20, 0.45);
+  clip-path: polygon(0 2%, 8% 0, 30% 1.5%, 55% 0, 78% 1%, 100% 0, 99% 30%, 100% 62%, 98.5% 100%, 70% 98.5%, 42% 100%, 15% 98.5%, 0 100%, 1.5% 60%);
+}
+.s2-stage-room.has-art .s2-parchment::before {
+  /* tachinha vermelha */
+  content: '';
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  width: clamp(6px, 0.8cqw, 11px);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fca5a5, #b91c1c 60%, #450a0a);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
+}
+.s2-stage-room.has-art .s2-parchment .s2-menu-hdr {
+  color: #7c2d12;
+  border-bottom: 1px solid rgba(124, 45, 18, 0.4);
+  margin-top: 4%;
+}
+.s2-stage-room.has-art .s2-parchment .s2-menu-item {
+  color: #3b1d0a;
+}
+.s2-stage-room.has-art .s2-parchment .s2-mi-price { color: #9a3412; }
+.s2-stage-room.has-art .s2-parchment .s2-menu-item:hover:not(:disabled) {
+  background: rgba(154, 52, 18, 0.14);
+  color: #7c2d12;
+}
+
+/* Arte pequena (palco < ~820px): só ícone + preço, nome no title */
 @container (max-width: 820px) {
-  .s2-stage-room.has-art .s2-chalk .s2-mi-name {
+  .s2-stage-room.has-art .s2-anchored .s2-mi-name {
     display: none;
   }
-  .s2-stage-room.has-art .s2-chalk .s2-mi-ico {
+  .s2-stage-room.has-art .s2-anchored .s2-mi-ico {
     display: inline;
   }
-  .s2-stage-room.has-art .s2-chalk .s2-menu-item {
+  .s2-stage-room.has-art .s2-anchored .s2-menu-item {
     justify-content: center;
     font-size: clamp(9px, 1.45cqw, 13px);
     gap: 5px;
   }
-  .s2-stage-room.has-art .s2-chalk .s2-menu-hdr {
+  .s2-stage-room.has-art .s2-anchored .s2-menu-hdr {
     font-size: clamp(8px, 1.3cqw, 12px);
   }
 }
-/* Celular: o quadro pintado vira ~45px, então a lousa sai dele e flutua compacta na parede */
+/* Celular: a área pintada vira ~45px, então a tabela sai dela e flutua compacta na parede */
 @container (max-width: 520px) {
-  .s2-stage-room.has-art .s2-menu-board.s2-chalk {
+  .s2-stage-room.has-art .s2-menu-board.s2-anchored {
     left: auto;
     right: 5%;
     top: 14%;
     width: auto;
     height: auto;
     rotate: -3deg;
-    padding: 4px 7px;
+    padding: 5px 8px;
     gap: 2px;
+  }
+  .s2-stage-room.has-art .s2-chalk.s2-anchored {
     background: rgba(28, 25, 23, 0.92);
     border: 2px solid #a16207;
     border-radius: 4px;
   }
-  .s2-stage-room.has-art .s2-chalk .s2-menu-item {
+  .s2-stage-room.has-art .s2-anchored .s2-menu-item {
     font-size: 10px;
   }
-  .s2-stage-room.has-art .s2-chalk .s2-menu-hdr {
+  .s2-stage-room.has-art .s2-anchored .s2-menu-hdr {
     font-size: 9px;
   }
 }
 
-/* comprou = riscado no giz */
-.s2-stage-room.has-art .s2-chalk .s2-menu-item:disabled {
-  opacity: 0.55;
-  text-decoration: line-through;
-  text-decoration-thickness: 2px;
+/* Ponto clicável EM CIMA de um objeto pintado (ex.: o caneco da mesa): invisível, brilha no hover */
+.s2-art-hotspot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  z-index: 3;
+  background: transparent;
+  border: 2px dashed transparent;
+  border-radius: 12px;
+  cursor: inherit;
+  padding: 0;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.s2-art-hotspot:hover,
+.s2-art-hotspot:focus-visible {
+  border-color: rgba(253, 224, 71, 0.85);
+  background: radial-gradient(ellipse at 50% 55%, rgba(253, 224, 71, 0.22), transparent 70%);
+  box-shadow: 0 0 18px rgba(253, 224, 71, 0.35);
+}
+.s2-hotspot-tag {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% 4px;
+  white-space: nowrap;
+  background: rgba(34, 8, 21, 0.88);
+  color: #fce7f3;
+  border: 1px solid #f472b6;
+  border-radius: 99px;
+  padding: 1px 8px;
+  font-family: monospace;
+  font-size: clamp(9px, 0.85cqw, 12px);
+  font-weight: bold;
+  pointer-events: none;
+}
+.s2-art-hotspot.checked .s2-hotspot-tag {
+  border-color: #71717a;
+  color: #d4d4d8;
+}
+/* sem pintura o caneco pintado não existe: o ponto vira o botão de emoji de antes */
+.s2-stage-room:not(.has-art) .s2-art-hotspot {
+  border: 2px solid #f472b6;
+  background: rgba(34, 8, 21, 0.88);
+}
+
+/* Luz viva em cima da pintura estática: lareira e velas tremulando */
+.s2-glow {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 196, 92, 0.42) 0%, rgba(255, 140, 40, 0.16) 38%, transparent 68%);
+  mix-blend-mode: screen;
+  pointer-events: none !important;
+  animation: s2Flicker 2.3s ease-in-out infinite;
+  z-index: 1;
+}
+.s2-glow-fire {
+  background: radial-gradient(circle, rgba(255, 170, 60, 0.55) 0%, rgba(255, 90, 20, 0.22) 40%, transparent 70%);
+  animation-duration: 1.4s;
+}
+.s2-stage-room:not(.has-art) .s2-glow {
+  display: none;
+}
+@keyframes s2Flicker {
+  0%, 100% { opacity: 0.75; scale: 1; }
+  18% { opacity: 1; scale: 1.04; }
+  33% { opacity: 0.62; scale: 0.97; }
+  52% { opacity: 0.95; scale: 1.03; }
+  71% { opacity: 0.7; scale: 0.99; }
+  86% { opacity: 1; scale: 1.05; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s2-glow { animation: none; }
 }
 
 .s2-bg-tavern { --s2-fallback: radial-gradient(circle at 50% 35%, #591c36 0%, #2a0a18 100%); }
@@ -2432,7 +2560,7 @@ body.story-mode-2 {
     font-size: 11px;
     padding-bottom: 3px;
   }
-  .s2-menu-board:not(.s2-chalk) {
+  .s2-menu-board:not(.s2-anchored) {
     right: 10px;
     bottom: 10px;
     transform: scale(0.72);
