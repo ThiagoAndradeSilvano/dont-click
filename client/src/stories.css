@@ -2770,3 +2770,319 @@ body.story-mode-2 {
     transform-origin: bottom right;
   }
 }
+
+/* ==========================================================================
+   CONTO 1 — REFORMA DA GUARITA (janela grande, manual na mesa, jornal da manhã)
+   Fica no fim do arquivo de propósito: sobrescreve o layout antigo.
+   ========================================================================== */
+.pp-booth-grid {
+  grid-template-columns: clamp(300px, 35vw, 470px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+/* o mount do boletim não pode virar linha extra do grid (era o buraco vazio embaixo) */
+#pp-overlay-mount {
+  display: contents;
+}
+.pp-booth-window {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 110px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.35) 100%),
+    radial-gradient(ellipse at 50% 30%, #4b5656 0%, #2d3638 60%, #1d2324 100%);
+}
+.pp-traveler-stage {
+  height: min(84%, 420px);
+  aspect-ratio: 168 / 172;
+}
+.pp-traveler-stage .pp-char-art-wrap,
+.pp-traveler-stage > div > .pp-char-art-wrap {
+  width: 100% !important;
+  height: 100% !important;
+}
+.pp-traveler-stage > div,
+.pp-traveler-stage > .pp-field {
+  width: 100%;
+  height: 100%;
+}
+.pp-speech-bubble {
+  right: auto;
+  max-width: min(66%, 330px);
+  font-size: clamp(11.5px, 1.6dvh, 13px);
+}
+.pp-wanted-strip {
+  width: clamp(96px, 9vw, 124px);
+}
+.pp-booth-tools {
+  grid-template-columns: repeat(3, 1fr);
+}
+.pp-tool-btn.detain-btn,
+#pp-btn-interrogate {
+  grid-column: 1 / -1;
+}
+
+/* Manual do Inspetor: livreto de couro em cima da mesa */
+.pp-manual-doc {
+  width: clamp(240px, 21vw, 300px);
+  height: clamp(190px, 38dvh, 300px);
+  max-height: calc(100% - 58px);
+  display: flex;
+  flex-direction: column;
+  background: #e6d7bc;
+  border: 3px solid #4a3520;
+  border-left-width: 9px;
+  border-radius: 3px 6px 6px 3px;
+  overflow: hidden;
+  rotate: -1.2deg;
+}
+.pp-manual-cover {
+  background: #4a3520;
+  color: #f5e6c8;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-align: center;
+  padding: 3px 4px;
+  flex-shrink: 0;
+}
+.pp-manual-doc .pp-rb-tab {
+  font-size: 10.5px;
+  padding: 4px 2px;
+}
+.pp-manual-doc .pp-rulebook-content {
+  font-size: clamp(10.5px, 1.5dvh, 12px);
+}
+
+/* Documentos maiores e legíveis */
+.pp-passport-doc {
+  width: clamp(260px, 22vw, 300px);
+}
+.pp-pass-body,
+.pp-permit-doc {
+  font-size: clamp(11.5px, 1.55dvh, 12.5px);
+}
+.pp-permit-doc {
+  width: clamp(214px, 18vw, 236px);
+}
+.pp-pass-photo {
+  width: 78px;
+  height: 92px;
+}
+.pp-pass-body {
+  grid-template-columns: 80px 1fr;
+}
+
+/* Gelo no vidro (noite sem carvão): clica na janela pra raspar */
+.pp-frost {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(220, 235, 245, 0.35) 0%, rgba(220, 235, 245, 0.85) 70%),
+    repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(-50deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 11px);
+  backdrop-filter: blur(3px);
+}
+
+/* Fala do supervisor cabe em duas linhas (antes cortava) */
+.pp-shell .story-npc-feed #story-npc-msg {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Manhã: "DIA N" no preto, depois o jornal entra girando na mesa */
+.pp-day-overlay.pp-dawn {
+  background: #050403;
+  justify-content: center;
+}
+.pp-dawn-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+  animation: ppDawnCard 1.7s ease forwards;
+}
+.pp-dawn-day {
+  font-size: clamp(34px, 8dvh, 64px);
+  font-weight: 900;
+  letter-spacing: 8px;
+  color: #f5e6c8;
+}
+.pp-dawn-date {
+  font-size: clamp(13px, 2dvh, 16px);
+  letter-spacing: 4px;
+  color: #a89984;
+}
+@keyframes ppDawnCard {
+  0% { opacity: 0; }
+  25%, 70% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+.pp-paper {
+  width: min(540px, 94%);
+  max-height: 100%;
+  overflow: hidden;
+  background: #efe6cf;
+  color: #1b1510;
+  font-family: Georgia, 'Times New Roman', serif;
+  padding: clamp(10px, 2dvh, 20px) clamp(14px, 2.2vw, 26px);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.8);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.9dvh, 9px);
+  animation: ppPaperSpin 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) 1.45s both;
+}
+@keyframes ppPaperSpin {
+  0% { transform: scale(0.08) rotate(-720deg); opacity: 0; }
+  100% { transform: scale(1) rotate(-1.5deg); opacity: 1; }
+}
+.pp-paper-mast {
+  font-size: clamp(20px, 4dvh, 32px);
+  font-weight: 900;
+  text-align: center;
+  letter-spacing: 1px;
+  border-bottom: 3px double #1b1510;
+  padding-bottom: 2px;
+}
+.pp-paper-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  border-bottom: 1px solid #1b1510;
+  padding-bottom: 3px;
+  font-style: italic;
+}
+.pp-day-overlay h2.pp-paper-head {
+  margin: 0;
+  font-size: clamp(17px, 3.1dvh, 25px) !important;
+  line-height: 1.12;
+  text-transform: uppercase;
+  color: #1b1510;
+  text-align: center;
+}
+.pp-paper-art {
+  margin: 0;
+  font-size: clamp(11.5px, 1.75dvh, 13.5px);
+  line-height: 1.45;
+  text-align: justify;
+  hyphens: auto;
+}
+.pp-paper-box {
+  border: 2px solid #1b1510;
+  padding: 6px 9px;
+  font-family: 'Courier New', monospace;
+  font-size: clamp(10.5px, 1.6dvh, 12px);
+  line-height: 1.4;
+  background: rgba(0, 0, 0, 0.04);
+}
+.pp-paper-box code {
+  font-weight: bold;
+  color: #7c2d12;
+}
+.pp-paper-box-title {
+  font-weight: bold;
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+}
+.pp-paper-cold {
+  color: #1d4ed8;
+  font-weight: bold;
+}
+.pp-paper .pp-megaphone-btn {
+  align-self: center;
+  padding: 9px 22px;
+  font-size: 13px;
+}
+.pp-paper-extra {
+  background: #f3ecd8;
+}
+.pp-day-overlay > h2 {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .pp-booth-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .pp-booth-window {
+    height: auto;
+  }
+  .pp-manual-doc {
+    width: 230px;
+  }
+  .pp-passport-doc {
+    width: 250px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-paper { animation-duration: 0.01s; animation-delay: 0.4s; }
+  .pp-dawn-card { animation-duration: 0.4s; }
+}
+.pp-shutter.open {
+  transform: translateY(calc(-100% + 12px));
+}
+.pp-speech-bubble {
+  top: 20px;
+}
+.pp-window-bars {
+  opacity: 0.45;
+}
+.pp-paper-mast {
+  white-space: nowrap;
+  font-size: clamp(16px, 3.4dvh, 30px);
+}
+@media (max-width: 600px) {
+  /* celular: barra de status numa linha só, fila externa mais baixa, janela ganha o espaço */
+  .pp-shell .pp-topbar {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .pp-shell .story-back-btn {
+    font-size: 10px;
+    padding: 4px 6px;
+    white-space: nowrap;
+  }
+  .pp-status-pills {
+    flex-wrap: nowrap;
+    gap: 3px;
+    min-width: 0;
+  }
+  .pp-pill {
+    padding: 2px 5px;
+    font-size: 9.5px;
+    white-space: nowrap;
+  }
+  #pp-hud-queue {
+    display: none;
+  }
+  .pp-queue-strip {
+    height: 46px;
+  }
+  .pp-booth-grid {
+    grid-template-rows: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .pp-pill .pp-long {
+    display: none;
+  }
+  .pp-speech-bubble {
+    max-width: 46%;
+    font-size: 10.5px;
+    left: 6px;
+    top: 16px;
+    padding: 4px 6px;
+  }
+}

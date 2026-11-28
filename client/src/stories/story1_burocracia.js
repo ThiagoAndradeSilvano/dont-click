@@ -441,21 +441,31 @@ export function runStory1Burocracia({
   }
 
   // ---- OS 5 DIAS COMPLETOS COM NOMES FORTES E REAÇÕES AO ENTREGAR PASSAPORTE ----
-  const CURRENT_DATE_STR = '24.11.2026';
+  // Cada dia é um dia de verdade no calendário da guarita
+  const todayStr = () => DAYS[dayIdx]?.date || '24.11.2026';
+
+  // Jornal da manhã (Gazeta) — a história do muro anda pelas manchetes, nunca pelo `log`
+  const FINAL_PAPER = {
+    headline: 'EDIÇÃO EXTRA — O MURO ABRIU',
+    article:
+      'Na leitura do comunicado da noite, o porta-voz do Ministério se atrapalhou com o papel e anunciou que a passagem estava liberada "imediatamente, sem demora". Ninguém tinha mandado ele dizer isso. Em minutos a fila da Estrada-Morta virou multidão, com martelo e lanterna na mão. O Posto 04 amanheceu vazio, com um carimbo ainda molhado em cima da mesa.',
+  };
 
   const DAYS = [
     {
       day: 1,
+      date: '24.11.2026',
+      paperHeadline: 'NEVASCA PASSA; POSTO 04 REABRE COM INSPETOR NOVO',
+      paperArticle: 'O antigo inspetor segue desaparecido. O Ministério garante que "nada mudou" e que o muro erguido depois da Guerra do Carvão "vai continuar de pé por mais cem anos". Salário: 10 cr por viajante processado certo. Cada erro vira multa de 10 cr.',
       codeTitle: 'DIA 1 — REABERTURA DO POSTO 04 (ESTRADA-MORTA)',
       bulletin:
         'MINISTÉRIO DA ORDEM TERRITORIAL — BOLETIM Nº 01:\nApós a nevasca, a fronteira entre as 4 Nações foi reaberta sob vigilância militar.\nTodo viajante deve apresentar PASSAPORTE válido (>= 2026) e BRASÃO OFICIAL da sua Nação (compare na aba Brasões do Manual!).\nSalário: +10 cr por acerto. Aluguel & carvão à noite: 20 cr.',
       supervisorIntro:
-        'KSHHH— Posto 04 em operação. Chame o primeiro no botão vermelho PRÓXIMO!, confira validade e brasão no Manual, puxe a gaveta CARIMBOS à direita e devolva o passaporte pela fresta.',
-      logIntro:
-        'mano... o livro sugou a gente pra dentro de uma guarita gelada no meio do nada!! tem até coronel chiando no rádio velho kkkkk faz o trampo aí pra gente ver onde essa história vai dar.',
+        'KSHHH— Posto 04 em operação. Chame no PRÓXIMO!, confira tudo no Manual, carimbe e devolva o passaporte pela fresta (ou arraste até a janela).',
+      logIntro: null,
       rules: [
         '• Todo viajante deve apresentar PASSAPORTE.',
-        '• Validade deve ser 2026 ou posterior (Hoje: 24.11.2026).',
+        '• Validade deve ser 2026 ou posterior.',
         '• Compare o desenho do BRASÃO no passaporte com a aba [Brasões]!',
       ],
       wanted: [],
@@ -519,7 +529,6 @@ export function runStory1Burocracia({
           xrayBad: false,
           valid: false,
           violationReason: 'Brasão falsificado do Principado de Alvor (faltando o sol acima da coroa).',
-          logReactAfter: 'caralho vc pegou o brasão sem o solzinho no olho clínico msm?! tem até falsificador profissa nessa fronteira kkkkk',
         },
         {
           charId: 'char_6',
@@ -544,13 +553,15 @@ export function runStory1Burocracia({
     },
     {
       day: 2,
+      date: '25.11.2026',
+      paperHeadline: 'DINAMITE SOME DA MINA FUNDA',
+      paperArticle: 'Seis bananas de dinamite sumiram do depósito da União de Karst. Os postos ganharam balança no piso e scanner de raio-x. Quem chegar pesando mais do que diz o passaporte tem explicação a dar.',
       codeTitle: 'DIA 2 — BALANÇA DIGITAL, DISCREPÂNCIAS & RAIO-X',
       bulletin:
         'BOLETIM OFICIAL Nº 02:\nContrabandistas estão tentando cruzar com explosivos ocultos sob o sobretudo.\nEQUIPAMENTOS LIBERADOS: [🔍 DISCREPÂNCIA] e [🩻 RAIO-X].\nSe o PESO no piso diferir em >3kg do Passaporte, ou a CIDADE não pertencer à Nação (veja aba Mapa), marque os 2 campos em [🔍 DISCREPÂNCIA] para INTERROGAR e DETER!',
       supervisorIntro:
         'KSHHH— Dia 2. Exija também o TICKET DE ENTRADA (2026). Achou divergência de peso ou cidade? Clique em [🔍 DISCREPÂNCIA] e aponte os dois campos conflitantes.',
-      logIntro:
-        'ligaram balança no chão e scanner de raio-x na guarita agora mano... fica esperto pra não deixar maluco entrar com bomba.',
+      logIntro: null,
       rules: [
         '• Regras do Dia 1 continuam valendo.',
         '• Obrigatório apresentar TICKET DE ENTRADA válido (2026).',
@@ -653,13 +664,15 @@ export function runStory1Burocracia({
     },
     {
       day: 3,
+      date: '26.11.2026',
+      paperHeadline: 'DOIS FOGEM DA PRISÃO DE CINZA ALTA',
+      paperArticle: 'Ígor "Navalha" e Marta Krol escaparam durante a troca de guarda. O retrato dos dois foi colado em todos os vidros da fronteira. A polícia acredita que usam documentos de outras pessoas.',
       codeTitle: 'DIA 3 — PROCURADOS NA PAREDE & IDENTIDADE ROUBADA',
       bulletin:
         'BOLETIM OFICIAL Nº 03:\nDois criminosos foragidos escaparam hoje cedo — confira os ROSTOS no cartaz colado na janela!\nAlém disso, quem vier a TRABALHO deve portar PERMISSÃO DE TRABALHO com NOME IDÊNTICO ao Passaporte.',
       supervisorIntro:
         'KSHHH— Dia 3. Fixamos o Cartaz de Procurados no vidro. Compare sempre o rosto real na janela com a foto do passaporte e com o cartaz. Se for fugitivo, DETENHA.',
-      logIntro:
-        'colaram cartaz de procurado na janela igual filme policial antigo... olha bem pra cara do sujeito antes de bater o carimbo verde hein.',
+      logIntro: null,
       rules: [
         '• Regras anteriores continuam valendo.',
         '• Compare o ROSTO na janela com o Cartaz de PROCURADOS e com a FOTO do passaporte!',
@@ -765,13 +778,15 @@ export function runStory1Burocracia({
     },
     {
       day: 4,
+      date: '27.11.2026',
+      paperHeadline: 'FEBRE CINZA FECHA AS DOCAS DE SALINA',
+      paperArticle: 'O surto chegou à União de Karst e à Costa de Salina. A Chancelaria mandou "mensageiros especiais" para a fronteira. Ninguém sabe o que levam nas pastas de chumbo.',
       codeTitle: 'DIA 4 — QUARENTENA SANITÁRIA & O DIPLOMATA',
       bulletin:
         'BOLETIM OFICIAL Nº 04:\nDevido ao surto de febre cinza na União de Karst e na Costa de Salina, viajantes dessas DUAS nações exigem CERTIFICADO DE VACINAÇÃO em dia (2026).\nAtenção a malas diplomáticas blindadas no Raio-X.',
       supervisorIntro:
         'KSHHH— Dia 4. Exija o cartão amarelo de vacina para qualquer um vindo da União de Karst ou Costa de Salina.',
-      logIntro:
-        'quatro dias trancado nessa guarita... fica de olho no raio-x hoje mano, vai que algum diplomata tá carregando segredo escondido na mala.',
+      logIntro: null,
       rules: [
         '• Regras anteriores continuam valendo.',
         '• Viajantes da UNIÃO DE KARST ou COSTA DE SALINA devem ter CERTIFICADO DE VACINA (2026).',
@@ -817,8 +832,8 @@ export function runStory1Burocracia({
           weightReal: 75,
           forgedSeal: false,
           entryTicket: { code: 'TK-004', validYear: '2026', purpose: 'DIPLOMÁTICO' },
-          speech: 'psiu. meus documentos diplomáticos tão limpos... mas passa o Raio-X na minha pasta antes de carimbar. guardei uma placa de chumbo pra vc.',
-          replyApproved: 'guarde bem esses números binários. amanhã o segundo mensageiro trará a chave.',
+          speech: 'psiu. meus papéis estão limpos, inspetor. a pasta... a pasta é outra conversa. olhe por dentro antes de carimbar.',
+          replyApproved: 'zeros e uns não pesam nada, mas carregam muito. amanhã alguém traz a outra metade.',
           replyDenied: 'você acabou de barrar um diplomata legítimo com imunidade, seu tolo!',
           xrayDesc: '📄 PLACA DE CHUMBO NA PASTA (PARTE 1/2):\n01001101  01010101  01010010  01001111',
           xrayBad: false,
@@ -872,13 +887,15 @@ export function runStory1Burocracia({
     },
     {
       day: 5,
+      date: '28.11.2026',
+      paperHeadline: 'PORTA-VOZ VAI LER COMUNICADO SOBRE O MURO',
+      paperArticle: 'Um comunicado do Ministério será lido hoje à noite no rádio. "Nada muda", repete o Ministério pela quinta vez nesta semana. Falsificadores aproveitam a confusão: os postos receberam lanternas de luz negra.',
       codeTitle: 'DIA 5 — AUDITORIA FINAL, LUZ NEGRA UV & O EMISSÁRIO FANTASMA',
       bulletin:
         'BOLETIM OFICIAL Nº 05 (ÚLTIMO TURNO):\nFalsificadores estão imprimindo passaportes idênticos aos originais!\nNOVO EQUIPAMENTO: [🟣 LANTERNA UV]. Ligue a luz negra sobre a mesa: todo passaporte real revela "AUTÊNTICO // CHANCELARIA". Se aparecer "CLONE FALSO", NEGUE ou DETENHA!',
       supervisorIntro:
         'KSHHH— Último turno da auditoria, Inspetor. Acenda a [🟣 LANTERNA UV] em TODOS os passaportes hoje.',
-      logIntro:
-        'último dia nessa guarita congelada mano!! usa essa luz roxa aí nos papéis pra ninguém te passar a perna na reta final, vamo pegar logo esse livro e cair fora!',
+      logIntro: 'último dia nessa geladeira. bora.',
       rules: [
         '• Todas as regras anteriores continuam valendo!',
         '• OBRIGATÓRIO ligar a [🟣 Lanterna UV]: passaportes reais brilham "AUTÊNTICO // CHANCELARIA". Se brilhar "CLONE FALSO", é fraude!',
@@ -972,13 +989,13 @@ export function runStory1Burocracia({
           weightPass: 72,
           weightReal: 72,
           forgedSeal: false,
-          uvText: 'AUTÊNTICO // CÉSAR +3 → EHUOLP', // PARTE 2 DO ENIGMA NA LUZ UV!!
+          uvText: 'AUTÊNTICO // EHUOLP · III', // PARTE 2 DO ENIGMA NA LUZ UV (EHUOLP três casas pra trás = BERLIM)
           entryTicket: { code: 'TK-000', validYear: '2026', purpose: 'CHANCELARIA' },
           vaccineCert: { status: 'IMUNIZADO (2026)', batch: 'LT-00' },
-          speech: '...acende a luz roxa no meu passaporte. junta com a placa de chumbo do Diplomata de ontem... e abre o portão.',
-          replyApproved: '...o muro sempre cai quando alguém erra o discurso. boa sorte com o livro, inspetor.',
+          speech: '...o que o diplomata de ontem trouxe em chumbo, eu trago em tinta que não se vê. acenda a sua luz, inspetor.',
+          replyApproved: '...o imperador lia as cartas dele andando três passos pra trás. e muro nenhum aguenta um homem lendo o papel errado. boa noite, inspetor.',
           replyDenied: '...sem a minha passagem, a fronteira nunca termina.',
-          xrayDesc: '🔐 RAIO-X E LUZ UV CONFIRMAM: CÉSAR +3 → EHUOLP (Chancelaria Diplomática autêntica!)',
+          xrayDesc: '🔐 Pasta lacrada da Chancelaria. Dentro, uma única folha em branco... branca demais.',
           xrayBad: false,
           isLoreSecret2: true,
           valid: true,
@@ -991,7 +1008,7 @@ export function runStory1Burocracia({
   // ---- ESTADO DO JOGO ----
   let dayIdx = 0;
   let appIdx = -1;
-  let credits = 30;
+  let credits = 10;
   let citationsToday = 0;
   let totalApprovedToday = 0;
   let totalDetainedToday = 0;
@@ -1008,6 +1025,10 @@ export function runStory1Burocracia({
   let capturedClue1 = false;
   let capturedClue2 = false;
   let topZ = 15;
+  let earnedToday = 0;
+  let finesToday = 0;
+  let bribesToday = 0;
+  let frostLevel = 0; // sem carvão à noite = vidro congelado de manhã (raspa clicando)
 
   // ---- MONTAGEM DO HUB COMPLETO ----
   app.innerHTML = `
@@ -1022,7 +1043,7 @@ export function runStory1Burocracia({
         <div class="pp-status-pills">
           <div class="pp-pill" id="pp-hud-day">DIA 1 / 5</div>
           <div class="pp-pill" id="pp-hud-queue">FILA LÁ FORA: 4</div>
-          <div class="pp-pill gold" id="pp-hud-credits">💰 30 CR</div>
+          <div class="pp-pill gold" id="pp-hud-credits">💰 10 CR</div>
           <div class="pp-pill warn" id="pp-hud-citations">⚠️ MULTAS HOJE: 0 / 3</div>
         </div>
       </div>
@@ -1060,6 +1081,7 @@ export function runStory1Burocracia({
 
           <div class="pp-booth-window" id="pp-window">
             <div class="pp-window-bars"></div>
+            <div class="pp-frost" id="pp-frost"></div>
             <div id="pp-wanted-mount"></div>
             <div class="pp-speech-bubble" id="pp-speech" style="display:none;"></div>
             <div id="pp-returned-badge-mount"></div>
@@ -1078,7 +1100,7 @@ export function runStory1Burocracia({
           <div class="pp-counter-leds">
             <div class="pp-led-box pp-field" data-disc-key="today_date" title="Data Oficial no Relógio da Cabine">
               <span style="opacity:0.7; font-size:10px;">DATA:</span>
-              <span>${CURRENT_DATE_STR}</span>
+              <span id="pp-date-val">24.11.2026</span>
             </div>
             <div class="pp-led-box pp-field" id="pp-led-weight" data-disc-key="real_weight" title="Balança do Piso da Cabine">
               <span style="opacity:0.7; font-size:10px;">PESO:</span>
@@ -1093,16 +1115,6 @@ export function runStory1Burocracia({
             <button type="button" class="pp-tool-btn" id="pp-btn-interrogate" style="display:none; background:#7c2d12; color:#ffedd5;">🎙️ INTERROGAR</button>
             <button type="button" class="pp-tool-btn detain-btn" id="pp-btn-detain" style="display:none;">🚨 DETER VIAJANTE (GUARDAS!)</button>
           </div>
-
-          <div class="pp-rulebook">
-            <div class="pp-rulebook-tabs">
-              <button type="button" class="pp-rb-tab active" data-rbtab="rules">📜 Regras</button>
-              <button type="button" class="pp-rb-tab" data-rbtab="map">🗺️ Mapa</button>
-              <button type="button" class="pp-rb-tab" data-rbtab="seals">🛡️ Brasões</button>
-              <button type="button" class="pp-rb-tab" data-rbtab="notes">🔐 Notas</button>
-            </div>
-            <div class="pp-rulebook-content" id="pp-rb-body"></div>
-          </div>
         </div>
 
         <!-- DIREITA: MESA GRANDE DE MADEIRA + DOCUMENTOS ARRASTÁVEIS + CARIMBOS -->
@@ -1113,6 +1125,18 @@ export function runStory1Burocracia({
           </div>
 
           <div id="pp-docs-layer"></div>
+
+          <!-- Manual do Inspetor: livreto arrastável em cima da mesa (igual ao Papers, Please) -->
+          <div class="pp-doc-item pp-manual-doc" id="pp-manual">
+            <div class="pp-manual-cover">MANUAL DO INSPETOR · POSTO 04</div>
+            <div class="pp-rulebook-tabs">
+              <button type="button" class="pp-rb-tab active" data-rbtab="rules">📜 Regras</button>
+              <button type="button" class="pp-rb-tab" data-rbtab="map">🗺️ Mapa</button>
+              <button type="button" class="pp-rb-tab" data-rbtab="seals">🛡️ Brasões</button>
+              <button type="button" class="pp-rb-tab" data-rbtab="notes">✎ Notas</button>
+            </div>
+            <div class="pp-rulebook-content" id="pp-rb-body"></div>
+          </div>
 
           <!-- Gaveta lateral deslizante dos 2 Carimbos Pesados (Alça horizontal 100% nítida!) -->
           <div class="pp-stamp-bar" id="pp-stamp-bar">
@@ -1204,14 +1228,35 @@ export function runStory1Burocracia({
       if (!desk) return;
       const maxX = Math.max(40, desk.clientWidth - el.offsetWidth - 10);
       const maxY = Math.max(40, desk.clientHeight - el.offsetHeight - 10);
-      const nx = Math.max(6, Math.min(maxX, origLeft + (e.clientX - startX)));
+      const minX = el.id === 'pp-doc-passport' && travelerState === 'stamped' ? -desk.getBoundingClientRect().left : 6;
+      const nx = Math.max(minX, Math.min(maxX, origLeft + (e.clientX - startX)));
       const ny = Math.max(48, Math.min(maxY, origTop + (e.clientY - startY)));
       el.style.left = `${nx}px`;
       el.style.top = `${ny}px`;
     });
 
-    el.addEventListener('pointerup', () => {
+    el.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
       dragging = false;
+      // Passaporte carimbado solto em cima da janela/fresta = entregar (igual ao Papers, Please)
+      if (el.id !== 'pp-doc-passport' || travelerState !== 'stamped' || !currentStamp) return;
+      const hit = document.elementsFromPoint(e.clientX, e.clientY);
+      if (hit.some((n) => n.id === 'pp-window' || n.classList?.contains('pp-drop-slot'))) {
+        finishCurrentTraveler(currentStamp);
+      }
+    });
+  }
+
+  // O manual mora na mesa: arrastável, começa no canto de baixo à esquerda
+  const manualEl = document.getElementById('pp-manual');
+  if (manualEl) {
+    makeDraggable(manualEl);
+    requestAnimationFrame(() => {
+      const desk = document.getElementById('pp-desk');
+      if (!desk) return;
+      manualEl.style.left = '10px';
+      manualEl.style.top = `${Math.max(52, desk.clientHeight - manualEl.offsetHeight - 10)}px`;
+      manualEl.style.zIndex = String(++topZ);
     });
   }
 
@@ -1229,7 +1274,7 @@ export function runStory1Burocracia({
 
     if (activeRuleTab === 'rules') {
       body.innerHTML = `
-        <div style="font-weight:bold; margin-bottom:5px; border-bottom:1px solid #8c6d46;">DIRETRIZES — DIA ${dayObj.day}</div>
+        <div style="font-weight:bold; margin-bottom:5px; border-bottom:1px solid #8c6d46; display:flex; justify-content:space-between; gap:6px;"><span>DIRETRIZES — DIA ${dayObj.day}</span><span>HOJE: ${todayStr()}</span></div>
         ${dayObj.rules.map((r) => `<div style="margin-bottom:4px;">${r}</div>`).join('')}
       `;
     } else if (activeRuleTab === 'map') {
@@ -1259,15 +1304,14 @@ export function runStory1Burocracia({
       `;
     } else {
       body.innerHTML = `
-        <div style="font-weight:bold; margin-bottom:5px; border-bottom:1px solid #8c6d46;">ANOTAÇÕES INTERCEPTADAS</div>
-        <div style="margin-bottom:6px;">
-          <strong>Parte 1 (Dia 4 - Raio-X):</strong><br/>
-          ${capturedClue1 ? `<code style="color:#7c2d12; font-weight:bold;">01001101 01010101 01010010 01001111</code>` : '<em>Ainda não encontrada.</em>'}
-        </div>
-        <div>
-          <strong>Parte 2 (Dia 5 - Luz UV):</strong><br/>
-          ${capturedClue2 ? `<code style="color:#581c87; font-weight:bold;">CÉSAR +3 → EHUOLP</code>` : '<em>Ainda não encontrada.</em>'}
-        </div>
+        <div style="font-weight:bold; margin-bottom:5px; border-bottom:1px solid #8c6d46;">CADERNO DO INSPETOR</div>
+        ${
+          !capturedClue1 && !capturedClue2
+            ? '<em style="opacity:0.75;">Nada anotado. Por enquanto.</em>'
+            : ''
+        }
+        ${capturedClue1 ? `<div style="margin-bottom:6px;"><strong>Placa de chumbo (pasta do diplomata):</strong><br/><code style="color:#7c2d12; font-weight:bold;">01001101 01010101 01010010 01001111</code></div>` : ''}
+        ${capturedClue2 ? `<div><strong>Tinta invisível (passaporte do emissário):</strong><br/><code style="color:#581c87; font-weight:bold;">EHUOLP · III</code></div>` : ''}
       `;
     }
 
@@ -1432,7 +1476,7 @@ export function runStory1Burocracia({
         ? `FILA LÁ FORA: ${waitingOutside}`
         : `ATENDENDO ${appIdx + 1}/${totalInDay} (FILA: ${waitingOutside})`;
     document.getElementById('pp-hud-credits').textContent = `💰 ${credits} CR`;
-    document.getElementById('pp-hud-citations').textContent = `⚠️ MULTAS HOJE: ${citationsToday} / 3`;
+    document.getElementById('pp-hud-citations').innerHTML = `⚠️ <span class="pp-long">MULTAS HOJE: </span>${citationsToday} / 3`;
 
     if (travelerState === 'waiting_call') {
       renderWaitingWalkers();
@@ -1519,17 +1563,36 @@ export function runStory1Burocracia({
     document.getElementById('pp-speech').style.display = 'none';
     document.getElementById('pp-traveler-stage').className = 'pp-traveler-stage';
     document.getElementById('pp-weight-val').textContent = '-- KG';
+    earnedToday = 0;
+    finesToday = 0;
+    bribesToday = 0;
+    const dateEl = document.getElementById('pp-date-val');
+    if (dateEl) dateEl.textContent = todayStr();
+    applyFrost();
 
     renderRulebook();
     updateHudAndQueue();
 
+    const newRules = dayObj.rules.filter((r) => !/anteriores|continuam/i.test(r));
     const mount = document.getElementById('pp-overlay-mount');
     mount.innerHTML = `
-      <div class="pp-day-overlay">
-        <div style="font-size:12px; letter-spacing:3px; color:#a89984;">MINISTÉRIO DA ORDEM TERRITORIAL // FRONTEIRA LESTE</div>
-        <h2 style="margin:0; font-size:24px; color:#fde68a; letter-spacing:1px;">${dayObj.codeTitle}</h2>
-        <div class="pp-night-ledger" style="white-space:pre-line;">${dayObj.bulletin}</div>
-        <button type="button" class="pp-megaphone-btn" id="pp-start-shift-btn" style="padding:12px 28px; font-size:14px;">🔓 DESTRAVAR GUICHÊ E INICIAR TURNO</button>
+      <div class="pp-day-overlay pp-dawn">
+        <div class="pp-dawn-card">
+          <div class="pp-dawn-day">DIA ${dayObj.day}</div>
+          <div class="pp-dawn-date">${todayStr()}</div>
+        </div>
+        <div class="pp-paper">
+          <div class="pp-paper-mast">GAZETA DA ESTRADA-MORTA</div>
+          <div class="pp-paper-line"><span>Nº ${dayObj.day}</span><span>${todayStr()}</span><span>10 centavos</span></div>
+          <h2 class="pp-paper-head">${dayObj.paperHeadline}</h2>
+          <p class="pp-paper-art">${dayObj.paperArticle}</p>
+          <div class="pp-paper-box">
+            <div class="pp-paper-box-title">MINISTÉRIO DA ORDEM — DIRETRIZES DO DIA</div>
+            ${newRules.map((r) => `<div>${r}</div>`).join('')}
+            ${frostLevel > 0 ? '<div class="pp-paper-cold">• Não teve carvão esta noite. O vidro da guarita amanheceu congelado.</div>' : ''}
+          </div>
+          <button type="button" class="pp-megaphone-btn" id="pp-start-shift-btn">🔓 DESTRAVAR GUICHÊ</button>
+        </div>
       </div>
     `;
 
@@ -1551,9 +1614,24 @@ export function runStory1Burocracia({
     document.getElementById('pp-start-shift-btn')?.addEventListener('click', () => {
       playShutterClank();
       mount.innerHTML = '';
-      supervisorThenLog(dayObj.supervisorIntro, dayIdx === 0 ? null : dayObj.logIntro, 'urgent');
+      const sup = frostLevel > 0 ? `${dayObj.supervisorIntro} E raspe esse gelo do vidro, não dá pra ver nada.` : dayObj.supervisorIntro;
+      supervisorThenLog(sup, dayIdx === 0 ? null : dayObj.logIntro, 'action');
     });
   }
+
+  // ---- GELO NO VIDRO (noite sem carvão): cada clique na janela raspa um pouco ----
+  function applyFrost() {
+    const fr = document.getElementById('pp-frost');
+    if (!fr) return;
+    fr.style.opacity = String(Math.min(1, frostLevel * 0.25));
+    fr.classList.toggle('on', frostLevel > 0);
+  }
+  document.getElementById('pp-window')?.addEventListener('click', (e) => {
+    if (frostLevel <= 0 || inspectMode || e.target.closest('button')) return;
+    frostLevel -= 1;
+    playPaperSlide();
+    applyFrost();
+  });
 
   // ---- CHAMAR PRÓXIMO VIAJANTE NO MEGAFONE (Com cena externa do boneco caminhando até entrar na cabine!) ----
   let isCallingNext = false;
@@ -1620,12 +1698,6 @@ export function runStory1Burocracia({
       bindDiscrepancyClicks();
       updateHudAndQueue();
 
-      if (person.isLoreSecret2) {
-        setOperatorRemark(
-          'caralho olha o naipe desse emissário encapuzado na janela mano... passa a luz roxa no documento dele logo.',
-          { priority: 'urgent' }
-        );
-      }
     }, 300);
 
     updateHudAndQueue();
@@ -1651,8 +1723,9 @@ export function runStory1Burocracia({
     const passEl = document.createElement('div');
     passEl.className = 'pp-doc-item pp-passport-doc';
     passEl.id = 'pp-doc-passport';
-    passEl.style.left = `${fitX(28, 268)}px`;
-    passEl.style.top = `${fitY(62, 205)}px`;
+    // passaporte no alto à esquerda (o manual fica embaixo dele), papéis extras na direita
+    passEl.style.left = `${fitX(12, 300)}px`;
+    passEl.style.top = `${fitY(60, 200)}px`;
     passEl.style.zIndex = String(++topZ);
     passEl.innerHTML = `
       <div class="pp-pass-header ${kInfo.cls}">
@@ -1686,8 +1759,8 @@ export function runStory1Burocracia({
     if (person.entryTicket) {
       const tk = document.createElement('div');
       tk.className = 'pp-doc-item pp-permit-doc';
-      tk.style.left = `${fitX(Math.round(deskW * 0.46), 224)}px`;
-      tk.style.top = `${fitY(66, 128)}px`;
+      tk.style.left = `${fitX(deskW - 250, 236)}px`;
+      tk.style.top = `${fitY(132, 132)}px`;
       tk.style.zIndex = String(++topZ);
       tk.innerHTML = `
         <div class="pp-permit-header">TICKET DE ENTRADA // ${person.entryTicket.code}</div>
@@ -1705,8 +1778,8 @@ export function runStory1Burocracia({
       wp.className = 'pp-doc-item pp-permit-doc';
       wp.style.background = '#efe8f6';
       wp.style.borderColor = '#4c1d95';
-      wp.style.left = `${fitX(Math.round(deskW * 0.44), 224)}px`;
-      wp.style.top = `${fitY(Math.round(deskH * 0.42), 126)}px`;
+      wp.style.left = `${fitX(deskW - 262, 236)}px`;
+      wp.style.top = `${fitY(Math.round(deskH * 0.56), 130)}px`;
       wp.style.zIndex = String(++topZ);
       wp.innerHTML = `
         <div class="pp-permit-header" style="border-color:#4c1d95;">PERMISSÃO DE TRABALHO</div>
@@ -1722,8 +1795,8 @@ export function runStory1Burocracia({
     if (person.vaccineCert) {
       const vc = document.createElement('div');
       vc.className = 'pp-doc-item pp-vaccine-doc';
-      vc.style.left = `${fitX(54, 196)}px`;
-      vc.style.top = `${fitY(Math.round(deskH * 0.62), 118)}px`;
+      vc.style.left = `${fitX(Math.round(deskW * 0.47), 206)}px`;
+      vc.style.top = `${fitY(Math.round(deskH * 0.64), 122)}px`;
       vc.style.zIndex = String(++topZ);
       vc.innerHTML = `
         <div style="font-weight:bold; border-bottom:1px solid #854d0e; margin-bottom:4px;">💉 PROFILAXIA SANITÁRIA</div>
@@ -1857,9 +1930,10 @@ export function runStory1Burocracia({
       capturedClue1 = true;
       renderRulebook();
       supervisorThenLog(
-        'KSHHH— Placa de chumbo diplomática detectada, sem explosivos. Protocolo permite passagem.',
-        'opa opa opa!! anotou esses zeros e uns que apareceram no raio-x?! já copiei pra tua aba [Notas] ali no manual, isso é pista do livro ctz!',
-        'urgent'
+        'KSHHH— Placa de chumbo na pasta, sem explosivo. O conteúdo foi copiado pro seu caderno. Protocolo permite passagem.',
+        'zero e um numa placa de chumbo... isso não é carga diplomática porra nenhuma.',
+        'action',
+        { key: true }
       );
     }
   });
@@ -1886,9 +1960,10 @@ export function runStory1Burocracia({
       capturedClue2 = true;
       renderRulebook();
       supervisorThenLog(
-        'KSHHH— Salvo-conduto UV da Chancelaria verificado. Autorize passagem imediata do Emissário.',
-        'CARALHO OLHA NO PASSAPORTE DELE COM A LUZ ROXA: "CÉSAR +3 → EHUOLP"!! salvou na aba [Notas] tbm! aprova logo esse cara pra gente vazar daqui!!',
-        'urgent'
+        'KSHHH— Inscrição sob luz negra copiada pro seu caderno. Salvo-conduto da Chancelaria confirmado.',
+        'EHUOLP?? que porra de palavra é essa... nem russo isso é.',
+        'action',
+        { key: true }
       );
     }
   });
@@ -2009,12 +2084,15 @@ export function runStory1Burocracia({
 
     if (approved && person.bribe) {
       credits += person.bribe;
+      bribesToday += person.bribe;
     }
 
     if (isCorrect) {
       credits += 10;
+      earnedToday += 10;
       if (decision === 'detained') {
         credits += 5;
+        earnedToday += 5;
         totalDetainedToday += 1;
       } else if (approved) {
         totalApprovedToday += 1;
@@ -2028,6 +2106,7 @@ export function runStory1Burocracia({
       await supervisorThenLog(supMsg, person.logReactAfter || null, 'action');
     } else {
       citationsToday += 1;
+      finesToday += Math.min(10, credits);
       credits = Math.max(0, credits - 10);
       playCitationPrinter();
 
@@ -2081,24 +2160,33 @@ export function runStory1Burocracia({
     const mount = document.getElementById('pp-overlay-mount');
 
     if (dayIdx + 1 >= DAYS.length) {
+      // Fim do livro: a edição extra conta que o muro caiu (do jeito que caiu de verdade em 1989)
       mount.innerHTML = `
-        <div class="pp-day-overlay">
-          <div style="font-size:12px; letter-spacing:3px; color:#4ade80;">CONVOCAÇÃO DE 5 DIAS CONCLUÍDA</div>
-          <h2 style="margin:0; font-size:24px; color:#fde68a;">LIVRO I LIBERADO — POSTO 04 ENCERRADO</h2>
-          <div class="pp-night-ledger">
-            <div style="margin-bottom:8px; color:#fcd34d; font-weight:bold;">RESUMO DAS PISTAS INTERCEPTADAS NO LIVRO:</div>
-            <div>• Dia 4 (Diplomata K. / Raio-X): <code>01001101 01010101 01010010 01001111</code></div>
-            <div>• Dia 5 (Emissário Fantasma / UV): <code>CÉSAR +3 → EHUOLP</code></div>
-            <div style="margin-top:10px; font-size:12px; opacity:0.85;">Use essas duas pistas para resolver o enigma na Última Página do Livro I na sua mochila!</div>
+        <div class="pp-day-overlay pp-dawn pp-dawn-final">
+          <div class="pp-dawn-card">
+            <div class="pp-dawn-day">NOITE</div>
+            <div class="pp-dawn-date">${todayStr()}</div>
           </div>
-          <button type="button" class="pp-megaphone-btn" id="pp-claim-book1" style="background:#15803d; border-color:#052e16; padding:14px 28px; font-size:14px;">📕 RECOLHER LIVRO I E VOLTAR À CAVERNA</button>
+          <div class="pp-paper pp-paper-extra">
+            <div class="pp-paper-mast">GAZETA DA ESTRADA-MORTA</div>
+            <div class="pp-paper-line"><span>EDIÇÃO EXTRA</span><span>${todayStr()}</span><span>grátis</span></div>
+            <h2 class="pp-paper-head">${FINAL_PAPER.headline}</h2>
+            <p class="pp-paper-art">${FINAL_PAPER.article}</p>
+            <div class="pp-paper-box">
+              <div class="pp-paper-box-title">CADERNO DO INSPETOR</div>
+              <div>Placa de chumbo: <code>01001101 01010101 01010010 01001111</code></div>
+              <div>Tinta invisível: <code>EHUOLP · III</code></div>
+            </div>
+            <button type="button" class="pp-megaphone-btn" id="pp-claim-book1" style="background:linear-gradient(180deg,#16a34a,#14532d); border-color:#052e16;">📕 FECHAR O LIVRO</button>
+          </div>
         </div>
       `;
 
       supervisorThenLog(
-        'KSHHH— Auditoria finalizada com êxito. Emitindo volume físico para arquivamento externo.',
-        'acabou os 5 dias dessa guarita congelada!! pega logo esse Livro I aí na frente que já guardamos as duas cifras pra abrir o cadeado dele!',
-        'urgent'
+        'KSHHH— ...Posto 04? Alguém na escuta? A multidão passou por cima da grade. Não tem mais fronteira pra fiscalizar. Câmbio... desligo.',
+        'cinco dias carimbando papel pra no fim o muro cair porque um cara leu errado... pega esse livro e vamo embora.',
+        'action',
+        { key: true }
       );
 
       document.getElementById('pp-claim-book1')?.addEventListener('click', async () => {
@@ -2109,27 +2197,36 @@ export function runStory1Burocracia({
       return;
     }
 
-    const upkeepCost = 20;
-    const afterUpkeep = Math.max(0, credits - upkeepCost);
+    // Contas da noite (igual ao Papers, Please): aluguel primeiro, depois o carvão. Sem carvão = vidro congelado amanhã.
+    const RENT = 15;
+    const COAL = 10;
+    const afterRent = Math.max(0, credits - RENT);
+    const coalPaid = afterRent >= COAL;
+    const afterUpkeep = coalPaid ? afterRent - COAL : afterRent;
 
     mount.innerHTML = `
       <div class="pp-day-overlay">
-        <div style="font-size:12px; letter-spacing:3px; color:#a89984;">FIM DO EXPEDIENTE — NOITE DO DIA ${dayObj.day}</div>
-        <h2 style="margin:0; font-size:22px; color:#fde68a;">BALANÇO FINANCEIRO DO POSTO 04</h2>
+        <div style="font-size:12px; letter-spacing:3px; color:#a89984;">FIM DO EXPEDIENTE — NOITE DE ${todayStr()}</div>
+        <h2 style="margin:0; color:#fde68a;">CONTAS DO POSTO 04</h2>
         <div class="pp-night-ledger">
-          <div class="pp-ledger-row"><span>Saldo acumulado no caixa:</span><span>${credits} cr</span></div>
-          <div class="pp-ledger-row"><span>Detenções realizadas hoje:</span><span>${totalDetainedToday}</span></div>
-          <div class="pp-ledger-row"><span>Infrações cometidas hoje:</span><span>${citationsToday}</span></div>
-          <div class="pp-ledger-row" style="color:#fca5a5;"><span>Aluguel & Carvão da Calefação:</span><span>-${upkeepCost} cr</span></div>
-          <div class="pp-ledger-row" style="font-weight:bold; color:#fde047; margin-top:6px;"><span>SALDO PARA AMANHÃ:</span><span>${afterUpkeep} cr</span></div>
+          <div class="pp-ledger-row"><span>Salário do dia:</span><span>+${earnedToday} cr</span></div>
+          ${bribesToday ? `<div class="pp-ledger-row" style="color:#86efac;"><span>"Gorjetas" (ninguém viu):</span><span>+${bribesToday} cr</span></div>` : ''}
+          ${finesToday ? `<div class="pp-ledger-row" style="color:#fca5a5;"><span>Multas (${citationsToday}):</span><span>-${finesToday} cr</span></div>` : ''}
+          <div class="pp-ledger-row"><span>Detidos pela guarda:</span><span>${totalDetainedToday}</span></div>
+          <div class="pp-ledger-row" style="margin-top:6px;"><span>Caixa:</span><span>${credits} cr</span></div>
+          <div class="pp-ledger-row" style="color:#fca5a5;"><span>Aluguel do alojamento:</span><span>-${RENT} cr</span></div>
+          <div class="pp-ledger-row" style="color:${coalPaid ? '#fca5a5' : '#93c5fd'};"><span>Carvão da calefação:</span><span>${coalPaid ? `-${COAL} cr` : 'SEM DINHEIRO'}</span></div>
+          ${coalPaid ? '' : '<div style="color:#93c5fd; font-size:12px; margin-top:4px;">A guarita vai passar a noite no frio. Amanhã o vidro amanhece congelado.</div>'}
+          <div class="pp-ledger-row" style="font-weight:bold; color:#fde047; margin-top:6px;"><span>SOBRA PRA AMANHÃ:</span><span>${afterUpkeep} cr</span></div>
         </div>
-        <button type="button" class="pp-megaphone-btn" id="pp-next-day-btn" style="padding:12px 26px; font-size:14px;">🌙 DORMIR E AVANÇAR PARA O DIA ${dayObj.day + 1} ➡️</button>
+        <button type="button" class="pp-megaphone-btn" id="pp-next-day-btn">🌙 DORMIR</button>
       </div>
     `;
 
     document.getElementById('pp-next-day-btn')?.addEventListener('click', () => {
       playShutterClank();
       credits = afterUpkeep;
+      frostLevel = coalPaid ? 0 : 4;
       dayIdx += 1;
       showMorningBulletin();
     });
