@@ -2898,3 +2898,19 @@ body:not(.clicker-mode) .survey-popup {
 @media (prefers-reduced-motion: reduce) {
   #clicker-button.sofa-boing, .derpy-sun .sun-blink, .coffee-mug::after { animation: none; }
 }
+
+/* Despertar: o tranco quando ele diz "é a porra da minha casa" */
+.hijack-thud {
+  animation: hijackThud 0.5s cubic-bezier(0.3, 0, 0.3, 1);
+}
+@keyframes hijackThud {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-7px, 3px); }
+  30% { transform: translate(6px, -3px); }
+  45% { transform: translate(-4px, 2px); }
+  60% { transform: translate(3px, -1px); }
+  80% { transform: translate(-1px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hijack-thud { animation: none; }
+}

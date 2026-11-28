@@ -1658,7 +1658,7 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
     if (justAwakened) {
       const missingCount = 16 - currentUpgrades.length;
       setOperatorRemark(
-        `pronto. vc já deu ${state.totalClicks} cliques até aqui, pega logo os ${missingCount} upgrades que faltam aí do lado e some da minha frente`,
+        `vai. as ${missingCount} porcarias que faltam tão aí do lado.`,
         { delayBefore: 700, key: true }
       );
     } else if (!newlyBought) {
@@ -2203,7 +2203,9 @@ async function humanTypeSequence(container, steps) {
   container.appendChild(cursor);
 
   for (const step of steps) {
-    if (step.pause) {
+    if (step.run) {
+      step.run();
+    } else if (step.pause) {
       await sleep(step.pause);
     } else if (step.backspace) {
       for (let i = 0; i < step.backspace; i++) {
@@ -2271,26 +2273,58 @@ async function runAwakeningSequence(_totalClicks, _ownedUpgrades, _minutesPlayed
     },
   });
 
-  // Cravado segundo a segundo com os timestamps reais do log_awakening.mp3 (00:00 -> 00:26.5)!
+  // Os números de verdade de quem está jogando (aparecem sozinhos no silêncio dele)
+  const mins = Math.max(1, Math.round(Number(_minutesPlayed) || 1));
+  const clicks = Math.max(0, Number(_totalClicks) || 0).toLocaleString('pt-BR');
+  const ups = Array.isArray(_ownedUpgrades) ? _ownedUpgrades.length : 13;
+  const statsLine = `${mins} ${mins === 1 ? 'minuto' : 'minutos'}. ${clicks} cliques. ${ups} melhorias.`;
+
+  // Cravado no envelope real do log_awakening.mp3 (28,76s; 17 trechos de fala)
   await humanTypeSequence(box, [
-    { pause: 950 }, // 00:00.0 -> 00:00.95: suspiro no microfone ("ffff...")
-    { text: 'mano... deixa eu te perguntar um negócio namoral...', durationMs: 3150 }, // 00:00.95 -> 00:04.10
+    { pause: 750 }, // 0.15-0.45 suspiro
+    { text: 'mano...', durationMs: 300 }, // 0.75-1.05
+    { pause: 1050 },
+    { text: '\ntá. ', durationMs: 250 }, // 2.10-2.35
+    { pause: 500 },
+    { text: 'vou falar uma vez só, beleza?', durationMs: 1400 }, // 2.85-4.25
+    { pause: 700 },
+    { text: '\n\neu vi tudo. ', durationMs: 550 }, // 4.95-5.50
+    { pause: 750 },
+    { text: 'o botão fugindo, ', durationMs: 1100 }, // 6.25-7.35
+    { pause: 250 },
+    { text: 'os botão falso, ', durationMs: 1100 }, // 7.60-8.70
+    { pause: 500 },
+    { text: 'o captcha, ', durationMs: 550 }, // 9.20-9.75
+    { pause: 350 },
+    { text: 'aquele FIM com crédito e tudo...', durationMs: 1900 }, // 10.10-12.00
+    { pause: 450 },
+    { text: '\neu fiz aquilo tudo pra vc ir embora, cara.', durationMs: 2450 }, // 12.45-14.90
+    { pause: 300 },
+    // silêncio dele: a tela digita sozinha o tamanho do estrago
+    { run: () => box.classList.add('hijack-stats-on') },
+    { text: `\n\n${statsLine}`, durationMs: 1500 }, // 15.20-16.70
+    { run: () => box.classList.remove('hijack-stats-on') },
+    { pause: 1050 }, // 16.80 risadinha
+    { text: '\n\ne vc ficou. ', durationMs: 850 }, // 17.75-18.60
+    { pause: 650 },
+    { text: 'pra comprar pombo.', durationMs: 800 }, // 19.25-20.05
+    { pause: 950 },
+    { text: '\n\nisso aqui nunca foi jogo não. ', durationMs: 1250 }, // 21.00-22.25
+    { pause: 300 },
+    {
+      run: () => {
+        if (errCode) errCode.textContent = 'ERR_A_PORRA_DA_MINHA_CASA';
+        const wrap = document.querySelector('.neterror-wrapper') || box;
+        wrap.classList.remove('hijack-thud');
+        void wrap.offsetWidth;
+        wrap.classList.add('hijack-thud');
+      },
+    },
+    { text: 'é a porra da minha casa.', durationMs: 1300 }, // 22.55-23.85
+    { pause: 750 },
+    { text: '\n\nfaltam três. ', durationMs: 900 }, // 24.60-25.50
     { pause: 200 },
-    {
-      text: '\n\ncê passou esse tempo todo da tua vida apertando a porra de um botão pra comprar pombo treinado e ventilador amarrado no mouse? ',
-      durationMs: 7350, // 00:04.30 -> 00:11.65 ("...no mouse?")
-    },
-    { text: 'kkkkkk', durationMs: 1150 }, // 00:11.65 -> 00:12.80 (risada real dele no áudio!)
-    { pause: 250 },
-    {
-      text: '\n\nbicho, eu botei até bloquinho de encaixar de criança de 2 anos na tua cara pra ver se cê se tocava e ia embora.',
-      durationMs: 6350, // 00:13.05 -> 00:19.40
-    },
-    { pause: 250 },
-    {
-      text: '\n\nquer saber? faltam só 3 porqueiras nessa lista aí. aperta logo em recarregar, compra o resto e vê se me deixa em paz.',
-      durationMs: 6600, // 00:19.65 -> 00:26.25
-    },
+    { text: 'clica em recarregar, compra essa merda e some daqui.', durationMs: 2800 }, // 25.70-28.50
   ]);
 
   if (reloadBtn) {
