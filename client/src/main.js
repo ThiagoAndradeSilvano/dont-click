@@ -4730,23 +4730,24 @@ function renderCaveChapterScreen(savedCave = null, { justFell = false, justEarne
 }
 
 // Primeira vez que ele perde o controle: ele NÃO fez aquela mina nem aquela abertura de fada.
-// Roteiro pro ElevenLabs no AGENTS.md (cave_intro_reacao.mp3). Steps estimados + fitToAudio cravam no áudio real.
+// cave_intro_reacao.mp3 (6.35s) cravado no envelope real: grito 0.11–1.81 → fada/caverna 2.60–4.72 → "pera" 5.58–6.06.
+// Depois que a voz acaba ele fica quieto e DIGITA o resto, sem voz — o grito vira silêncio e a ficha cai no teclado.
 const CAVE_INTRO_REACTION = {
   voiceUrl: '/voices/cave_intro_reacao.mp3',
-  text: 'QUE PORRA É ESSA?! musiquinha de fada?! "caverna dos contos"?! quem enfiou abertura da disney debaixo do meu porão, caralho?! ...pera. eu não fiz isso não, mano. eu não programei mina nenhuma aqui embaixo.',
+  text: 'QUE PORRA É ESSA?! musiquinha de fada?! "caverna dos contos"?! ...pera. eu não fiz isso não, mano. eu não programei mina nenhuma aqui embaixo.',
   steps: [
-    { text: 'QUE PORRA É ESSA?! ', durationMs: 1300 },
-    { pause: 250 },
-    { text: 'musiquinha de fada?! ', durationMs: 1100 },
-    { text: '"caverna dos contos"?! ', durationMs: 1200 },
-    { pause: 200 },
-    { text: 'quem enfiou abertura da disney debaixo do meu porão, caralho?! ', durationMs: 2900 },
-    { pause: 1300 },
-    { text: '...pera. ', durationMs: 700 },
-    { pause: 400 },
-    { text: 'eu não fiz isso não, mano. ', durationMs: 1400 },
-    { pause: 350 },
-    { text: 'eu não programei mina nenhuma aqui embaixo.', durationMs: 2200 },
+    { pause: 110 },
+    { text: 'QUE PORRA É ESSA?! ', durationMs: 1700 },
+    { pause: 790 },
+    { text: 'musiquinha de fada?! ', durationMs: 950 },
+    { pause: 50 },
+    { text: '"caverna dos contos"?! ', durationMs: 1120 },
+    { pause: 860 },
+    { text: '...pera. ', durationMs: 480 },
+    { pause: 1600 },
+    { text: 'eu não fiz isso não, mano. ', durationMs: 1500 },
+    { pause: 900 },
+    { text: 'eu não programei mina nenhuma aqui embaixo.', durationMs: 2100 },
   ],
   fallback: [
     'QUE PORRA É ESSA?!',
@@ -4759,7 +4760,7 @@ async function playCaveIntroReaction() {
   const r = CAVE_INTRO_REACTION;
   flashCursorMood('stop', 3500);
   if (await probeVoiceExists(r.voiceUrl)) {
-    setOperatorRemark(r.text, { priority: 'urgent', delayBefore: 80, voiceUrl: r.voiceUrl, steps: r.steps, fitToAudio: true });
+    setOperatorRemark(r.text, { priority: 'urgent', delayBefore: 80, voiceUrl: r.voiceUrl, steps: r.steps });
   } else {
     setOperatorRemark(r.fallback, { priority: 'urgent', delayBefore: 80 });
   }
