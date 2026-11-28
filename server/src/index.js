@@ -1408,7 +1408,8 @@ function buildSecretRoute(player, rawPath) {
         'overo lo trattenemiento de peccerille.',
         'Napoli — MDCXXXIV (publicação póstuma do 1º volume).',
         'jornada quinta, quinto passatempo: não houve fuso mágico nem três fadas.',
-        'uma farpa de linho sob a unha bastou para o sono — e o resto do arquivo está escondido onde o Paint não lê, mas o Bloco de Notas sim.',
+        'uma farpa de linho sob a unha bastou para o sono.',
+        'o que a luz não alcança, a letra guarda.',
       ],
       remark: ['pera.', 'eu não criei essa rota.', 'QUEM ENFIOU PÁGINA EM ITALIANO ANTIGO NO MEU DOMÍNIO?!'],
     };
@@ -1422,7 +1423,7 @@ function buildSecretRoute(player, rawPath) {
       tab: 'Paris — 1697',
       title: 'Histoires ou contes du temps passé (1697)',
       lines: [
-        'Paris, 1697 — sete estojos de ouro maciço para as sete fadas boas.',
+        'Paris, 1697 — sete estojos de ouro maciço, um para cada madrinha.',
         'mas Paris chegou sessenta e três anos atrasada.',
         'procure mais fundo na penumbra de Nápoles: /talia',
       ],

@@ -58,16 +58,16 @@ export const BOOKS_META = {
     prologue: 'Um reino cenográfico em greve geral: atravesse 7 cenários interativos, use os itens do seu alforje e não deixe de investigar a câmara escura nos bastidores.',
     summary: 'Você superou os 7 cenários do Reino de Plástico — do sindicato equino e do RH do Troll até o dragão asmático, os disjuntores 220V e a cobertura da Princesa.',
     recordedClues: [
-      '• Folha de 1697 (Bastidores): Sete fadas boas convidadas ao batizado.',
-      '• Placa na Coleira do Dragão: SÉRIE #0x2F.',
-      '• Evidência Fotográfica: Negativo Subexposto #02 (baixe abaixo para inspecionar fora do navegador).',
+      '• Folha rasgada, Paris: « il s\'en trouva sept ».',
+      '• Latão no pescoço do dragão: #0x2F.',
+      '• Negativo 02. Escuro demais pra ser só uma foto ruim.',
     ],
     evidenceDownload: {
       url: '/story2/negativo_torre_02.png',
       filename: 'negativo_torre_02.png',
-      label: '⬇ Baixar Evidência: negativo_torre_02.png',
+      label: '⬇ negativo_torre_02.png',
     },
-    riddle: '"Nem sempre os olhos enxergam o que dorme na escuridão de uma fotografia — e nem toda imagem guarda apenas pixels. Baixe o Negativo #02 da página ao lado: revele o que está escondido na penumbra e leia o que foi gravado nas entranhas brutas do próprio arquivo."',
+    riddle: '"Antes da roca de Paris, houve uma farpa em Nápoles.<br/>A foto escura sabe o ano, mas só conta pra quem acende a luz.<br/>O que ela não mostra em cor, guarda em letra."',
   },
   book_3: {
     id: 'book_3',

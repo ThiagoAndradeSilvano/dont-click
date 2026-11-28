@@ -298,32 +298,41 @@ function resetIdleChillTimer() {
     }, 9000);
   }
 
-  // Interação Global de Inatividade com VOZ REAL: se o jogador largar mouse/teclado por ~36s onde o `log` existe!
+  // Inatividade com VOZ REAL: ele só cutuca quem largou mouse/teclado por MUITO tempo (2,5 min),
+  // e de novo só depois de mais 4 min. Gente lendo enigma/pensando não é AFK. Entre um cutucão e outro,
+  // no mínimo IDLE_NUDGE_MIN_GAP_MS, mesmo que a pessoa mexa o mouse e pare de novo.
   idleNudgeTimer = setTimeout(() => {
-    if (isOverheatedLocal || document.hidden || isVoiceSpeakingNow) return;
-    if (!isLogPresentOnScreen() || !document.getElementById('operator-msg')) return;
-    // Não atropela vídeo de introdução da caverna nem modal aberto de prólogo
-    if (document.querySelector('.csb-intro') || document.getElementById('story-portal-overlay')) return;
-
-    const chosen = pickNextIdleVoiceLine();
-    setOperatorRemark(chosen.text, {
-      priority: 'ambient',
-      voiceUrl: chosen.voiceUrl,
-      steps: chosen.steps,
-    });
-
-    // Re-arma um próximo cutucão mais espaçado (~55s) caso a pessoa continue moscando parada
+    if (!canIdleNudge()) return;
+    sayIdleNudge();
     idleNudgeTimer = setTimeout(() => {
-      if (isOverheatedLocal || document.hidden || isVoiceSpeakingNow) return;
-      if (!isLogPresentOnScreen() || !document.getElementById('operator-msg')) return;
-      const nextChosen = pickNextIdleVoiceLine();
-      setOperatorRemark(nextChosen.text, {
-        priority: 'ambient',
-        voiceUrl: nextChosen.voiceUrl,
-        steps: nextChosen.steps,
-      });
-    }, 55000);
-  }, 36000);
+      if (canIdleNudge()) sayIdleNudge();
+    }, IDLE_NUDGE_SECOND_MS);
+  }, IDLE_NUDGE_FIRST_MS);
+}
+
+const IDLE_NUDGE_FIRST_MS = 150000;
+const IDLE_NUDGE_SECOND_MS = 240000;
+const IDLE_NUDGE_MIN_GAP_MS = 240000;
+let lastIdleNudgeAt = 0;
+
+function canIdleNudge() {
+  if (isOverheatedLocal || document.hidden || isVoiceSpeakingNow) return false;
+  if (!isLogPresentOnScreen() || !document.getElementById('operator-msg')) return false;
+  // Não atropela a intro da caverna, prólogo de livro aberto nem livro/enigma aberto na tela
+  if (document.querySelector('.csb-intro') || document.getElementById('story-portal-overlay')) return false;
+  if (document.getElementById('book-reader-modal') || document.getElementById('final-shelf-modal')) return false;
+  if (Date.now() - lastIdleNudgeAt < IDLE_NUDGE_MIN_GAP_MS) return false;
+  return true;
+}
+
+function sayIdleNudge() {
+  lastIdleNudgeAt = Date.now();
+  const chosen = pickNextIdleVoiceLine();
+  setOperatorRemark(chosen.text, {
+    priority: 'ambient',
+    voiceUrl: chosen.voiceUrl,
+    steps: chosen.steps,
+  });
 }
 
 function playCheapBeep() {

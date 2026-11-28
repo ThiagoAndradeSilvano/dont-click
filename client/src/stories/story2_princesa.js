@@ -144,7 +144,7 @@ export function runStory2Princesa({
       id: 'roteiro_1697',
       icon: '📜',
       name: 'Folha de Paris (1697)',
-      desc: 'Perrault, 1697: "SETE fadas boas convidadas ao batizado." (Margem rabiscada: /1697)',
+      desc: '« ...il s\'en trouva sept ». A lápis, na margem: /1697',
     },
     placa_hex: {
       id: 'placa_hex',
@@ -509,7 +509,7 @@ export function runStory2Princesa({
     }
 
     if (clueEl) {
-      const c1 = st.scriptRead ? '✅ Paris 1697 (7 Fadas // /1697)' : '⬜ Folha Rasgada nos Bastidores';
+      const c1 = st.scriptRead ? '✅ Folha de Paris (1697)' : '⬜ Folha Rasgada nos Bastidores';
       const c2 = st.collarInspected ? '✅ Coleira do Dragão (#0x2F)' : '⬜ Placa na Coleira do Dragão';
       const c3 = st.negativeFound ? '✅ Negativo Escuro #02 (.PNG)' : '⬜ Varal da Câmara Escura';
       clueEl.innerHTML = `
@@ -924,14 +924,14 @@ export function runStory2Princesa({
       if (sub) {
         sub.innerHTML = `
           <div class="s2-doc-callout">
-            <strong>📜 FOLHA RASGADA — PARIS, 1697 (Charles Perrault):</strong><br/>
-            <em>"Em 'La Belle au bois dormant', foram postos sete estojos de ouro maciço para as <strong>SETE fadas boas</strong> convidadas ao batizado — antes que a oitava amaldiçoasse o fuso."</em><br/>
-            <span style="font-family:monospace; font-size:11.5px; color:#831843;">[Rabisco à caneta na margem: "arquivo arquivado sob a rota <strong>/1697</strong>"]</span>
+            <strong>📜 Folha rasgada. Paris, 1697.</strong><br/>
+            <em>« On donna pour Marraines à la petite Princesse toutes les Fées qu'on pût trouver dans le Pays (il s'en trouva sept)... »</em><br/>
+            <span style="font-family:monospace; font-size:11.5px; color:#831843;">a lápis, na margem: /1697</span>
           </div>
         `;
       }
       narratorThenLog(
-        'Você guardou a página francesa de 1697 no Alforje (repare no rabisco "/1697" na margem!).',
+        'Você guardou a folha francesa no Alforje.',
         null,
         'action'
       );
@@ -951,9 +951,9 @@ export function runStory2Princesa({
             <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
               <img src="/story2/negativo_torre_02.png" alt="Negativo #02" style="width:128px; height:72px; border:2px solid #f43f5e; background:#000;" />
               <div style="flex:1; min-width:220px;">
-                <strong>🎞️ NEGATIVO SUBEXPOSTO #02 COLETADO!</strong><br/>
-                Parece um quadro 100% preto a olho nu, mas esconde <strong>duas camadas reais fora do navegador</strong> (no brilho da imagem E nos bytes do Bloco de Notas).<br/>
-                <a href="/story2/negativo_torre_02.png" download="negativo_torre_02.png" class="s2-dl-big">⬇ Baixar negativo_torre_02.png no PC</a>
+                <strong>🎞️ NEGATIVO 02</strong><br/>
+                Escuro demais pra ser só uma foto ruim. Ninguém pendura no varal uma chapa que não deu em nada.<br/>
+                <a href="/story2/negativo_torre_02.png" download="negativo_torre_02.png" class="s2-dl-big">⬇ negativo_torre_02.png</a>
               </div>
             </div>
           </div>
@@ -1050,7 +1050,7 @@ export function runStory2Princesa({
         `;
       }
       narratorThenLog(
-        'Na coleira de latão está gravado em hexadecimal: LOTE #0x2F e Tensão 220V.',
+        'Gravado no latão da coleira: LOTE #0x2F. E logo abaixo, 220V.',
         null,
         'action'
       );
