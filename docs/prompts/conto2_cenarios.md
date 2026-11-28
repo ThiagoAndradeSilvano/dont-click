@@ -2,7 +2,9 @@
 
 Os cenários entram **atrás** dos personagens no palco do Conto 2. O jogo já desenha por cima: as cortinas vermelhas laterais, o chão de tábua da ribalta, a plaquinha no topo-central, os botões dos objetos e o personagem. Por isso cada cenário é **só o fundo pintado**, sem gente e sem texto.
 
-Como o palco é bem panorâmico (~2,5:1), o jogo **corta ~20% do topo e ~10% da base** da imagem. Tudo que importa fica na faixa do meio.
+**Formato: 16:9 (1920×1080).** O palco do jogo fica perto de 16:9 em monitor/notebook comum (1,76–1,83:1) e só fica mais largo (até ~2,3:1) em notebook bem baixo — aí corta **até ~15% em cima e ~12% embaixo**, nunca nas laterais. Então: tudo que importa na faixa do meio, chão na base, topo sem nada essencial.
+
+Se o GPT devolver 1536×1024 (3:2) mesmo pedindo 16:9, tudo bem: eu corto pra 16:9 tirando um pouquinho de cima e de baixo na hora de converter.
 
 **Dica:** anexe junto o PNG de um dos personagens (ex.: `bardo_normal.png`) e diga "mesmo traço desse personagem" — o GPT copia o estilo muito melhor com referência.
 
@@ -17,11 +19,11 @@ Quando gerar, manda os 7 num zip com estes nomes: `tavern.png`, `stable.png`, `b
 > O mundo é um **teatro mambembe de papelão e compensado**: tudo é cenário feito à mão e meio vagabundo — papelão pintado e recortado, bordas com fita crepe, pregos, barbante, ripas de madeira escorando as peças por trás, emendas, cantos amassados, tinta escorrida. Parece palco de escola caprichado por alguém sem orçamento nenhum.
 >
 > Regras pra **todos** os cenários:
-> - Paisagem, 1536×1024.
+> - Formato widescreen 16:9 (1920×1080, ou o mais largo que você conseguir).
 > - Vista frontal, do jeito que a plateia vê o palco (perspectiva quase chapada, pouca profundidade).
 > - **Sem** personagens, pessoas ou animais.
 > - **Nenhum texto**, letra, número ou logo em lugar nenhum (placas e cartazes só com desenho/ícone, ou em branco).
-> - Composição panorâmica: o topo (uns 20%) e a base (uns 10%) vão ser cortados. Tudo que importa fica na faixa do meio. O chão (tábua de palco, terra pintada, carpete…) ocupa a faixa de baixo, mais ou menos dos 72% da altura até o fim, liso e sem objeto grande, porque os personagens ficam em pé ali.
+> - Composição widescreen: em tela baixa o topo (uns 15%) e a base (uns 12%) podem ser cortados. Tudo que importa fica na faixa do meio. O chão (tábua de palco, terra pintada, carpete…) ocupa a faixa de baixo, mais ou menos dos 72% da altura até o fim, liso e sem objeto grande, porque os personagens ficam em pé ali.
 > - A área entre 25% e 60% da largura, na metade de baixo, fica **livre** (é onde o personagem fica). O topo-central fica sem detalhe forte (o jogo põe uma plaquinha ali).
 > - **Não** desenhe cortina de palco nas laterais nem moldura (o jogo já desenha as cortinas por cima).
 > - Luz de teatro: um foco quente vindo de cima no centro, laterais um pouco mais escuras.
