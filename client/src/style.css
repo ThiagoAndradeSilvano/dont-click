@@ -2245,43 +2245,320 @@ body.cave-mode {
 .dev-btn.danger { border-color: #7f1d1d; color: #fca5a5; }
 .dev-btn.danger:hover { background: #7f1d1d; color: #fff; }
 
-/* Vídeo de Introdução Surpresa: Caverna dos Contos */
-.cave-intro-video-overlay {
+/* ===== INTRO "CAVERNA DOS CONTOS": pó de fada → livro bate → livro abre → corte de TV ===== */
+.csb-intro {
   position: fixed;
   inset: 0;
   z-index: 9500;
-  background: rgba(0, 0, 0, 0.92);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
-  opacity: 0;
-  transition: opacity 0.45s ease;
+  overflow: hidden;
+  pointer-events: auto;
+  background: transparent;
 }
 
-.cave-intro-video-overlay.visible {
+/* 1) a mina vai sumindo numa vinheta roxa */
+.csb-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 62%, rgba(13, 10, 24, 0) 0%, rgba(13, 10, 24, 0.55) 45%, #0d0a18 85%);
+  opacity: 0;
+  transform: scale(1.35);
+  transition: opacity 1.4s ease, transform 1.6s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.csb-intro.csb-dim .csb-vignette {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* palco do vídeo: mesma cor chapada do fundo do mp4 = tela cheia sem borda */
+.csb-screen {
+  position: absolute;
+  inset: 0;
+  background: #0d0a18;
+  opacity: 0;
+  transform-origin: 50% 50%;
+}
+.csb-intro.csb-shut .csb-screen {
   opacity: 1;
 }
-
-.cave-intro-video-overlay video {
-  width: min(820px, 92vw);
-  max-height: 72vh;
-  border: 2px solid #3f3f46;
-  border-radius: 10px;
-  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.95);
-  background: #000;
+.csb-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0d0a18;
+}
+.csb-intro.csb-open .csb-video {
+  animation: csbKenBurns 6.5s ease-out both;
+}
+/* aproxima devagar sem nunca cortar o chapéu (e desce um tiquinho pra barra do log não cobrir o topo) */
+@keyframes csbKenBurns {
+  from { transform: translateY(4%) scale(0.86); }
+  to { transform: translateY(3.5%) scale(0.93); }
+}
+/* celular em pé: o vídeo deitado fica miúdo; o logo só ocupa ~60% da largura, dá pra ampliar sem cortar */
+@media (orientation: portrait) {
+  @keyframes csbKenBurns {
+    from { transform: scale(1.18); }
+    to { transform: scale(1.3); }
+  }
+}
+.csb-video-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(124, 58, 237, 0.16) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.6) 100%);
 }
 
-.cave-intro-skip-btn {
-  background: rgba(24, 24, 29, 0.85);
-  color: #a1a1aa;
-  border: 1px solid #3f3f46;
+/* 2) o livro: duas metades que batem no meio e depois abrem em 3D */
+.csb-book {
+  position: absolute;
+  inset: 0;
+  perspective: 1700px;
+  pointer-events: none;
+}
+.csb-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.2%;
+  transform-style: preserve-3d;
+  transition: transform 0.48s cubic-bezier(0.55, 0, 0.9, 0.45);
+}
+.csb-left {
+  left: 0;
+  transform-origin: 0% 50%;
+  transform: translateX(-105%);
+}
+.csb-right {
+  right: 0;
+  transform-origin: 100% 50%;
+  transform: translateX(105%);
+}
+.csb-intro.csb-closing .csb-left,
+.csb-intro.csb-closing .csb-right {
+  transform: translateX(0);
+}
+.csb-cover,
+.csb-page {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.csb-cover {
+  background:
+    radial-gradient(ellipse at 30% 25%, rgba(255, 255, 255, 0.09), transparent 55%),
+    radial-gradient(circle, rgba(253, 230, 138, 0.28) 0 1px, transparent 1.6px) 0 0 / 46px 46px,
+    radial-gradient(circle, rgba(196, 181, 253, 0.22) 0 1px, transparent 1.6px) 23px 23px / 46px 46px,
+    repeating-linear-gradient(37deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(-53deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 5px),
+    linear-gradient(160deg, #5b21b6 0%, #3b0f80 45%, #1e0b3d 100%);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.75);
+}
+/* moldura dourada dupla de cada capa */
+.csb-cover::before,
+.csb-cover::after {
+  content: '';
+  position: absolute;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.csb-cover::before {
+  inset: clamp(14px, 4vmin, 40px);
+  border: clamp(2px, 0.45vmin, 4px) solid #d9a93a;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.25), inset 0 0 14px rgba(250, 204, 21, 0.18);
+}
+.csb-cover::after {
+  inset: clamp(22px, 5.6vmin, 54px);
+  border: 1px dashed rgba(253, 230, 138, 0.55);
+}
+.csb-left .csb-cover::before,
+.csb-left .csb-cover::after {
+  right: 0;
+  border-right: none;
+  border-radius: 6px 0 0 6px;
+}
+.csb-right .csb-cover::before,
+.csb-right .csb-cover::after {
+  left: 0;
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+}
+/* lombada/fenda no meio quando fechado */
+.csb-left .csb-cover {
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.75), inset -10px 0 18px rgba(0, 0, 0, 0.7);
+}
+.csb-right .csb-cover {
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.75), inset 10px 0 18px rgba(0, 0, 0, 0.7);
+}
+.csb-page {
+  background:
+    repeating-linear-gradient(0deg, rgba(120, 90, 40, 0.08) 0 1px, transparent 1px 22px),
+    linear-gradient(90deg, #efe0bb, #f8eed4 50%, #e8d5a8);
+  box-shadow: inset 0 0 40px rgba(120, 80, 20, 0.35);
+}
+
+/* 3) abrindo: capa gira primeiro, páginas vão atrás folheando */
+.csb-intro.csb-open .csb-half {
+  transform: none;
+}
+.csb-intro.csb-open .csb-cover,
+.csb-intro.csb-open .csb-page {
+  transition: transform 1.05s cubic-bezier(0.6, 0.02, 0.25, 1), opacity 0.2s linear 0.85s;
+}
+.csb-intro.csb-open .csb-page {
+  transition-delay: var(--d), calc(var(--d) + 0.85s);
+}
+.csb-left .csb-cover,
+.csb-left .csb-page {
+  transform-origin: 0% 50%;
+}
+.csb-right .csb-cover,
+.csb-right .csb-page {
+  transform-origin: 100% 50%;
+}
+.csb-intro.csb-open .csb-left .csb-cover,
+.csb-intro.csb-open .csb-left .csb-page {
+  transform: rotateY(-112deg);
+  opacity: 0;
+}
+.csb-intro.csb-open .csb-right .csb-cover,
+.csb-intro.csb-open .csb-right .csb-page {
+  transform: rotateY(112deg);
+  opacity: 0;
+}
+
+/* brasão no fecho do livro: aparece na batida, brilha e estoura em luz */
+.csb-emblem {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(110px, 26vmin, 230px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(0.6);
+  opacity: 0;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.7));
+  transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1), opacity 0.2s ease, filter 0.5s ease;
+}
+.csb-emblem svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.csb-intro.csb-shut .csb-emblem {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.csb-intro.csb-glow .csb-emblem {
+  filter: drop-shadow(0 0 22px rgba(253, 224, 71, 0.95)) drop-shadow(0 0 60px rgba(192, 132, 252, 0.8)) brightness(1.25);
+  animation: csbEmblemPulse 0.45s ease-in-out infinite alternate;
+}
+@keyframes csbEmblemPulse {
+  to { transform: translate(-50%, -50%) scale(1.07) rotate(4deg); }
+}
+.csb-intro.csb-open .csb-emblem {
+  animation: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(2.6) rotate(25deg);
+  transition: transform 0.55s ease-out, opacity 0.45s ease-out;
+}
+.csb-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, #fffbe6 0%, rgba(253, 230, 138, 0.75) 18%, rgba(192, 132, 252, 0.35) 42%, transparent 70%);
+}
+.csb-intro.csb-open .csb-flash {
+  animation: csbFlash 0.75s ease-out;
+}
+@keyframes csbFlash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* a pancada das capas sacode a tela */
+.csb-intro.csb-shut .csb-book {
+  animation: csbThud 0.32s ease-out;
+}
+@keyframes csbThud {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-5px, 3px); }
+  50% { transform: translate(4px, -2px); }
+  75% { transform: translate(-2px, 1px); }
+  100% { transform: translate(0, 0); }
+}
+
+.csb-dust {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.csb-skip {
+  position: absolute;
+  right: clamp(12px, 3vw, 28px);
+  bottom: clamp(12px, 3dvh, 24px);
+  background: rgba(13, 10, 24, 0.55);
+  color: rgba(233, 213, 255, 0.75);
+  border: 1px solid rgba(196, 181, 253, 0.3);
   padding: 6px 14px;
-  border-radius: 5px;
+  border-radius: 999px;
   font-family: inherit;
   font-size: 12px;
+  letter-spacing: 0.04em;
   cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, background 0.2s ease;
+}
+.csb-skip.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.csb-skip:hover {
+  background: rgba(76, 29, 149, 0.75);
+  color: #fff;
+}
+
+/* 4) o sinal é cortado: TV de tubo desligando */
+.csb-intro.csb-cut {
+  background: #000;
+}
+.csb-intro.csb-cut .csb-book,
+.csb-intro.csb-cut .csb-vignette,
+.csb-intro.csb-cut .csb-skip {
+  display: none;
+}
+.csb-intro.csb-cut .csb-screen {
+  opacity: 1;
+  animation: csbTvOff 0.42s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+}
+.csb-intro.csb-cut .csb-dust {
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+@keyframes csbTvOff {
+  0% { transform: scale(1, 1); filter: brightness(1); }
+  45% { transform: scale(1, 0.006); filter: brightness(4) saturate(0); }
+  80% { transform: scale(0.002, 0.006); filter: brightness(6) saturate(0); }
+  100% { transform: scale(0, 0); filter: brightness(1); opacity: 0; }
+}
+.csb-intro.csb-out {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.csb-intro.csb-reduced .csb-book {
+  display: none;
+}
+.csb-intro.csb-reduced .csb-screen {
+  opacity: 1;
+  transition: opacity 0.6s ease;
 }
 
 /* ===== LOADING ESTILO SUPERLIMINAL (todo Recarregar prega uma peça diferente!) ===== */

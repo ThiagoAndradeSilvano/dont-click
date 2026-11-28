@@ -303,7 +303,7 @@ function resetIdleChillTimer() {
     if (isOverheatedLocal || document.hidden || isVoiceSpeakingNow) return;
     if (!isLogPresentOnScreen() || !document.getElementById('operator-msg')) return;
     // Não atropela vídeo de introdução da caverna nem modal aberto de prólogo
-    if (document.getElementById('cave-intro-vid') || document.getElementById('story-portal-overlay')) return;
+    if (document.querySelector('.csb-intro') || document.getElementById('story-portal-overlay')) return;
 
     const chosen = pickNextIdleVoiceLine();
     setOperatorRemark(chosen.text, {
@@ -4657,53 +4657,10 @@ function renderCaveChapterScreen(savedCave = null, { justFell = false, justEarne
       await sleep(3100);
       torchLit = true;
       updateViewportPosition(false);
+      await sleep(900);
 
-      // Dispara do nada o vídeo bonito de título "Caverna dos Contos" com som alto de fadas!
-      await new Promise((resolve) => {
-        const vidOverlay = document.createElement('div');
-        vidOverlay.className = 'cave-intro-video-overlay';
-        vidOverlay.innerHTML = `
-          <video id="cave-intro-vid" src="/cave/caverna_intro.mp4" playsinline autoplay></video>
-          <button type="button" class="cave-intro-skip-btn" id="cave-intro-skip">Pular</button>
-        `;
-        document.body.appendChild(vidOverlay);
-        requestAnimationFrame(() => vidOverlay.classList.add('visible'));
-
-        const vid = document.getElementById('cave-intro-vid');
-        if (vid) {
-          vid.volume = 1.0;
-          vid.play().catch(() => {
-            // Se o navegador bloquear autoplay com som, inicia mudo e libera no clique
-            vid.muted = true;
-            vid.play().catch(() => {});
-            const skipBtn = document.getElementById('cave-intro-skip');
-            if (skipBtn) skipBtn.textContent = '🔊 Clique para ativar som / Pular';
-          });
-        }
-
-
-        let closed = false;
-        const closeIntro = () => {
-          if (closed) return;
-          closed = true;
-          if (vid) vid.pause();
-          vidOverlay.classList.remove('visible');
-          setTimeout(() => {
-            vidOverlay.remove();
-            resolve();
-          }, 450);
-        };
-
-        vid?.addEventListener('ended', closeIntro);
-        document.getElementById('cave-intro-skip')?.addEventListener('click', () => {
-          if (vid && vid.muted) {
-            vid.muted = false;
-            vid.play().catch(() => {});
-          } else {
-            closeIntro();
-          }
-        });
-      });
+      // Algo que NÃO é do servidor dele invade a tela: pó de fada → um livro fecha na cara → abre → corte seco.
+      await playCaveStorybookIntro();
 
       state.introDone = true;
       // A música de fada acaba (ou o jogador pula), um segundo de silêncio... e ele explode.
@@ -4721,6 +4678,305 @@ function renderCaveChapterScreen(savedCave = null, { justFell = false, justEarne
     }
     resetIdleChillTimer();
   }
+}
+
+// ============================================================================
+// INTRO "CAVERNA DOS CONTOS" — o servidor feio dele é invadido por um livro de contos.
+// 1) pó de fada sobe da mina e a tela fecha numa vinheta  2) duas capas de couro BATEM fechando a tela
+// 3) o brasão estoura em luz, capas + páginas abrem em 3D e o vídeo toma a tela inteira
+// 4) a música acaba e o sinal é CORTADO igual TV de tubo desligando → silêncio → o log explode.
+// O fundo do vídeo é #0d0a18 chapado, então o palco usa a mesma cor e o vídeo vira tela cheia sem borda.
+// ============================================================================
+function csbTone(ctx, { freq, type = 'sine', at = 0, dur = 0.4, vol = 0.05, toFreq = null, dest }) {
+  const t = ctx.currentTime + at;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (toFreq) osc.frequency.exponentialRampToValueAtTime(toFreq, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g);
+  g.connect(dest || ctx.destination);
+  osc.start(t);
+  osc.stop(t + dur + 0.05);
+}
+
+function csbNoise(ctx, { at = 0, dur = 0.4, vol = 0.1, type = 'lowpass', from = 200, to = null, q = 0.8 }) {
+  const t = ctx.currentTime + at;
+  const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const f = ctx.createBiquadFilter();
+  f.type = type;
+  f.Q.value = q;
+  f.frequency.setValueAtTime(from, t);
+  if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.06, dur / 3));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f);
+  f.connect(g);
+  g.connect(ctx.destination);
+  src.start(t);
+}
+
+const csbSfx = {
+  // Arpejo subindo com eco brilhante: "tem mágica chegando"
+  swell() {
+    try {
+      const ctx = ensureAudio();
+      const delay = ctx.createDelay();
+      delay.delayTime.value = 0.13;
+      const fb = ctx.createGain();
+      fb.gain.value = 0.38;
+      const wet = ctx.createGain();
+      wet.gain.value = 0.6;
+      delay.connect(fb);
+      fb.connect(delay);
+      delay.connect(wet);
+      wet.connect(ctx.destination);
+      const notes = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5, 1567.98, 1975.53, 2093.0];
+      notes.forEach((f, i) => {
+        csbTone(ctx, { freq: f, type: 'triangle', at: 0.15 + i * 0.12, dur: 0.5, vol: 0.035 });
+        csbTone(ctx, { freq: f, type: 'sine', at: 0.15 + i * 0.12, dur: 0.6, vol: 0.02, dest: delay });
+      });
+      csbTone(ctx, { freq: 130.81, type: 'sine', at: 0, dur: 1.9, vol: 0.05, toFreq: 196 });
+      csbNoise(ctx, { at: 0, dur: 1.6, vol: 0.025, type: 'highpass', from: 3000, to: 9000 });
+    } catch {}
+  },
+  // Capa de couro batendo
+  thud() {
+    try {
+      const ctx = ensureAudio();
+      csbTone(ctx, { freq: 92, type: 'sine', dur: 0.42, vol: 0.4, toFreq: 38 });
+      csbNoise(ctx, { dur: 0.22, vol: 0.28, type: 'lowpass', from: 420, to: 90 });
+      csbNoise(ctx, { at: 0.01, dur: 0.06, vol: 0.12, type: 'bandpass', from: 1800, q: 1.2 });
+    } catch {}
+  },
+  // Páginas abrindo
+  whoosh() {
+    try {
+      const ctx = ensureAudio();
+      csbNoise(ctx, { dur: 0.75, vol: 0.13, type: 'bandpass', from: 350, to: 2600, q: 0.9 });
+      csbTone(ctx, { freq: 1567.98, type: 'sine', at: 0.05, dur: 1.1, vol: 0.03 });
+      csbTone(ctx, { freq: 2093.0, type: 'sine', at: 0.12, dur: 1.2, vol: 0.022 });
+    } catch {}
+  },
+  // TV de tubo desligando
+  tvOff() {
+    try {
+      const ctx = ensureAudio();
+      csbTone(ctx, { freq: 2400, type: 'sine', dur: 0.34, vol: 0.09, toFreq: 60 });
+      csbNoise(ctx, { dur: 0.09, vol: 0.2, type: 'highpass', from: 1200 });
+      csbTone(ctx, { freq: 55, type: 'square', at: 0.02, dur: 0.12, vol: 0.06, toFreq: 30 });
+    } catch {}
+  },
+};
+
+function startCsbDust(canvas) {
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const fit = () => {
+    canvas.width = Math.round(innerWidth * dpr);
+    canvas.height = Math.round(innerHeight * dpr);
+  };
+  fit();
+  window.addEventListener('resize', fit);
+  const colors = ['253,230,138', '196,181,253', '255,255,255', '244,114,182', '250,204,21'];
+  const motes = [];
+  const ctl = { rate: 0, stopped: false };
+  let last = performance.now();
+  let acc = 0;
+  const spawn = () => {
+    const w = innerWidth, h = innerHeight;
+    motes.push({
+      x: Math.random() * w,
+      y: h + 6,
+      vy: 26 + Math.random() * 70,
+      sway: 8 + Math.random() * 22,
+      ph: Math.random() * Math.PI * 2,
+      r: 0.7 + Math.random() * 2.1,
+      c: colors[(Math.random() * colors.length) | 0],
+      tw: 2 + Math.random() * 5,
+      life: 0,
+    });
+  };
+  const tick = (now) => {
+    if (ctl.stopped) return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    acc += ctl.rate * dt;
+    while (acc >= 1 && motes.length < 260) { spawn(); acc -= 1; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = motes.length - 1; i >= 0; i--) {
+      const m = motes[i];
+      m.life += dt;
+      m.y -= m.vy * dt;
+      const x = m.x + Math.sin(m.ph + m.life * 1.6) * m.sway;
+      const a = Math.max(0, Math.min(1, m.life * 2)) * (0.55 + 0.45 * Math.sin(m.life * m.tw + m.ph));
+      if (m.y < -10) { motes.splice(i, 1); continue; }
+      const g = ctx.createRadialGradient(x, m.y, 0, x, m.y, m.r * 4);
+      g.addColorStop(0, `rgba(${m.c},${a})`);
+      g.addColorStop(1, `rgba(${m.c},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, m.y, m.r * 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  ctl.stop = () => {
+    ctl.stopped = true;
+    window.removeEventListener('resize', fit);
+  };
+  return ctl;
+}
+
+const CSB_EMBLEM_SVG = `
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <radialGradient id="csbGold" cx="50%" cy="40%" r="60%">
+        <stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#e6b84a"/><stop offset="1" stop-color="#8a5a12"/>
+      </radialGradient>
+    </defs>
+    <circle cx="100" cy="100" r="92" fill="none" stroke="url(#csbGold)" stroke-width="7"/>
+    <circle cx="100" cy="100" r="78" fill="#2a0f4f" stroke="url(#csbGold)" stroke-width="2.5" stroke-dasharray="3 5"/>
+    <path d="M100 30 L112 86 L170 100 L112 114 L100 170 L88 114 L30 100 L88 86 Z" fill="url(#csbGold)"/>
+    <path d="M100 58 L106 94 L142 100 L106 106 L100 142 L94 106 L58 100 L94 94 Z" fill="#fff7d6" opacity=".85"/>
+    <circle cx="100" cy="100" r="9" fill="#2a0f4f" stroke="#fff3c4" stroke-width="2"/>
+  </svg>`;
+
+function playCaveStorybookIntro() {
+  return new Promise((resolve) => {
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const ov = document.createElement('div');
+    ov.className = 'csb-intro';
+    ov.innerHTML = `
+      <div class="csb-vignette"></div>
+      <div class="csb-screen">
+        <video class="csb-video" src="/cave/caverna_intro.mp4" playsinline preload="auto"></video>
+        <div class="csb-video-vignette"></div>
+      </div>
+      <div class="csb-book">
+        <div class="csb-half csb-left">
+          <div class="csb-page" style="--d:140ms"></div><div class="csb-page" style="--d:90ms"></div><div class="csb-page" style="--d:40ms"></div>
+          <div class="csb-cover"></div>
+        </div>
+        <div class="csb-half csb-right">
+          <div class="csb-page" style="--d:140ms"></div><div class="csb-page" style="--d:90ms"></div><div class="csb-page" style="--d:40ms"></div>
+          <div class="csb-cover"></div>
+        </div>
+        <div class="csb-emblem">${CSB_EMBLEM_SVG}</div>
+        <div class="csb-flash"></div>
+      </div>
+      <canvas class="csb-dust"></canvas>
+      <button type="button" class="csb-skip" id="cave-intro-skip">pular ›</button>
+    `;
+    document.body.appendChild(ov);
+
+    const vid = ov.querySelector('.csb-video');
+    const skipBtn = ov.querySelector('.csb-skip');
+    const dust = startCsbDust(ov.querySelector('.csb-dust'));
+    const timers = [];
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+    let finished = false;
+    let videoStarted = false;
+
+    const startVideo = () => {
+      if (videoStarted || finished) return;
+      videoStarted = true;
+      vid.volume = 1.0;
+      vid.play().catch(() => {
+        // Autoplay com som bloqueado: roda mudo e o botão vira "ativar som"
+        vid.muted = true;
+        vid.play().catch(() => {});
+        skipBtn.textContent = '🔊 ativar som';
+        skipBtn.classList.add('show', 'needs-sound');
+      });
+    };
+
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      timers.forEach(clearTimeout);
+      window.removeEventListener('keydown', onKey, true);
+      vid.pause();
+      dust.rate = 0;
+      ov.classList.add('csb-cut');
+      csbSfx.tvOff();
+      setTimeout(() => {
+        dust.stop();
+        ov.classList.add('csb-out');
+      }, 700);
+      setTimeout(() => {
+        ov.remove();
+        resolve();
+      }, 1050);
+    };
+
+    function onKey(e) {
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        finish();
+      }
+    }
+    window.addEventListener('keydown', onKey, true);
+
+    skipBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (skipBtn.classList.contains('needs-sound') && vid.muted) {
+        vid.muted = false;
+        vid.play().catch(() => {});
+        skipBtn.classList.remove('needs-sound');
+        skipBtn.textContent = 'pular ›';
+        return;
+      }
+      finish();
+    });
+    vid.addEventListener('ended', () => setTimeout(finish, 350));
+    vid.addEventListener('error', () => at(600, finish));
+
+    if (reduceMotion) {
+      ov.classList.add('csb-dim', 'csb-open', 'csb-reduced');
+      skipBtn.classList.add('show');
+      startVideo();
+      return;
+    }
+
+    // 1) pó de fada subindo + a tela fechando numa vinheta
+    requestAnimationFrame(() => ov.classList.add('csb-dim'));
+    csbSfx.swell();
+    dust.rate = 35;
+    at(500, () => { dust.rate = 90; });
+    at(1100, () => { dust.rate = 150; skipBtn.classList.add('show'); });
+    // 2) as capas BATEM fechando a tela
+    at(1500, () => ov.classList.add('csb-closing'));
+    at(1980, () => {
+      csbSfx.thud();
+      ov.classList.add('csb-shut');
+      dust.rate = 60;
+    });
+    // 3) brasão estoura em luz, livro abre e o vídeo assume
+    at(2700, () => ov.classList.add('csb-glow'));
+    at(3150, () => {
+      ov.classList.add('csb-open');
+      csbSfx.whoosh();
+      startVideo();
+      dust.rate = 45;
+    });
+    at(4400, () => { dust.rate = 18; });
+    // trava de segurança caso o vídeo nunca dispare "ended"
+    at(3150 + 9000, finish);
+  });
 }
 
 // Primeira vez que ele perde o controle: ele NÃO fez aquela mina nem aquela abertura de fada.
