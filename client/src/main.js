@@ -4000,9 +4000,10 @@ function renderCaveChapterScreen(savedCave = null, { justFell = false, justEarne
         }
 
         return `
-          <div class="cave-inv-item ${isBook ? 'cave-inv-book' : ''}" data-inv-id="${id}">
+          <div class="cave-inv-item ${isBook ? 'cave-inv-book' : ''} ${isBook && solved ? 'solved' : ''}" data-inv-id="${id}">
+            ${isBook && solved ? '<span class="inv-solved-badge" aria-label="resolvido">✓</span>' : ''}
             <img src="${iconSrc}" alt="${m.name}" style="${isActive && id === '0' ? 'opacity:0.65; filter:grayscale(0.5);' : ''}" />
-            <div style="margin-top:4px;">${isBook ? (solved ? `✅ ${m.name}` : `📖 ${m.name}`) : m.name}</div>
+            <div>${m.name}</div>
             ${actionBtnHtml}
             <div class="inv-tooltip"><strong>${m.name}</strong><br/>${m.details}</div>
           </div>
