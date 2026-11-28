@@ -570,14 +570,24 @@ export function runStory2Princesa({
           ${hangingClouds}
           <div class="s2-cardboard-sign warn">⚠️ SINDICATO DOS CORCÉIS — GREVE POR TEMPO INDETERMINADO</div>
 
+          <div class="s2-artboard">
+            <span class="s2-glow s2-glow-fire" style="--x:15%; --y:56%; --s:22%;"></span>
+            <span class="s2-glow" style="--x:82.5%; --y:14%; --s:16%; animation-delay:-0.9s;"></span>
+            <!-- faixa de greve pintada (o pano em branco da arte vira a faixa) -->
+            <div class="s2-painted-text" style="--x:33%; --y:6%; --w:33%; --h:15%; --rot:-1deg;">
+              <span class="s2-pt-small">SINDICATO DOS CORCÉIS</span>
+              <span class="s2-pt-big">GREVE!</span>
+            </div>
+            <button type="button" class="s2-stage-prop s2-art-prop" data-stage-act="saddlebag" style="--x:79%; --y:59%;" title="Vasculhar Alforje na Cerca">
+              <span class="s2-prop-emoji">👜</span>
+              <span class="s2-prop-tag">${st.saddleBagChecked ? 'Alforje Vazio' : 'Alforje na Cerca'}</span>
+            </button>
+          </div>
+
           <div class="s2-actor-hitbox" id="s2-actor-slot" data-actor="cavalo" data-stage-act="horse" style="left:33%; bottom:6px;" title="Clicar no Corcel (ou usar item da mão)">
             ${renderCharacterCutout('cavalo', st.horseSigned && st.horseFed ? 'happy' : st.actorMood)}
           </div>
 
-          <button type="button" class="s2-stage-prop" data-stage-act="saddlebag" style="right:14%; bottom:28px;" title="Vasculhar Alforje na Cerca">
-            <span class="s2-prop-emoji">👜</span>
-            <span class="s2-prop-tag">${st.saddleBagChecked ? 'Alforje Vazio' : 'Alforje na Cerca'}</span>
-          </button>
         </div>
       `;
     }
@@ -587,6 +597,12 @@ export function runStory2Princesa({
         <div class="s2-stage-room s2-bg-bridge" style="--s2-scene:url('/story2/scenes/bridge.webp');">
           ${hangingClouds}
           <div class="s2-cardboard-sign">💼 POSTO DE TRIAGEM — PEOPLE &amp; CULTURA</div>
+          <div class="s2-artboard">
+            <span class="s2-glow s2-glow-fire" style="--x:25%; --y:27%; --s:16%;"></span>
+            <span class="s2-glow s2-glow-fire" style="--x:76%; --y:27%; --s:16%; animation-delay:-0.6s;"></span>
+            <!-- plaquinha de RH colada com fita na cadeira giratória pintada -->
+            <div class="s2-painted-tag" style="--x:80%; --y:52%; --rot:-5deg;">💼 PEOPLE &amp; CULTURA</div>
+          </div>
           <div class="s2-actor-hitbox" id="s2-actor-slot" data-actor="troll" data-stage-act="troll" style="left:38%; bottom:6px;" title="Troll Sênior de RH">
             ${renderCharacterCutout('troll', st.rhPassed ? 'happy' : st.actorMood)}
           </div>
@@ -599,20 +615,27 @@ export function runStory2Princesa({
         <div class="s2-stage-room s2-bg-backstage" style="--s2-scene:url('/story2/scenes/backstage.webp');">
           <div class="s2-red-darkroom-lamp">🔴 LUZ DE REVELAÇÃO</div>
 
-          <button type="button" class="s2-stage-prop" data-stage-act="meds" style="left:14%; bottom:24px;">
-            <span class="s2-prop-emoji">🧰</span>
-            <span class="s2-prop-tag">${st.medBoxOpened ? 'Maleta Vazia' : 'Primeiros Socorros'}</span>
-          </button>
+          <div class="s2-artboard">
+            <span class="s2-glow" style="--x:11%; --y:13%; --s:20%;"></span>
+            <span class="s2-glow s2-glow-red" style="--x:83%; --y:14%; --s:34%; animation-duration:3.4s;"></span>
 
-          <button type="button" class="s2-stage-prop" data-stage-act="page1697" style="left:43%; bottom:26px;">
-            <span class="s2-prop-emoji">📜</span>
-            <span class="s2-prop-tag">Folha de 1697 ${st.scriptRead ? '✓' : ''}</span>
-          </button>
+            <!-- maleta em cima da bancada de pintura da esquerda -->
+            <button type="button" class="s2-stage-prop s2-art-prop" data-stage-act="meds" style="--x:14%; --y:60%;">
+              <span class="s2-prop-emoji">🧰</span>
+              <span class="s2-prop-tag">${st.medBoxOpened ? 'Maleta Vazia' : 'Primeiros Socorros'}</span>
+            </button>
 
-          <button type="button" class="s2-stage-prop dark-neg" data-stage-act="negative" style="right:13%; top:54px;">
-            <span class="s2-prop-emoji">🎞️</span>
-            <span class="s2-prop-tag">Negativo #02 ${st.negativeFound ? '✓' : ''}</span>
-          </button>
+            <!-- folha do roteiro largada em cima das caixas de papelão ao pé da arara -->
+            <button type="button" class="s2-stage-prop s2-art-prop" data-stage-act="page1697" style="--x:55.5%; --y:52%;">
+              <span class="s2-prop-emoji">📜</span>
+              <span class="s2-prop-tag">Folha de 1697 ${st.scriptRead ? '✓' : ''}</span>
+            </button>
+
+            <!-- o negativo É a tira de filme pintada no varal da câmara escura -->
+            <button type="button" class="s2-art-hotspot s2-hotspot-neg ${st.negativeFound ? 'checked' : ''}" data-stage-act="negative" style="--x:69.8%; --y:17.5%; --w:5%; --h:18%;" title="Tira de negativo no varal">
+              <span class="s2-hotspot-tag">🎞️ Negativo #02 ${st.negativeFound ? '✓' : ''}</span>
+            </button>
+          </div>
         </div>
       `;
     }
@@ -642,9 +665,18 @@ export function runStory2Princesa({
       const curSum = st.breakers.reduce((acc, on, idx) => acc + (on ? volts[idx] : 0), 0);
       return `
         <div class="s2-stage-room s2-bg-elevator" style="--s2-scene:url('/story2/scenes/elevator.webp');">
-          <div class="s2-cardboard-sign">${curSum === 220 ? '⚡ 220V ESTABILIZADO!' : `⚡ PAINEL AUXILIAR: ${curSum}V (META: 220V)`}</div>
+          <div class="s2-artboard">
+            <span class="s2-glow s2-glow-cold" style="--x:46%; --y:10%; --s:30%; animation-duration:4.2s;"></span>
+            <span class="s2-glow s2-glow-red" style="--x:91.5%; --y:19%; --s:12%; animation-delay:-1.1s;"></span>
+            <!-- o leitor de crachá É o leitor pintado ao lado do elevador -->
+            <button type="button" class="s2-art-hotspot s2-hotspot-reader s2-tag-left ${st.elevatorUnlocked ? 'unlocked' : ''}" data-stage-act="badge_reader" style="--x:86.8%; --y:34.5%; --w:5.4%; --h:14%;" title="Leitor de Crachá">
+              <span class="s2-hotspot-tag">${st.elevatorUnlocked ? '🟢 Elevador Aberto!' : '🪪 Leitor de Crachá PJ'}</span>
+            </button>
+          </div>
 
           <div class="s2-breakers-box">
+            <div class="s2-brk-readout ${curSum === 220 ? 'ok' : ''}">${curSum === 220 ? '⚡ 220V ESTABILIZADO!' : `⚡ ${curSum}V / META 220V`}</div>
+            <div class="s2-brk-row">
             ${volts
               .map(
                 (v, i) => `
@@ -655,12 +687,8 @@ export function runStory2Princesa({
             `
               )
               .join('')}
+            </div>
           </div>
-
-          <button type="button" class="s2-stage-prop" data-stage-act="badge_reader" style="right:16%; bottom:34px;">
-            <span class="s2-prop-emoji">${st.elevatorUnlocked ? '🟢' : '🪪'}</span>
-            <span class="s2-prop-tag">${st.elevatorUnlocked ? 'Elevador Aberto!' : 'Leitor de Crachá PJ'}</span>
-          </button>
         </div>
       `;
     }
@@ -672,18 +700,23 @@ export function runStory2Princesa({
 
         <div class="s2-ringlight-prop" style="left:16%; bottom:18px;">💡</div>
 
+        <div class="s2-artboard">
+          <span class="s2-glow s2-glow-pink" style="--x:86%; --y:36%; --s:26%; animation-duration:3.6s;"></span>
+          <span class="s2-glow s2-glow-pink" style="--x:43%; --y:10%; --s:40%; animation-duration:5s; animation-delay:-2s;"></span>
+          ${
+            st.guardCleared
+              ? `<button type="button" class="s2-stage-prop s2-art-prop gold-book" data-stage-act="take_book" style="--x:85.5%; --y:66%;">
+                   <span class="s2-prop-emoji">📕</span>
+                   <span class="s2-prop-tag">Pegar Livro II!</span>
+                 </button>`
+              : ''
+          }
+        </div>
+
         <div class="s2-actor-hitbox" id="s2-actor-slot" data-actor="princesa" data-stage-act="princess" style="left:37%; bottom:6px;" title="Falar / Entregar Açaí pra Princesa">
           ${renderCharacterCutout('princesa', st.guardCleared ? 'happy' : st.actorMood)}
         </div>
 
-        ${
-          st.guardCleared
-            ? `<button type="button" class="s2-stage-prop gold-book" data-stage-act="take_book" style="right:13%; bottom:28px;">
-                 <span class="s2-prop-emoji">📕</span>
-                 <span class="s2-prop-tag">Pegar Livro II!</span>
-               </button>`
-            : ''
-        }
       </div>
     `;
   }
@@ -1095,6 +1128,19 @@ export function runStory2Princesa({
   // Quando a imagem carrega, o palco vira .has-art (some com nuvem/plaquinha de papelão que brigam com a arte);
   // se não carregar, fica o gradiente e o visual antigo.
   const sceneArtCache = new Map();
+
+  // Só em dev (o Vite arranca do build): pular direto pra qualquer sala pra testar cenário/layout.
+  if (import.meta.env.DEV) {
+    window.__s2 = {
+      st,
+      goto(room, patch = {}) {
+        Object.assign(st, patch);
+        st.unlockedRooms.add(room);
+        st.room = room;
+        renderRoom(false);
+      },
+    };
+  }
   function mountSceneArt(canvas) {
     const roomEl = canvas.querySelector('.s2-stage-room');
     if (!roomEl) return;

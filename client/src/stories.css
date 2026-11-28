@@ -1715,6 +1715,12 @@ body.story-mode-2 {
 }
 .s2-curtain-side.left { left: 0; border-right: 2px solid #fbbf24; border-bottom-right-radius: 18px; }
 .s2-curtain-side.right { right: 0; border-left: 2px solid #fbbf24; border-bottom-left-radius: 18px; }
+/* celular: palco de ~335px não aguenta 2×24px de cortina comendo a arte */
+@media (max-width: 560px) {
+  .s2-curtain-side { width: 9px; }
+  .s2-curtain-side.left { border-bottom-right-radius: 8px; }
+  .s2-curtain-side.right { border-bottom-left-radius: 8px; }
+}
 
 .s2-stage-floor {
   height: 20px;
@@ -1761,19 +1767,89 @@ body.story-mode-2 {
 
 /* Com pintura: some a decoração de papelão genérica que briga com a arte */
 .s2-stage-room.has-art .s2-hanging-prop,
-.s2-stage-room.has-art .s2-cardboard-sign {
+.s2-stage-room.has-art .s2-cardboard-sign,
+.s2-stage-room.has-art .s2-red-darkroom-lamp,
+.s2-stage-room.has-art .s2-ringlight-prop {
+  display: none;
+}
+/* ...e o que só faz sentido EM CIMA da pintura some sem ela */
+.s2-stage-room:not(.has-art) .s2-painted-text,
+.s2-stage-room:not(.has-art) .s2-painted-tag {
   display: none;
 }
 
-/* Caneco "de verdade" em cima da mesinha: sem caixa rosa, só o objeto + etiqueta */
-.s2-stage-room.has-art .s2-art-prop.s2-stage-prop {
+/* Texto "pintado à mão" em cima de um pano/placa em branco da arte (ex.: faixa de greve) */
+.s2-painted-text {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  rotate: var(--rot, 0deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2%;
+  pointer-events: none !important;
+  font-family: Impact, 'Arial Black', 'Segoe UI Black', sans-serif;
+  color: #9f1239;
+  text-align: center;
+  line-height: 0.95;
+  mix-blend-mode: multiply;
+}
+.s2-pt-small {
+  font-size: clamp(8px, 1.25cqw, 20px);
+  letter-spacing: 0.06em;
+  opacity: 0.9;
+}
+.s2-pt-big {
+  font-size: clamp(16px, 3.6cqw, 58px);
+  letter-spacing: 0.05em;
+  rotate: -2deg;
+  text-shadow: 1px 1px 0 rgba(159, 18, 57, 0.35);
+}
+
+/* Plaquinha de papel colada com fita num objeto pintado */
+.s2-painted-tag {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  rotate: var(--rot, 0deg);
+  background: #fef3c7;
+  color: #3b0764;
+  border: 1.5px solid #78350f;
+  padding: 1px 7px;
+  font-family: monospace;
+  font-size: clamp(8px, 0.8cqw, 12px);
+  font-weight: bold;
+  white-space: nowrap;
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.45);
+  pointer-events: none !important;
+}
+.s2-painted-tag::before {
+  /* pedaço de fita crepe */
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 26px;
+  height: 9px;
+  translate: -50% 0;
+  rotate: 4deg;
+  background: rgba(253, 230, 138, 0.8);
+}
+
+/* Objeto emoji em cima de um móvel pintado: sem caixa rosa, só o objeto + etiqueta */
+.s2-stage-room.has-art .s2-art-prop.s2-stage-prop:not(.gold-book) {
   background: transparent;
   border: none;
   box-shadow: none;
   padding: 0 4px 2px;
 }
 .s2-stage-room.has-art .s2-art-prop .s2-prop-emoji {
-  font-size: clamp(22px, 2.6cqw, 40px);
+  font-size: clamp(26px, 3.3cqw, 50px);
   filter: drop-shadow(0 4px 2px rgba(0, 0, 0, 0.55));
 }
 .s2-stage-room.has-art .s2-art-prop .s2-prop-tag {
@@ -1970,6 +2046,36 @@ body.story-mode-2 {
   font-weight: bold;
   pointer-events: none;
 }
+/* objeto colado na cortina direita: etiqueta sai pela esquerda */
+.s2-tag-left .s2-hotspot-tag {
+  left: auto;
+  right: 100%;
+  top: 50%;
+  translate: -6px -50%;
+}
+/* palco de celular: etiquetas e objetos menores pra não bater nas cortinas */
+@container (max-width: 520px) {
+  .s2-hotspot-tag,
+  .s2-stage-room.has-art .s2-art-prop .s2-prop-tag {
+    font-size: 8px;
+    padding: 0 5px;
+  }
+  .s2-stage-room.has-art .s2-art-prop .s2-prop-emoji {
+    font-size: 20px;
+  }
+  .s2-art-prop .s2-prop-tag {
+    white-space: normal;
+    max-width: 64px;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .s2-stage-prop.s2-art-prop.gold-book {
+    padding: 3px 6px;
+  }
+  .s2-stage-room.has-art .s2-menu-board.s2-anchored {
+    right: 9%;
+  }
+}
 .s2-art-hotspot.checked .s2-hotspot-tag {
   border-color: #71717a;
   color: #d4d4d8;
@@ -1998,6 +2104,38 @@ body.story-mode-2 {
 .s2-glow-fire {
   background: radial-gradient(circle, rgba(255, 170, 60, 0.55) 0%, rgba(255, 90, 20, 0.22) 40%, transparent 70%);
   animation-duration: 1.4s;
+}
+.s2-glow-red {
+  background: radial-gradient(circle, rgba(255, 60, 60, 0.42) 0%, rgba(200, 20, 30, 0.16) 40%, transparent 70%);
+}
+.s2-glow-cold {
+  background: radial-gradient(circle, rgba(235, 245, 255, 0.4) 0%, rgba(180, 210, 255, 0.12) 40%, transparent 70%);
+}
+.s2-glow-pink {
+  background: radial-gradient(circle, rgba(255, 214, 236, 0.4) 0%, rgba(244, 114, 182, 0.14) 40%, transparent 70%);
+}
+
+/* Negativo pintado no varal: hover vermelho de câmara escura */
+.s2-hotspot-neg:hover,
+.s2-hotspot-neg:focus-visible {
+  border-color: rgba(244, 63, 94, 0.9);
+  background: radial-gradient(ellipse at 50% 50%, rgba(244, 63, 94, 0.25), transparent 70%);
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.45);
+}
+.s2-hotspot-neg .s2-hotspot-tag {
+  background: #09090b;
+  border-color: #f43f5e;
+}
+
+/* Leitor de crachá pintado: acende verde quando o elevador libera */
+.s2-hotspot-reader.unlocked {
+  border-color: rgba(74, 222, 128, 0.9);
+  background: radial-gradient(ellipse at 50% 40%, rgba(74, 222, 128, 0.45), transparent 70%);
+  box-shadow: 0 0 22px rgba(74, 222, 128, 0.6);
+}
+.s2-hotspot-reader.unlocked .s2-hotspot-tag {
+  border-color: #4ade80;
+  color: #dcfce7;
 }
 .s2-stage-room:not(.has-art) .s2-glow {
   display: none;
@@ -2219,6 +2357,7 @@ body.story-mode-2 {
   left: 12%;
   bottom: 28px;
   display: flex;
+  flex-direction: column;
   gap: 8px;
   background: #27272a;
   border: 3px solid #71717a;
@@ -2247,6 +2386,28 @@ body.story-mode-2 {
   color: #fff;
   border-color: #fde047;
   box-shadow: 0 0 12px rgba(74, 222, 128, 0.45);
+}
+.s2-brk-row {
+  display: flex;
+  gap: 8px;
+}
+/* visor do painel (antes era a plaquinha do topo, que ficava em cima da luminária pintada) */
+.s2-brk-readout {
+  background: #052e16;
+  color: #fbbf24;
+  border: 2px solid #18181b;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: bold;
+  text-align: center;
+  letter-spacing: 0.04em;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.8);
+}
+.s2-brk-readout.ok {
+  color: #4ade80;
+  text-shadow: 0 0 6px rgba(74, 222, 128, 0.7);
 }
 .s2-brk-v { font-size: 12px; }
 .s2-brk-lever { font-size: 10px; background: rgba(0, 0, 0, 0.4); padding: 2px 6px; border-radius: 4px; }
