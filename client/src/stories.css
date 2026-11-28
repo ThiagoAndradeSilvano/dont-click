@@ -1726,13 +1726,164 @@ body.story-mode-2 {
   position: relative;
   width: 100%;
   height: 100%;
-  /* Camadas: cenário pintado 16:9 (/story2/scenes/*.webp) por cima + gradiente de reserva embaixo.
-     Se a imagem não existir, a camada some sozinha e o gradiente aparece. O palco vai de ~1.7:1 (1080p)
-     a ~2.4:1 (notebook baixo): o cenário corta no máximo ~27% em cima/embaixo, nunca nas laterais. */
-  background-image: var(--s2-scene, none), var(--s2-fallback, none);
-  background-size: cover, cover;
-  background-position: center 62%, center;
+  /* Gradiente de reserva aqui; a pintura 16:9 (/story2/scenes/*.webp) mora no .s2-artboard por cima.
+     O palco vai de ~1.76:1 (monitor comum) a ~2.3:1 (notebook baixo): a pintura corta só em cima/embaixo. */
+  container-type: size;
+  background-image: var(--s2-fallback, none);
+  background-size: cover;
+  background-position: center;
   background-repeat: no-repeat;
+}
+
+/* Imita background-size:cover + position center 62%, mas como caixa: filhos em % grudam na pintura */
+.s2-artboard {
+  position: absolute;
+  left: 50%;
+  width: max(100cqw, calc(100cqh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  top: calc((100cqh - max(calc(100cqw * 9 / 16), 100cqh)) * 0.62);
+  transform: translateX(-50%);
+  background: var(--s2-scene, none) center / 100% 100% no-repeat;
+  container-type: inline-size;
+  z-index: 0;
+  pointer-events: none;
+}
+.s2-artboard > * {
+  pointer-events: auto;
+}
+
+/* Objeto apoiado na pintura: --x/--y = ponto onde ele "encosta" (base no meio) */
+.s2-art-prop {
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -100%;
+}
+
+/* Com pintura: some a decoração de papelão genérica que briga com a arte */
+.s2-stage-room.has-art .s2-hanging-prop,
+.s2-stage-room.has-art .s2-cardboard-sign {
+  display: none;
+}
+
+/* Caneco "de verdade" em cima da mesinha: sem caixa rosa, só o objeto + etiqueta */
+.s2-stage-room.has-art .s2-art-prop.s2-stage-prop {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0 4px 2px;
+}
+.s2-stage-room.has-art .s2-art-prop .s2-prop-emoji {
+  font-size: clamp(22px, 2.6cqw, 40px);
+  filter: drop-shadow(0 4px 2px rgba(0, 0, 0, 0.55));
+}
+.s2-stage-room.has-art .s2-art-prop .s2-prop-tag {
+  background: rgba(34, 8, 21, 0.85);
+  border: 1px solid #f472b6;
+  border-radius: 99px;
+  padding: 1px 7px;
+  font-size: clamp(9px, 0.85cqw, 12px);
+}
+
+/* Tabela de preços escrita A GIZ no quadro-negro pintado */
+/* sem pintura: quadro rosa antigo no canto direito; com pintura: encaixado no quadro-negro */
+.s2-stage-room.has-art .s2-menu-board.s2-chalk {
+  right: auto;
+  bottom: auto;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  rotate: var(--rot);
+  background: transparent;
+  border: none;
+  padding: 2% 3%;
+  gap: 3%;
+  justify-content: center;
+  font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe Print', cursive;
+}
+.s2-stage-room.has-art .s2-chalk .s2-menu-hdr {
+  color: #fef9c3;
+  font-family: inherit;
+  font-size: clamp(8px, 0.95cqw, 14px);
+  letter-spacing: 0.04em;
+  border-bottom: 1px dashed rgba(254, 249, 195, 0.55);
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.35);
+}
+.s2-stage-room.has-art .s2-chalk .s2-menu-item {
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  padding: 1px 2px;
+  color: #f5f5f0;
+  font-family: inherit;
+  font-size: clamp(9px, 1cqw, 14px);
+  font-weight: bold;
+  line-height: 1.05;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.35);
+  text-align: left;
+  align-items: baseline;
+  gap: 3px;
+}
+.s2-mi-name {
+  flex: 1 1 auto;
+  text-align: left;
+}
+.s2-stage-room.has-art .s2-chalk .s2-mi-ico {
+  display: none;
+}
+.s2-stage-room.has-art .s2-chalk .s2-mi-price {
+  flex-shrink: 0;
+  color: #fde68a;
+}
+.s2-stage-room.has-art .s2-chalk .s2-menu-item:hover:not(:disabled) {
+  background: rgba(253, 224, 71, 0.14);
+  color: #fde047;
+}
+/* Quadro-negro pequeno (palco < ~820px): giz só com ícone + preço, nome no title */
+@container (max-width: 820px) {
+  .s2-stage-room.has-art .s2-chalk .s2-mi-name {
+    display: none;
+  }
+  .s2-stage-room.has-art .s2-chalk .s2-mi-ico {
+    display: inline;
+  }
+  .s2-stage-room.has-art .s2-chalk .s2-menu-item {
+    justify-content: center;
+    font-size: clamp(9px, 1.45cqw, 13px);
+    gap: 5px;
+  }
+  .s2-stage-room.has-art .s2-chalk .s2-menu-hdr {
+    font-size: clamp(8px, 1.3cqw, 12px);
+  }
+}
+/* Celular: o quadro pintado vira ~45px, então a lousa sai dele e flutua compacta na parede */
+@container (max-width: 520px) {
+  .s2-stage-room.has-art .s2-menu-board.s2-chalk {
+    left: auto;
+    right: 5%;
+    top: 14%;
+    width: auto;
+    height: auto;
+    rotate: -3deg;
+    padding: 4px 7px;
+    gap: 2px;
+    background: rgba(28, 25, 23, 0.92);
+    border: 2px solid #a16207;
+    border-radius: 4px;
+  }
+  .s2-stage-room.has-art .s2-chalk .s2-menu-item {
+    font-size: 10px;
+  }
+  .s2-stage-room.has-art .s2-chalk .s2-menu-hdr {
+    font-size: 9px;
+  }
+}
+
+/* comprou = riscado no giz */
+.s2-stage-room.has-art .s2-chalk .s2-menu-item:disabled {
+  opacity: 0.55;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
 }
 
 .s2-bg-tavern { --s2-fallback: radial-gradient(circle at 50% 35%, #591c36 0%, #2a0a18 100%); }
@@ -2281,7 +2432,7 @@ body.story-mode-2 {
     font-size: 11px;
     padding-bottom: 3px;
   }
-  .s2-menu-board {
+  .s2-menu-board:not(.s2-chalk) {
     right: 10px;
     bottom: 10px;
     transform: scale(0.72);

@@ -536,20 +536,23 @@ export function runStory2Princesa({
           ${hangingClouds}
           <div class="s2-cardboard-sign">🍺 TAVERNA &amp; AÇAITERIA DO REI</div>
 
-          <button type="button" class="s2-stage-prop" data-stage-act="mug" style="left:12%; bottom:26px;" title="Levantar Caneco Virado">
-            <span class="s2-prop-emoji">${st.mugChecked ? '🫗' : '🍺'}</span>
-            <span class="s2-prop-tag">${st.mugChecked ? 'Vazio' : 'Caneco Suspeito'}</span>
-          </button>
+          <!-- Camada presa na pintura (16:9): caneco em cima da mesinha, preços a giz no quadro-negro -->
+          <div class="s2-artboard">
+            <button type="button" class="s2-stage-prop s2-art-prop" data-stage-act="mug" style="--x:10.5%; --y:73%;" title="Levantar Caneco Virado">
+              <span class="s2-prop-emoji">${st.mugChecked ? '🫗' : '🍺'}</span>
+              <span class="s2-prop-tag">${st.mugChecked ? 'Vazio' : 'Caneco Suspeito'}</span>
+            </button>
+
+            <div class="s2-menu-board s2-chalk" style="--x:83.4%; --y:25.2%; --w:13.4%; --h:23.4%; --rot:-4.5deg;">
+              <div class="s2-menu-hdr">PREÇOS</div>
+              <button type="button" class="s2-menu-item" data-stage-act="buy_carrot" title="Cenoura Sindical — 25 moedas" ${st.boughtCarrot ? 'disabled' : ''}><span class="s2-mi-ico">🥕</span><span class="s2-mi-name">Cenoura Sindical</span><span class="s2-mi-price">25🪙</span></button>
+              <button type="button" class="s2-menu-item" data-stage-act="buy_acai" title="Açaí 500ml Real — 45 moedas" ${st.boughtAcai ? 'disabled' : ''}><span class="s2-mi-ico">🥣</span><span class="s2-mi-name">Açaí 500ml Real</span><span class="s2-mi-price">45🪙</span></button>
+              <button type="button" class="s2-menu-item" data-stage-act="buy_ruler" title="Espada Faber 30cm — 15 moedas" ${st.boughtRuler ? 'disabled' : ''}><span class="s2-mi-ico">📏</span><span class="s2-mi-name">Espada Faber 30cm</span><span class="s2-mi-price">15🪙</span></button>
+            </div>
+          </div>
 
           <div class="s2-actor-hitbox" id="s2-actor-slot" data-actor="bardo" data-stage-act="bard" style="left:36%; bottom:8px;" title="Falar com o Bardo">
             ${renderCharacterCutout('bardo', st.actorMood)}
-          </div>
-
-          <div class="s2-menu-board">
-            <div class="s2-menu-hdr">TABELA DE PREÇOS</div>
-            <button type="button" class="s2-menu-item" data-stage-act="buy_carrot" ${st.boughtCarrot ? 'disabled' : ''}>🥕 Cenoura Sindical <span>25🪙</span></button>
-            <button type="button" class="s2-menu-item" data-stage-act="buy_acai" ${st.boughtAcai ? 'disabled' : ''}>🥣 Açaí 500ml Real <span>45🪙</span></button>
-            <button type="button" class="s2-menu-item" data-stage-act="buy_ruler" ${st.boughtRuler ? 'disabled' : ''}>📏 Espada Faber 30cm <span>15🪙</span></button>
           </div>
         </div>
       `;
@@ -1081,6 +1084,31 @@ export function runStory2Princesa({
     }
   }
 
+  // Cenário pintado 16:9 vive numa camada própria (.s2-artboard) que imita background "cover":
+  // o que é posicionado dentro dela em % fica grudado na pintura em qualquer proporção de tela.
+  // Quando a imagem carrega, o palco vira .has-art (some com nuvem/plaquinha de papelão que brigam com a arte);
+  // se não carregar, fica o gradiente e o visual antigo.
+  const sceneArtCache = new Map();
+  function mountSceneArt(canvas) {
+    const roomEl = canvas.querySelector('.s2-stage-room');
+    if (!roomEl) return;
+    if (!roomEl.querySelector(':scope > .s2-artboard')) {
+      roomEl.insertAdjacentHTML('afterbegin', '<div class="s2-artboard"></div>');
+    }
+    const m = /url\('([^']+)'\)/.exec(roomEl.getAttribute('style') || '');
+    if (!m) return;
+    const url = m[1];
+    const mark = (ok) => { if (ok) roomEl.classList.add('has-art'); };
+    if (sceneArtCache.has(url)) {
+      mark(sceneArtCache.get(url));
+      return;
+    }
+    const img = new Image();
+    img.onload = () => { sceneArtCache.set(url, true); mark(true); };
+    img.onerror = () => sceneArtCache.set(url, false);
+    img.src = url;
+  }
+
   function renderRoom(announceArrival = false) {
     renderMapAndInventory();
 
@@ -1092,6 +1120,7 @@ export function runStory2Princesa({
 
     canvas.innerHTML = renderInteractiveStageHtml(st.room);
     sub.innerHTML = '';
+    mountSceneArt(canvas);
 
     // Bind de todos os objetos/personagens clicáveis direto dentro do palco!
     canvas.querySelectorAll('[data-stage-act]').forEach((el) => {
