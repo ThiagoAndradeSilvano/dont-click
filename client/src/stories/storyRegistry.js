@@ -340,6 +340,78 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
   document.body.appendChild(modal);
 }
 
+// Cor de couro / dourado / luz de cada livro (a capa e o clarão da entrada seguem o conto)
+const BOOK_SKINS = {
+  1: { leather: '#6b3a1f', gold: '#e8c46a', light: '#f5e6c8' },
+  2: { leather: '#7a2257', gold: '#f9c5e0', light: '#ffd6ec' },
+  3: { leather: '#1d2621', gold: '#a8b3ac', light: '#e4e7e5' },
+  4: { leather: '#173a5c', gold: '#bfe3ff', light: '#e0f2fe' },
+  5: { leather: '#5a1416', gold: '#f5c26b', light: '#fde68a' },
+  6: { leather: '#0f2a16', gold: '#4ade80', light: '#bbf7d0' },
+};
+
+// Sons da entrada no livro (Web Audio, sem arquivo)
+let bookAudio = null;
+function bookCtx() {
+  try {
+    if (!bookAudio) bookAudio = new (window.AudioContext || window.webkitAudioContext)();
+    if (bookAudio.state === 'suspended') bookAudio.resume();
+    return bookAudio;
+  } catch {
+    return null;
+  }
+}
+function bookNoise(dur, { freq = 1800, q = 0.8, vol = 0.1, type = 'bandpass', delay = 0 } = {}) {
+  const ctx = bookCtx();
+  if (!ctx) return;
+  const t0 = ctx.currentTime + delay;
+  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const f = ctx.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freq;
+  f.Q.value = q;
+  const g = ctx.createGain();
+  g.gain.value = vol;
+  src.connect(f);
+  f.connect(g);
+  g.connect(ctx.destination);
+  src.start(t0);
+}
+const bookSfx = {
+  open() {
+    bookNoise(0.5, { freq: 260, q: 0.6, vol: 0.12, type: 'lowpass' });
+    bookNoise(0.35, { freq: 900, q: 3, vol: 0.05, delay: 0.25 });
+  },
+  page() {
+    bookNoise(0.18, { freq: 2600, q: 0.7, vol: 0.08 });
+  },
+  riffle() {
+    for (let i = 0; i < 7; i++) bookNoise(0.07, { freq: 2200 + i * 150, q: 0.9, vol: 0.06, delay: i * 0.075 });
+  },
+  dive() {
+    const ctx = bookCtx();
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(180, t0);
+    o.frequency.exponentialRampToValueAtTime(880, t0 + 0.9);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.1);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(t0);
+    o.stop(t0 + 1.15);
+    bookNoise(1.0, { freq: 1200, q: 0.4, vol: 0.07, delay: 0.1 });
+  },
+};
+
 export function launchStory(storyId, ctx) {
   const runner = STORY_RUNNERS[String(storyId)];
   if (!runner) return;
@@ -349,73 +421,122 @@ export function launchStory(storyId, ctx) {
   const app = document.getElementById('app');
   if (!app) return;
 
-  if (ctx.playBeep) ctx.playBeep();
-
   document.getElementById('story-portal-overlay')?.remove();
   const overlay = document.createElement('div');
   overlay.id = 'story-portal-overlay';
-  overlay.className = 'story-portal-overlay';
+  overlay.className = 'story-portal-overlay bk-portal';
+  const skin = BOOK_SKINS[storyId] || BOOK_SKINS[1];
+  overlay.style.setProperty('--bk-leather', skin.leather);
+  overlay.style.setProperty('--bk-gold', skin.gold);
+  overlay.style.setProperty('--bk-light', skin.light);
 
   const pages = Array.isArray(meta?.prologuePages) && meta.prologuePages.length > 0
     ? meta.prologuePages
     : [{ heading: 'Prólogo', text: meta?.prologue || '' }];
   let pageIdx = 0;
   let started = false;
+  let turning = false;
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-  const renderPortalStep = () => {
-    const curPage = pages[pageIdx];
-    const isLast = pageIdx >= pages.length - 1;
-    overlay.innerHTML = `
-      <div class="story-portal-sub">${meta?.subtitle || 'Abrindo Livro'}</div>
-      <img class="story-portal-book ${pageIdx > 0 ? 'opened' : ''}" id="portal-book-img" src="/cave/book_${storyId}_${pageIdx > 0 ? 'open' : 'closed'}.png" alt="" />
-      <div class="story-portal-title">${meta?.title || ''}</div>
-      <div class="story-portal-page-card">
-        <div class="story-portal-page-hdr">
-          <span>${curPage.heading || `Página ${pageIdx + 1}`}</span>
-          <span>Pág. ${pageIdx + 1} / ${pages.length}</span>
+  const pageHtml = (i) => `
+    <div class="bk-page-hdr">${pages[i].heading || `Página ${i + 1}`}</div>
+    <p class="bk-page-text">${pages[i].text}</p>
+    <div class="bk-page-num">— ${i + 1} —</div>`;
+
+  overlay.innerHTML = `
+    <div class="bk-sub">${meta?.subtitle || ''}</div>
+    <div class="bk-stage" id="bk-stage">
+      <div class="bk closed" id="bk">
+        <div class="bk-base"></div>
+        <div class="bk-right" id="bk-right">${pageHtml(0)}</div>
+        <div class="bk-cover" id="bk-cover">
+          <div class="bk-face bk-front">
+            <div class="bk-front-frame">
+              <div class="bk-front-orn">✦</div>
+              <div class="bk-front-title">${meta?.title || ''}</div>
+              <div class="bk-front-orn">✦</div>
+            </div>
+          </div>
+          <div class="bk-face bk-back">
+            <img class="bk-emblem" src="/cave/book_${storyId}_closed.png" alt="" />
+            <div class="bk-back-title">${meta?.title || ''}</div>
+            <div class="bk-back-sub">${meta?.subtitle || ''}</div>
+          </div>
         </div>
-        <p class="story-portal-prologue">${curPage.text}</p>
+        <div class="bk-glow" id="bk-glow"></div>
       </div>
-      <div style="display:flex; gap:10px; align-items:center; margin-top:6px;">
-        ${pageIdx > 0 ? `<button type="button" class="story-portal-enter-btn" id="portal-prev-btn" style="background:#18181b; border-color:#52525b; color:#d4d4d8;">← Página Anterior</button>` : ''}
-        ${
-          !isLast
-            ? `<button type="button" class="story-portal-enter-btn" id="portal-next-btn">Virar Página (${pageIdx + 1}/${pages.length}) →</button>`
-            : `<button type="button" class="story-portal-enter-btn" id="portal-open-btn">📖 Entrar na História</button>`
-        }
-      </div>
-    `;
+    </div>
+    <div class="bk-controls" id="bk-controls"></div>
+    <div class="bk-flash" id="bk-flash"></div>
+  `;
 
-    overlay.querySelector('#portal-prev-btn')?.addEventListener('click', () => {
-      if (ctx.playBeep) ctx.playBeep();
-      pageIdx = Math.max(0, pageIdx - 1);
-      renderPortalStep();
-    });
+  const book = overlay.querySelector('#bk');
+  const right = overlay.querySelector('#bk-right');
+  const controls = overlay.querySelector('#bk-controls');
 
-    overlay.querySelector('#portal-next-btn')?.addEventListener('click', () => {
-      if (ctx.playBeep) ctx.playBeep();
-      pageIdx = Math.min(pages.length - 1, pageIdx + 1);
-      renderPortalStep();
-    });
-
-    overlay.querySelector('#portal-open-btn')?.addEventListener('click', openAndEnter);
+  const renderControls = () => {
+    const isLast = pageIdx >= pages.length - 1;
+    controls.innerHTML = `
+      ${pageIdx > 0 ? '<button type="button" class="story-portal-enter-btn bk-btn-ghost" id="portal-prev-btn">← Voltar</button>' : ''}
+      ${
+        !isLast
+          ? `<button type="button" class="story-portal-enter-btn" id="portal-next-btn">Virar Página (${pageIdx + 1}/${pages.length}) →</button>`
+          : '<button type="button" class="story-portal-enter-btn bk-btn-enter" id="portal-open-btn">📖 Entrar na História</button>'
+      }`;
+    controls.querySelector('#portal-prev-btn')?.addEventListener('click', () => turnTo(pageIdx - 1));
+    controls.querySelector('#portal-next-btn')?.addEventListener('click', () => turnTo(pageIdx + 1));
+    controls.querySelector('#portal-open-btn')?.addEventListener('click', openAndEnter);
   };
+
+  // Vira a folha de verdade: a página velha gira em volta da lombada e a nova está embaixo
+  const turnTo = (next) => {
+    if (turning || started || next < 0 || next >= pages.length || next === pageIdx) return;
+    turning = true;
+    bookSfx.page();
+    const forward = next > pageIdx;
+    const leaf = document.createElement('div');
+    leaf.className = `bk-leaf ${forward ? 'fwd' : 'back'}`;
+    leaf.innerHTML = `<div class="bk-face bk-leaf-front">${forward ? pageHtml(pageIdx) : pageHtml(next)}</div><div class="bk-face bk-leaf-back"></div>`;
+    pageIdx = next;
+    if (forward) right.innerHTML = pageHtml(pageIdx);
+    book.appendChild(leaf);
+    renderControls();
+    const done = () => {
+      if (!forward) right.innerHTML = pageHtml(pageIdx);
+      leaf.remove();
+      turning = false;
+    };
+    if (reduce) done();
+    else setTimeout(done, 620);
+  };
+  right.addEventListener('click', () => turnTo(pageIdx + 1));
 
   const openAndEnter = () => {
     if (started) return;
     started = true;
-    overlay.querySelectorAll('button').forEach((b) => { b.style.visibility = 'hidden'; });
+    controls.classList.add('bk-hide');
+    overlay.classList.add('bk-diving');
 
-    const img = document.getElementById('portal-book-img');
-    if (img) {
-      img.src = `/cave/book_${storyId}_open.png`;
-      img.classList.add('opened');
+    // 1) as folhas passam rápido
+    bookSfx.riffle();
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => {
+        const leaf = document.createElement('div');
+        leaf.className = 'bk-leaf fwd fast';
+        leaf.innerHTML = '<div class="bk-face bk-leaf-front"></div><div class="bk-face bk-leaf-back"></div>';
+        book.appendChild(leaf);
+        setTimeout(() => leaf.remove(), 420);
+      }, i * 75);
     }
-    if (ctx.playBeep) ctx.playBeep();
 
-    // Fica aberto brilhando e suga o jogador para dentro das páginas!
+    // 2) a lombada acende e a câmera mergulha na luz
     setTimeout(() => {
-      img?.classList.add('entering');
+      bookSfx.dive();
+      overlay.classList.add('bk-dive');
+    }, reduce ? 0 : 520);
+
+    // 3) com a tela tomada pela luz, o conto já começa por baixo; depois a luz vai embora
+    setTimeout(() => {
       runner({
         app,
         ...ctx,
@@ -425,12 +546,19 @@ export function launchStory(storyId, ctx) {
           ctx.returnToCave(updatedCave, { justEarnedBook: `book_${storyId}`, remark: res?.remark });
         },
       });
-      overlay.classList.add('suck-in');
-      setTimeout(() => overlay.remove(), 680);
-    }, 850);
+      overlay.classList.add('bk-out');
+      setTimeout(() => overlay.remove(), 900);
+    }, reduce ? 200 : 1620);
   };
 
-  renderPortalStep();
+  renderControls();
   document.body.appendChild(overlay);
   requestAnimationFrame(() => overlay.classList.add('active'));
+  // a capa abre sozinha logo que o livro aparece
+  setTimeout(() => {
+    if (started) return;
+    bookSfx.open();
+    book.classList.remove('closed');
+    book.classList.add('open');
+  }, reduce ? 0 : 450);
 }

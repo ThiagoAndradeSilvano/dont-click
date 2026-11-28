@@ -1280,7 +1280,7 @@ export function runStory1Burocracia({
       btn.classList.toggle('active', btn.getAttribute('data-rbtab') === activeRuleTab);
     });
 
-    body.classList.toggle('no-scroll', activeRuleTab === 'seals');
+    body.classList.remove('no-scroll'); // toda página da prancheta rola se precisar (brasões inclusive)
     const pageIdx = RB_PAGES.indexOf(activeRuleTab);
     const pageEl = document.getElementById('pp-rb-page');
     if (pageEl) pageEl.textContent = `pág. ${pageIdx + 1} / ${RB_PAGES.length}`;
@@ -1376,11 +1376,12 @@ export function runStory1Burocracia({
     return map[p?.charId] || '#2b3336';
   }
 
-  function renderWaitingWalkers() {
+  // skip = quantos da frente já entraram na cabine mas o appIdx ainda não andou
+  function renderWaitingWalkers(skip = 0) {
     const layer = document.getElementById('pp-ext-walkers-layer');
     if (!layer) return;
     const dayObj = DAYS[dayIdx];
-    const startIdx = appIdx + 1;
+    const startIdx = appIdx + 1 + skip;
     const waitingList = dayObj.applicants.slice(startIdx);
 
     // Fila parada antes da catraca (x=134 pra trás: 134, 108, 82, 56...)
@@ -1437,8 +1438,9 @@ export function runStory1Burocracia({
     playFootsteps(5, 125);
 
     if (firstWalker) {
-      firstWalker.classList.add('walking');
-      firstWalker.style.left = '214px'; // caminha exatamente até a portinha escura da cabine!
+      // passa NA FRENTE da guarita (não atrás) e para na portinha escura
+      firstWalker.classList.add('walking', 'entering');
+      firstWalker.style.left = '218px';
     }
 
     // Os de trás na fila dão um passo pra frente ocupando a vaga!
@@ -1461,7 +1463,8 @@ export function runStory1Burocracia({
     booth?.classList.add('occupied');
 
     await new Promise((r) => setTimeout(r, 180));
-    renderWaitingWalkers();
+    // quem entrou não volta pra fila (o appIdx só avança depois desta animação)
+    renderWaitingWalkers(1);
   }
 
   // Anima o bonequinho SAINDO da cabine no fim do atendimento (direita se aprovado, esquerda se negado, ou escoltado pelos guardas!)
