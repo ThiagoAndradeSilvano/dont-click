@@ -1093,7 +1093,7 @@ app.post('/api/cave/complete-story', (req, res) => {
 const BOOK_RIDDLE_ANSWERS = {
   book_1: '1680', // Binário "MURO" + César+3 "EHUOLP" ("BERLIM"): (1989 - 1961) = 28 * idade de Günter Schabowski em 09/11/1989 (60 anos) = 1680!
   book_2: '1139', // DBHL Multi-Camadas (negativo_torre_02.png): [A]=1634 (1º vol. Lo cunto de li cunti / Sole, Luna e Talia, Nápoles), [B]=0x2F=47 (Coleira do Dragão), [C]=7 (Fadas Boas em Perrault 1697) -> (1634 - 47) - (7 * 64) = 1139!
-  book_3: '237',  // O Iluminado (filme de Kubrick): Quarto 237
+  book_3: '237',  // Hotel Serra Gelada: espelho mostra 217 ao contrário + folhas soletram TIMBERLINE -> o Timberline Lodge pediu pra trocar o 217 do livro; o filme usou 237
   book_4: '1912', // moeda 14·IV + Santos (o Peixe) 14/04/1912 + Titanic achou o gelo em 14/04/1912
   book_5: '1945', // TOCA...!: 'nasceu faz dez mil anos' (exagero do fã) + carteirinha (festa 28/06, Salvador/BA) -> o ano dele
   book_6: '101',  // 1984 (George Orwell): Quarto 101
@@ -1101,6 +1101,10 @@ const BOOK_RIDDLE_ANSWERS = {
 
 // Quase-acertos: resposta própria pra quem chegou perto (sem entregar nada)
 const BOOK_NEAR_MISS = {
+  book_3: {
+    '217': '217 é o número que a casa aceitou esquecer. a câmera abriu outro.',
+    '712': 'isso é o espelho falando, gênio. espelho fala ao contrário.',
+  },
   book_5: {
     '10000': 'dez mil é o exagero do cara, não o cartório. o cartório é chato, quer o ano.',
     '1989': 'esse é o ano que todo mundo lembra de uma coisa triste. o livro pergunta outra coisa.',
@@ -1375,6 +1379,8 @@ const SECRET_ROUTE_ALIASES = {
   berlim: 'schabowski',
   naoclique: 'naoclique',
   naocliquenet: 'naoclique',
+  timberline: 'timberline',
+  timberlinelodge: 'timberline',
 };
 
 const UNKNOWN_ROUTE_REMARKS = [
@@ -1490,6 +1496,24 @@ function buildSecretRoute(player, rawPath) {
         'o que a luz não alcança, a letra guarda.',
       ],
       remark: ['pera.', 'eu não criei essa rota.', 'QUEM ENFIOU PÁGINA EM ITALIANO ANTIGO NO MEU DOMÍNIO?!'],
+    };
+  }
+
+  if (route === 'timberline') {
+    // Só depois de resolver o Livro III (antes: 404 mudo)
+    if (!player.caveState?.booksSolved?.includes('book_3')) return { found: false, tab: '404', remark: null };
+    return {
+      found: true,
+      kind: 'ficha',
+      tab: 'Mount Hood, Oregon',
+      title: 'TIMBERLINE LODGE — MOUNT HOOD, OREGON',
+      lines: [
+        'ficha de reserva, inverno.',
+        'quarto 217: disponível.',
+        'quarto 237: não consta.',
+        '(à mão, embaixo:) o homem da câmera foi educado.',
+      ],
+      remark: ['outro hotel?!', 'quem tá enfiando hotel no meu domínio, mano?', '...e por que ele tá com neve.'],
     };
   }
 

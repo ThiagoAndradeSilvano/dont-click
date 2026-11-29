@@ -3996,7 +3996,7 @@ const CAVE_INVENTORY_META = {
   'shelf_key': { img: '/cave/shelf_key_base.png', altImg: '/cave/shelf_key_active.png', name: 'Chave Mestra', details: 'Chave antiga da estante', hasToggle: true, onLabel: 'Polida', offLabel: 'Limpar', oneShot: true },
   'book_1': { img: '/cave/book_1_closed.png', altImg: '/cave/book_1_open.png', name: 'Livro I', details: 'Conto 1: Fronteira da Burocracia', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
   'book_2': { img: '/cave/book_2_closed.png', altImg: '/cave/book_2_open.png', name: 'Livro II', details: 'Conto 2: Princesa de Plástico', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
-  'book_3': { img: '/cave/book_3_closed.png', altImg: '/cave/book_3_open.png', name: 'Livro III', details: 'Conto 3: Corredor 0999 P.T.', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
+  'book_3': { img: '/cave/book_3_closed.png', altImg: '/cave/book_3_open.png', name: 'Livro III', details: 'Conto 3: Hotel Serra Gelada', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
   'book_4': { img: '/cave/book_4_closed.png', altImg: '/cave/book_4_open.png', name: 'Livro IV', details: 'Conto 4: O Aposentado', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
   'book_5': { img: '/cave/book_5_closed.png', altImg: '/cave/book_5_open.png', name: 'Livro V', details: 'Conto 5: TOCA...!', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
   'book_6': { img: '/cave/book_6_closed.png', altImg: '/cave/book_6_open.png', name: 'Livro VI', details: 'Conto 6: Terminal 1984', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
@@ -4057,7 +4057,7 @@ const CAVE_OBJECTS = [
   { id: 'story_2', row: 2, col: 3, tile: 15, img: '/cave/book_2_closed.png', kind: 'story_portal', storyId: '2', reqBook: 'book_1', msg: 'Livro II: Castelo da Princesa de Plástico' },
   { id: '6', row: 2, col: 6, tile: 15, img: '/cave/creepyCorridor-_094.png', kind: 'pickup', msg: 'Uma tábua firme de madeira.', ev: 'got_plank' },
   { id: '18', row: 2, col: 7, tile: 15, img: '/cave/creepyCorridor-24.png', kind: 'junk', msg: 'Vazia.' },
-  { id: 'story_3', row: 2, col: 9, tile: 15, img: '/cave/book_3_closed.png', kind: 'story_portal', storyId: '3', reqBook: 'book_2', msg: 'Livro III: Corredor 0999 (P.T.)' },
+  { id: 'story_3', row: 2, col: 9, tile: 15, img: '/cave/book_3_closed.png', kind: 'story_portal', storyId: '3', reqBook: 'book_2', msg: 'Livro III: Hotel Serra Gelada' },
   { id: '17', row: 2, col: 12, tile: 15, img: '/cave/shelf_map.png', onImg: '/cave/shelf_map_on.png', specialClass: 'special-shelf', kind: 'final_shelf', msg: 'Estante Final dos 6 Livros' },
 
   { id: '12', row: 3, col: 2, tile: 13, img: '/cave/creepyCorridor-_094.png', kind: 'pickup', msg: 'Uma manivela de engrenagem!', ev: 'got_handle' },

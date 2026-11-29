@@ -1,7 +1,7 @@
 // Registro central dos 6 Contos, Leitor de Livros (Última Página) e Estante Final dos 6 Livros!
 import { runStory1Burocracia } from './story1_burocracia.js';
 import { runStory2Princesa } from './story2_princesa.js';
-import { runStory3PT } from './story3_pt.js';
+import { runStory3SerraGelada } from './story3_serragelada.js';
 import { runStory4Aposentado } from './story4_aposentado.js';
 import { runStory5Toca } from './story5_toca.js';
 import { runStory61984 } from './story6_1984.js';
@@ -72,12 +72,30 @@ export const BOOKS_META = {
   book_3: {
     id: 'book_3',
     storyId: '3',
-    title: 'Corredor 0999 (P.T.)',
-    subtitle: 'Livro III // Fita VHS',
+    title: 'Hotel Serra Gelada',
+    subtitle: 'Livro III // Pré-renderizado, 1998',
     themeClass: 'book-theme-noir',
-    prologue: 'Uma fita VHS esquecida numa casa abandonada nos anos 90 prendeu seu último morador num corredor infinito. Cada vez que alguém cruza a porta no fim do corredor, a meia-noite recomeça.',
-    summary: 'Você atravessou loops idênticos de um corredor em preto e branco procurando anomalias enquanto um rádio chiava clichês de terror.',
-    riddle: '"O número do quarto proibido no hotel de Kubrick — não no livro de King, mas no filme."',
+    prologuePages: [
+      {
+        heading: 'Capítulo I — O Hotel Fechado',
+        text: 'O Hotel Serra Gelada abriu no inverno de 1958 com baile, orquestra e neve de cartão-postal. Fechou no réveillon de um ano que ninguém da cidade gosta de dizer, e desde então só abre a porta pro caseiro.',
+      },
+      {
+        heading: 'Capítulo II — O Contrato',
+        text: 'O gerente precisa de alguém que fique até setembro: ligar a caldeira, varrer o salão, não deixar a neve entrar. O salário é bom, a comida tá na despensa. O último que aceitou o serviço deixou uma pasta de folhas datilografadas e nenhum endereço.',
+      },
+      {
+        heading: 'Capítulo III — A Estrada Fechou',
+        text: 'A nevasca fechou a serra na mesma tarde. O telefone não completa ligação nenhuma, só chia. Um molho de chaves pesado no bolso. O hotel está vazio. O hotel está sempre vazio. Mesmo assim, alguém pôs a mesa do jantar.',
+      },
+    ],
+    prologue: 'Um hotel de serra fechado, neve até a janela e um único caseiro com um molho de chaves. O último que aceitou o serviço deixou uma pasta de folhas datilografadas e nenhum endereço.',
+    summary: 'Você sobreviveu a um inverno inteiro no Hotel Serra Gelada, saiu do labirinto pisando nas próprias pegadas e descobriu que sempre foi o caseiro.',
+    recordedClues: [
+      '• O espelho em frente à porta sem número mostrou uma plaquinha que a porta não tem.',
+      '• A pasta do caseiro: dez folhas, a mesma frase, nenhuma igual.',
+    ],
+    riddle: '"O espelho só fala ao contrário.<br/>A máquina só soletra errando.<br/>O número que o vidro disse, a casa que a fita soletra pediu pra esquecer.<br/>O homem da câmera, educado, abriu uma porta que a casa nunca teve."',
   },
   book_4: {
     id: 'book_4',
@@ -151,7 +169,7 @@ export const BOOKS_META = {
 export const STORY_RUNNERS = {
   '1': runStory1Burocracia,
   '2': runStory2Princesa,
-  '3': runStory3PT,
+  '3': runStory3SerraGelada,
   '4': runStory4Aposentado,
   '5': runStory5Toca,
   '6': runStory61984,
@@ -545,7 +563,7 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
 const BOOK_SKINS = {
   1: { leather: '#6b3a1f', gold: '#e8c46a', light: '#f5e6c8' },
   2: { leather: '#7a2257', gold: '#f9c5e0', light: '#ffd6ec' },
-  3: { leather: '#1d2621', gold: '#a8b3ac', light: '#e4e7e5' },
+  3: { leather: '#22303c', gold: '#c8d4de', light: '#e8f0f6' },
   4: { leather: '#151515', gold: '#c8a040', light: '#ffe2b0' },
   5: { leather: '#1f6f86', gold: '#f7d23c', light: '#ffe58a' },
   6: { leather: '#0f2a16', gold: '#4ade80', light: '#bbf7d0' },
