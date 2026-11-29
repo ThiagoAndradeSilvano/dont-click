@@ -244,8 +244,11 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
   const allReady = solved.length >= 6;
   const ALL = ['book_1', 'book_2', 'book_3', 'book_4', 'book_5', 'book_6'];
   const num = (bId) => bId.split('_')[1];
+  const usable = (bId) => owned.includes(bId) && solved.includes(bId);
 
-  let chosenOrder = [];
+  // slots[i] = livro no nicho i (ou null). selected = livro "levantado" esperando um nicho.
+  let slots = [null, null, null, null, null, null];
+  let selected = null; // { bId, from: 'tray' | 'niche', idx }
   let busy = false;
 
   const modal = document.createElement('div');
@@ -253,8 +256,8 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
   modal.className = 'fs-scene';
   modal.innerHTML = `
     <div class="fs-art">
-      <img class="fs-bg" src="/cave/shelf_bg.webp" alt="" />
-      <img class="fs-bg-open" src="/cave/shelf_bg_open.webp" alt="" />
+      <img class="fs-bg" src="/cave/shelf_bg.webp" alt="" draggable="false" />
+      <img class="fs-bg-open" src="/cave/shelf_bg_open.webp" alt="" draggable="false" />
       <div class="fs-niches" id="fs-niches"></div>
       <div class="fs-dust"></div>
     </div>
@@ -262,6 +265,7 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
     <div class="fs-ui">
       <p class="fs-inscription">"Do menor segredo ao maior. Cada livro sabe o número que escondia."</p>
       <div class="fs-books" id="fs-books"></div>
+      <div class="fs-hint" id="fs-hint">Arraste um livro até um nicho — ou clique no livro e depois no nicho.</div>
       <div class="fs-actions">
         <button type="button" class="fs-btn fs-btn-ghost" id="fs-close">← Voltar</button>
         <button type="button" class="fs-btn fs-btn-ghost" id="fs-clear">Tirar todos</button>
@@ -271,68 +275,208 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
     </div>
   `;
 
+  const feedback = (t) => {
+    const fb = modal.querySelector('#fs-feedback');
+    if (fb) fb.textContent = t;
+  };
+
+  // ---- regras de mover ----
+  const removeFromSlots = (bId) => {
+    slots = slots.map((x) => (x === bId ? null : x));
+  };
+  // coloca o livro no nicho; se já tinha livro lá, ele vai pro lugar de onde o outro veio (troca) ou volta pra bandeja
+  const placeInto = (bId, idx, fromIdx = null) => {
+    const prev = slots[idx];
+    removeFromSlots(bId);
+    slots[idx] = bId;
+    if (prev && prev !== bId && fromIdx !== null && fromIdx !== idx) slots[fromIdx] = prev;
+  };
+  const firstEmpty = () => slots.findIndex((x) => !x);
+
   const render = () => {
     const niches = modal.querySelector('#fs-niches');
     niches.innerHTML = SHELF_NICHE_X.map((x, i) => {
-      const bId = chosenOrder[i];
+      const bId = slots[i];
+      const isSel = selected && selected.from === 'niche' && selected.idx === i;
       return `
-        <button type="button" class="fs-niche ${bId ? 'filled' : ''}" data-niche="${i}" style="--x:${x}%" title="${bId ? 'Tirar ' + BOOKS_META[bId].title : 'Nicho ' + (i + 1)}">
-          ${bId ? `<img class="fs-niche-book" src="/cave/book_${num(bId)}_closed.png" alt="" />` : ''}
-        </button>
+        <div class="fs-niche ${bId ? 'filled' : ''} ${isSel ? 'selected' : ''} ${selected && !isSel ? 'target' : ''}" data-niche="${i}" style="--x:${x}%" title="${bId ? BOOKS_META[bId].title : 'Nicho ' + (i + 1)}">
+          ${bId ? `<img class="fs-niche-book" data-drag-book="${bId}" data-drag-from="niche" data-drag-idx="${i}" src="/cave/book_${num(bId)}_closed.png" alt="" draggable="false" />` : ''}
+        </div>
         <span class="fs-plate" style="--x:${x}%">${i + 1}</span>`;
     }).join('');
-    niches.querySelectorAll('.fs-niche.filled').forEach((n) => {
-      n.addEventListener('click', () => {
-        if (busy) return;
-        chosenOrder.splice(Number(n.getAttribute('data-niche')), 1);
-        render();
-      });
-    });
 
     const books = modal.querySelector('#fs-books');
     books.innerHTML = ALL.map((bId) => {
       const m = BOOKS_META[bId];
       const hasIt = owned.includes(bId);
-      const ok = hasIt && solved.includes(bId);
-      const used = chosenOrder.includes(bId);
+      const ok = usable(bId);
+      const placed = slots.includes(bId);
+      const isSel = selected && selected.bId === bId && selected.from === 'tray';
       const label = !hasIt ? '???' : ok ? m.title : `🔒 ${m.title}`;
       return `
-        <button type="button" class="fs-book ${used ? 'used' : ''}" data-book-pick="${bId}" ${!ok || used ? 'disabled' : ''} title="${label}">
-          ${hasIt ? `<img src="/cave/book_${num(bId)}_closed.png" alt="" />` : '<span class="fs-book-missing">?</span>'}
-          <span class="fs-book-name">${label}</span>
-        </button>`;
+        <div class="fs-book ${placed ? 'placed' : ''} ${isSel ? 'selected' : ''} ${!ok ? 'locked' : ''}" ${ok && !placed ? `data-drag-book="${bId}" data-drag-from="tray"` : ''} title="${label}">
+          ${hasIt ? `<img src="/cave/book_${num(bId)}_closed.png" alt="" draggable="false" />` : '<span class="fs-book-missing">?</span>'}
+          <span class="fs-book-name">${placed ? `no nicho ${slots.indexOf(bId) + 1}` : label}</span>
+        </div>`;
     }).join('');
-    books.querySelectorAll('[data-book-pick]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (busy) return;
-        const bId = btn.getAttribute('data-book-pick');
-        if (chosenOrder.length < 6 && !chosenOrder.includes(bId)) {
-          chosenOrder.push(bId);
-          render();
-        }
-      });
-    });
 
     const submit = modal.querySelector('#fs-submit');
-    submit.disabled = !allReady || chosenOrder.length < 6 || busy;
-    const fb = modal.querySelector('#fs-feedback');
-    if (!allReady) fb.textContent = `Faltam livros: ${solved.length}/6 resolvidos.`;
+    submit.disabled = !allReady || slots.some((x) => !x) || busy;
+    const hint = modal.querySelector('#fs-hint');
+    if (hint) {
+      hint.textContent = selected
+        ? `"${BOOKS_META[selected.bId].title}" na mão: clique num nicho${selected.from === 'niche' ? ' (ou aqui embaixo pra tirar)' : ''}.`
+        : 'Arraste um livro até um nicho — ou clique no livro e depois no nicho. Duplo clique manda pro primeiro nicho vazio.';
+    }
+    if (!allReady) feedback(`Faltam livros: ${solved.length}/6 resolvidos.`);
   };
 
+  // ---- clique (selecionar / colocar / trocar) ----
+  const clickBook = (bId, from, idx) => {
+    if (selected && selected.bId === bId) {
+      selected = null; // clicar de novo larga
+    } else if (selected && from === 'niche') {
+      // tinha um livro na mão e clicou num nicho ocupado: troca
+      placeInto(selected.bId, idx, selected.from === 'niche' ? selected.idx : null);
+      selected = null;
+    } else {
+      selected = { bId, from, idx };
+    }
+    render();
+  };
+  const clickNiche = (idx) => {
+    if (!selected) return;
+    placeInto(selected.bId, idx, selected.from === 'niche' ? selected.idx : null);
+    selected = null;
+    render();
+  };
+
+  // ---- arrastar (mouse e dedo) ----
+  let drag = null; // { bId, from, idx, x0, y0, ghost, moved }
+  const DRAG_MIN = 6;
+
+  const nicheAt = (x, y) => {
+    const el = document.elementsFromPoint(x, y).find((n) => n.classList?.contains('fs-niche'));
+    return el ? Number(el.getAttribute('data-niche')) : null;
+  };
+  const overTray = (x, y) => document.elementsFromPoint(x, y).some((n) => n.id === 'fs-books' || n.classList?.contains('fs-ui'));
+
+  modal.addEventListener('pointerdown', (e) => {
+    if (busy) return;
+    const src = e.target.closest('[data-drag-book]');
+    if (!src) return;
+    e.preventDefault();
+    drag = {
+      bId: src.getAttribute('data-drag-book'),
+      from: src.getAttribute('data-drag-from'),
+      idx: src.hasAttribute('data-drag-idx') ? Number(src.getAttribute('data-drag-idx')) : null,
+      x0: e.clientX,
+      y0: e.clientY,
+      ghost: null,
+      moved: false,
+      src,
+    };
+  });
+
+  const onMove = (e) => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < DRAG_MIN) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      selected = null;
+      const g = document.createElement('img');
+      g.className = 'fs-ghost';
+      g.src = `/cave/book_${num(drag.bId)}_closed.png`;
+      modal.appendChild(g);
+      drag.ghost = g;
+      drag.src.classList.add('fs-dragging-src');
+      modal.classList.add('fs-is-dragging');
+    }
+    drag.ghost.style.left = `${e.clientX}px`;
+    drag.ghost.style.top = `${e.clientY}px`;
+    const over = nicheAt(e.clientX, e.clientY);
+    modal.querySelectorAll('.fs-niche').forEach((n) => n.classList.toggle('drop-over', Number(n.getAttribute('data-niche')) === over));
+  };
+
+  const endDrag = (e) => {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    modal.classList.remove('fs-is-dragging');
+    if (!d.moved) {
+      // foi só um clique
+      clickBook(d.bId, d.from, d.idx);
+      return;
+    }
+    d.ghost?.remove();
+    const target = nicheAt(e.clientX, e.clientY);
+    if (target !== null) {
+      placeInto(d.bId, target, d.from === 'niche' ? d.idx : null);
+    } else if (d.from === 'niche' && overTray(e.clientX, e.clientY)) {
+      removeFromSlots(d.bId); // arrastou de volta pra bandeja
+    }
+    render();
+  };
+  const onCancel = () => {
+    if (!drag) return;
+    drag.ghost?.remove();
+    drag = null;
+    modal.classList.remove('fs-is-dragging');
+    render();
+  };
+  // o arraste escuta a janela toda (sem capturar o ponteiro, pra clique e duplo clique continuarem achando o livro)
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', onCancel);
+  const cleanup = () => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', endDrag);
+    window.removeEventListener('pointercancel', onCancel);
+  };
+
+  // clique em nicho vazio (com livro na mão) / duplo clique na bandeja / clique fora pra largar
+  modal.addEventListener('click', (e) => {
+    if (busy) return;
+    const niche = e.target.closest('.fs-niche');
+    if (niche && !niche.classList.contains('filled')) {
+      clickNiche(Number(niche.getAttribute('data-niche')));
+      return;
+    }
+    if (selected && selected.from === 'niche' && e.target.closest('#fs-books') && !e.target.closest('[data-drag-book]')) {
+      removeFromSlots(selected.bId);
+      selected = null;
+      render();
+    }
+  });
+  modal.addEventListener('dblclick', (e) => {
+    if (busy) return;
+    const book = e.target.closest('.fs-book[data-drag-book]');
+    if (!book) return;
+    const i = firstEmpty();
+    if (i < 0) return;
+    placeInto(book.getAttribute('data-drag-book'), i);
+    selected = null;
+    render();
+  });
+
   modal.querySelector('#fs-close').addEventListener('click', () => {
-    if (!busy) modal.remove();
+    if (busy) return;
+    cleanup();
+    modal.remove();
   });
   modal.querySelector('#fs-clear').addEventListener('click', () => {
     if (busy) return;
-    chosenOrder = [];
-    modal.querySelector('#fs-feedback').textContent = '';
+    slots = [null, null, null, null, null, null];
+    selected = null;
+    feedback('');
     render();
   });
   modal.querySelector('#fs-submit').addEventListener('click', async () => {
-    if (busy || chosenOrder.length < 6) return;
+    if (busy || slots.some((x) => !x)) return;
     busy = true;
+    selected = null;
     render();
-    const res = await apiPost('/api/cave/solve-shelf', { order: chosenOrder });
+    const res = await apiPost('/api/cave/solve-shelf', { order: slots });
     if (res?.ok) {
       // a estante racha ao meio e abre: tremor, luz do corredor, e só então a caverna acaba
       modal.classList.remove('fs-wrong');
@@ -340,6 +484,7 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
       if (res.remark) setOperatorRemark(res.remark, { priority: 'urgent' });
       setTimeout(() => modal.classList.add('fs-gone'), 2600);
       setTimeout(() => {
+        cleanup();
         modal.remove();
         if (onEscape) onEscape();
       }, 3300);
@@ -349,7 +494,7 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
     modal.classList.remove('fs-wrong');
     void modal.offsetWidth;
     modal.classList.add('fs-wrong');
-    modal.querySelector('#fs-feedback').textContent = 'A estante rangeu... e não se moveu.';
+    feedback('A estante rangeu... e não se moveu.');
     if (res?.remark) setOperatorRemark(res.remark, { priority: 'action', key: true });
     render();
   });

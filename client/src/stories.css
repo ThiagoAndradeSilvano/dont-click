@@ -4095,3 +4095,77 @@ body.story-mode-2 {
     animation: none;
   }
 }
+
+/* ---- estante: arrastar / selecionar / trocar ---- */
+[data-drag-book] {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.fs-niche {
+  cursor: default;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.fs-niche.filled .fs-niche-book {
+  cursor: grab;
+}
+/* com livro na mão (ou arrastando), os nichos acendem pra mostrar onde dá pra soltar */
+.fs-niche.target,
+.fs-is-dragging .fs-niche {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.07);
+  cursor: pointer;
+}
+.fs-niche.drop-over {
+  border-style: solid;
+  border-color: #fde68a;
+  background: rgba(253, 230, 138, 0.18);
+  box-shadow: 0 0 22px rgba(253, 230, 138, 0.55) inset;
+}
+.fs-niche.selected .fs-niche-book {
+  transform: translateY(-10%);
+  filter: drop-shadow(0 0 14px #fde68a) brightness(1.15);
+}
+.fs-dragging-src {
+  opacity: 0.25;
+}
+.fs-ghost {
+  position: fixed;
+  z-index: 10;
+  width: clamp(54px, 7dvh, 84px);
+  height: auto;
+  translate: -50% -60%;
+  rotate: -6deg;
+  pointer-events: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 10px rgba(253, 230, 138, 0.7));
+}
+/* bandeja de livros (agora são cartões arrastáveis, não botões) */
+.fs-book {
+  cursor: grab;
+  touch-action: none;
+}
+.fs-book.locked {
+  opacity: 0.35;
+  cursor: default;
+}
+.fs-book.placed {
+  opacity: 0.4;
+  cursor: default;
+}
+.fs-book.selected {
+  background: #6b3f1a;
+  border-color: #fde68a;
+  transform: translateY(-4px);
+  box-shadow: 0 0 14px rgba(253, 230, 138, 0.5);
+}
+.fs-book:hover:not(.locked):not(.placed) {
+  background: #4a2e1a;
+  transform: translateY(-2px);
+}
+.fs-hint {
+  text-align: center;
+  font-size: clamp(11px, 1.55dvh, 12.5px);
+  color: #d6c3a1;
+  font-family: monospace;
+}
