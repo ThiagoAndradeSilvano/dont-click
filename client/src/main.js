@@ -5416,6 +5416,10 @@ const DEV_TREE = [
     ],
   },
   {
+    cap: 'Contos novos (em produção)',
+    items: [['proto_fole', '🪗 Livro IV novo — protótipo do fole']],
+  },
+  {
     cap: 'Contos & Livros',
     items: [1, 2, 3, 4, 5, 6].flatMap((n) => [
       [`story_${n}`, `📖 Conto ${n} — jogar`],
@@ -5537,6 +5541,14 @@ function mountDevTestPanel() {
         const st = await apiPost('/api/_dev/action', { action: 'goto_trote', step });
         if (window.location.pathname !== '/') window.history.replaceState(null, '', '/');
         renderTroteScreen(st?.troteId || step);
+        return;
+      }
+      if (action === 'proto_fole') {
+        // Livro IV novo (A Peleja do Fole): protótipo da sanfona, fora da caverna, só no DEV
+        clearTimers();
+        currentStage = 'story_proto';
+        const { runFolePrototype } = await import('./stories/story4_fole.js');
+        runFolePrototype({ app: document.getElementById('app'), setOperatorRemark, onExit: () => window.location.reload() });
         return;
       }
       if (action.startsWith('story_')) {

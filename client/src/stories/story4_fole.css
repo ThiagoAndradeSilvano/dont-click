@@ -1,0 +1,387 @@
+/* ============================================================================
+   LIVRO IV (novo) — A PELEJA DO FOLE · protótipo
+   Xilogravura de cordel: papel #E8DCC0, tinta #1A1612, carimbo vermelho #B3261E (azul só na chuva final).
+   Zero rolagem: log no topo, folheto no meio (flex:1), faixa de baixo = Firmino + sanfona.
+   ============================================================================ */
+body.story-mode-fole {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.05), transparent 70%),
+    #2a2118;
+  color: #1a1612;
+  font-family: 'IM Fell DW Pica', Georgia, 'Times New Roman', serif;
+}
+.fl-shell {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.9dvh, 9px);
+  padding: clamp(5px, 1dvh, 10px) clamp(8px, 1.4vw, 16px);
+  box-sizing: border-box;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.fl-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.fl-title {
+  color: #e8dcc0;
+  font-size: clamp(15px, 2.4dvh, 20px);
+  letter-spacing: 0.5px;
+}
+.fl-opts {
+  display: flex;
+  gap: 6px;
+}
+.fl-opt {
+  font-family: inherit;
+  font-size: 13px;
+  background: #e8dcc0;
+  color: #1a1612;
+  border: 2px solid #1a1612;
+  box-shadow: 2px 2px 0 #b3261e;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.fl-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* o folheto de cordel pendurado */
+.fl-folheto {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 3 / 2;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.025) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 30% 20%, #efe5cc, #e8dcc0 60%, #dccfae);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), inset 0 0 0 3px #1a1612, inset 0 0 0 7px #e8dcc0, inset 0 0 0 8px #1a1612;
+}
+.fl-folheto::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: -10%;
+  right: -10%;
+  height: 2px;
+  background: #7a6a50;
+}
+.fl-folheto.fl-thud {
+  animation: flThud 0.12s steps(2) 1;
+}
+@keyframes flThud {
+  50% { transform: translate(2px, 1px); }
+}
+.fl-scene {
+  position: absolute;
+  inset: 3%;
+  width: 94%;
+  height: 94%;
+}
+/* carimbo EXU · PE: primeiro a borda, depois as letras, conforme o nível */
+.fl-stamp {
+  --lv: 0;
+  opacity: calc(var(--lv) * 1.2);
+}
+.fl-stamp-edge {
+  stroke-dasharray: 244;
+  stroke-dashoffset: calc(244 * (1 - min(1, var(--lv) * 1.6)));
+}
+.fl-stamp-txt {
+  font-family: 'IM Fell DW Pica', Georgia, serif;
+  font-weight: bold;
+  font-size: 19px;
+  letter-spacing: 2px;
+  opacity: clamp(0, calc((var(--lv) - 0.45) * 2.2), 1);
+}
+.fl-bloom {
+  animation: flBloom 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes flBloom {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+/* medidor da tentativa da flor (barbante enchendo de tinta vermelha) */
+.fl-meter {
+  --p: 0;
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 5%;
+  height: 6px;
+  background: rgba(26, 22, 18, 0.15);
+}
+.fl-meter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: calc(var(--p) * 100%);
+  background: #b3261e;
+}
+
+/* faixa de baixo */
+.fl-bottom {
+  flex-shrink: 0;
+  height: clamp(110px, 24dvh, 180px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: clamp(6px, 1vw, 12px);
+}
+.fl-firmino {
+  background: #e8dcc0;
+  border: 3px solid #1a1612;
+  box-shadow: 3px 3px 0 #b3261e;
+  padding: 8px 12px;
+  font-size: clamp(13px, 2dvh, 16px);
+  line-height: 1.4;
+  font-style: italic;
+  overflow: hidden;
+}
+.fl-firmino-tag {
+  display: inline-block;
+  background: #1a1612;
+  color: #e8dcc0;
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  margin-right: 6px;
+}
+.fl-sanfona {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px;
+  min-height: 0;
+}
+.fl-bellows-wrap {
+  --L: 0.15;
+  position: relative;
+  display: grid;
+  grid-template-columns: 14% 1fr 14%;
+  align-items: stretch;
+  background: #e8dcc0;
+  border: 3px solid #1a1612;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  min-height: 0;
+}
+.fl-box {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 5px, rgba(232, 220, 192, 0.25) 5px 6px),
+    #1a1612;
+}
+.fl-bellows {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.fl-bellows-wrap.sounding {
+  box-shadow: 0 0 0 3px #b3261e;
+}
+.fl-bellows-wrap.weak {
+  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.35);
+}
+.fl-bellows-wrap.loud {
+  box-shadow: 0 0 0 5px #b3261e;
+  animation: flLoud 0.08s steps(2) infinite;
+}
+@keyframes flLoud {
+  50% { transform: translateX(1px); }
+}
+.fl-strip-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #1a1612;
+  background: rgba(232, 220, 192, 0.6);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.fl-strip-hint.gone {
+  opacity: 0;
+}
+.fl-keys {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+}
+.fl-key {
+  position: relative;
+  aspect-ratio: 1;
+  max-height: clamp(38px, 7dvh, 58px);
+  justify-self: center;
+  width: 100%;
+  border-radius: 50%;
+  border: 3px solid #1a1612;
+  background: #e8dcc0;
+  color: #1a1612;
+  padding: 18%;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 3px 0 #1a1612;
+  transition: transform 0.05s ease;
+}
+.fl-key svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.fl-key.twin {
+  background: #b9ad94;
+}
+.fl-key.down {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 #1a1612;
+}
+.fl-key.sing {
+  background: #b3261e;
+  color: #e8dcc0;
+}
+.fl-key-letter {
+  position: absolute;
+  right: -4px;
+  bottom: -6px;
+  background: #1a1612;
+  color: #e8dcc0;
+  font-size: 10px;
+  padding: 0 4px;
+  font-family: monospace;
+}
+
+/* altura baixa: Firmino vira uma linha por cima da base do folheto */
+@media (max-height: 720px) and (min-width: 641px) {
+  .fl-bottom {
+    grid-template-columns: 1fr;
+    height: clamp(96px, 26dvh, 150px);
+  }
+  .fl-firmino {
+    position: fixed;
+    left: 50%;
+    bottom: calc(clamp(96px, 26dvh, 150px) + 18px);
+    translate: -50% 0;
+    width: min(760px, 86vw);
+    padding: 4px 10px;
+    background: rgba(232, 220, 192, 0.9);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    z-index: 5;
+  }
+}
+
+/* celular de pé: cena 16:9 em cima, Firmino, e embaixo a faixa do polegar + grade 2×4 */
+@media (max-width: 640px) {
+  .fl-top .fl-title {
+    display: none;
+  }
+  .fl-opt {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+  .fl-folheto {
+    height: auto;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+  }
+  .fl-bottom {
+    height: auto;
+    flex: 1.15 1 0;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .fl-stage {
+    flex: 1 1 0;
+  }
+  .fl-firmino {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  .fl-sanfona {
+    grid-template-rows: none;
+    grid-template-columns: 34% 1fr;
+  }
+  .fl-bellows-wrap {
+    grid-template-columns: none;
+    grid-template-rows: 12% 1fr 12%;
+    cursor: ns-resize;
+  }
+  .fl-keys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    align-items: center;
+  }
+  .fl-key {
+    max-height: none;
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+  }
+  .fl-strip-hint {
+    writing-mode: vertical-rl;
+  }
+}
+
+/* nada sai da tela: barbante do folheto dentro da largura, faixa de baixo nunca empurra a página */
+.fl-folheto::before {
+  left: 4%;
+  right: 4%;
+}
+.fl-bottom,
+.fl-sanfona {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (max-width: 640px) {
+  .fl-shell {
+    overflow: hidden;
+  }
+  .fl-stage {
+    flex: 0 0 auto;
+  }
+  .fl-sanfona,
+  .fl-keys,
+  .fl-bellows-wrap {
+    height: 100%;
+    min-height: 0;
+  }
+  .fl-keys {
+    justify-items: center;
+  }
+  .fl-key {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    aspect-ratio: 1;
+    padding: 16%;
+  }
+}
+/* botões sempre redondos no notebook (o tamanho vem da altura, não da largura da coluna) */
+@media (min-width: 641px) {
+  .fl-key {
+    width: auto;
+    height: clamp(38px, 7dvh, 58px);
+    max-height: none;
+    aspect-ratio: 1;
+  }
+  .fl-keys {
+    justify-items: center;
+  }
+}
