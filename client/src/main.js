@@ -3997,8 +3997,8 @@ const CAVE_INVENTORY_META = {
   'book_1': { img: '/cave/book_1_closed.png', altImg: '/cave/book_1_open.png', name: 'Livro I', details: 'Conto 1: Fronteira da Burocracia', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
   'book_2': { img: '/cave/book_2_closed.png', altImg: '/cave/book_2_open.png', name: 'Livro II', details: 'Conto 2: Princesa de Plástico', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
   'book_3': { img: '/cave/book_3_closed.png', altImg: '/cave/book_3_open.png', name: 'Livro III', details: 'Conto 3: Corredor 0999 P.T.', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
-  'book_4': { img: '/cave/book_4_closed.png', altImg: '/cave/book_4_open.png', name: 'Livro IV', details: 'Conto 4: Naufrágio da Porta', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
-  'book_5': { img: '/cave/book_5_closed.png', altImg: '/cave/book_5_open.png', name: 'Livro V', details: 'Conto 5: Plantão da Floresta', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
+  'book_4': { img: '/cave/book_4_closed.png', altImg: '/cave/book_4_open.png', name: 'Livro IV', details: 'Conto 4: O Aposentado', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
+  'book_5': { img: '/cave/book_5_closed.png', altImg: '/cave/book_5_open.png', name: 'Livro V', details: 'Conto 5: TOCA...!', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
   'book_6': { img: '/cave/book_6_closed.png', altImg: '/cave/book_6_open.png', name: 'Livro VI', details: 'Conto 6: Terminal 1984', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
 };
 
@@ -4065,9 +4065,9 @@ const CAVE_OBJECTS = [
   { id: '7', row: 3, col: 5, tile: 13, img: '/cave/creepyCorridor-_169.png', clearedImg: '/cave/creepyCorridor-_170.png', kind: 'gap', need: '6', blockMsg: 'Fenda funda demais pra pular sem uma tábua.', okMsg: 'Tábua encaixada!', ev: 'placed_plank' },
   { id: '10', row: 3, col: 5, tile: 14, img: '/cave/creepyCorridor-24.png', kind: 'pickup', msg: 'Terceira nota misteriosa! (Na mochila)', ev: 'got_note' },
   { id: '5', row: 3, col: 7, tile: 13, img: '/cave/beam.gif', specialClass: 'special-beam', kind: 'beam', blockMsg: 'Algum explosivo à distância deve derrubar essa barreira.' },
-  { id: 'story_4', row: 3, col: 8, tile: 15, img: '/cave/book_4_closed.png', kind: 'story_portal', storyId: '4', reqBook: 'book_3', msg: 'Livro IV: Naufrágio da Porta Gigante' },
+  { id: 'story_4', row: 3, col: 8, tile: 15, img: '/cave/book_4_closed.png', kind: 'story_portal', storyId: '4', reqBook: 'book_3', msg: 'Livro IV: O Aposentado' },
 
-  { id: 'story_5', row: 4, col: 8, tile: 13, img: '/cave/book_5_closed.png', kind: 'story_portal', storyId: '5', reqBook: 'book_4', msg: 'Livro V: Plantão da Floresta' },
+  { id: 'story_5', row: 4, col: 8, tile: 13, img: '/cave/book_5_closed.png', kind: 'story_portal', storyId: '5', reqBook: 'book_4', msg: 'Livro V: TOCA...!' },
   { id: '13', row: 4, col: 10, tile: 13, img: '/cave/creepyCorridor-_148.png', kind: 'cog', need: '12', blockMsg: 'Falta uma manivela pra girar esse registro.', okMsg: 'Fechou a queda d\'água!', ev: 'stopped_water' },
   { id: '14', row: 4, col: 11, tile: 13, img: '/cave/waterOn.gif', clearedImg: '/cave/waterOff.gif', specialClass: 'special-water', kind: 'waterfall', blockMsg: 'Cachoeira forte demais pra atravessar!' },
   { id: 'story_6', row: 4, col: 12, tile: 15, img: '/cave/book_6_closed.png', kind: 'story_portal', storyId: '6', reqBook: 'book_5', msg: 'Livro VI: Terminal 1984' },

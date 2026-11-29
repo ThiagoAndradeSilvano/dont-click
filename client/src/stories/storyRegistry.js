@@ -3,7 +3,7 @@ import { runStory1Burocracia } from './story1_burocracia.js';
 import { runStory2Princesa } from './story2_princesa.js';
 import { runStory3PT } from './story3_pt.js';
 import { runStory4Aposentado } from './story4_aposentado.js';
-import { runStory5Floresta } from './story5_floresta.js';
+import { runStory5Toca } from './story5_toca.js';
 import { runStory61984 } from './story6_1984.js';
 
 export const BOOKS_META = {
@@ -111,12 +111,30 @@ export const BOOKS_META = {
   book_5: {
     id: 'book_5',
     storyId: '5',
-    title: 'Plantão da Floresta',
-    subtitle: 'Livro V // Inquérito Sombrio',
+    title: 'TOCA...!',
+    subtitle: 'Livro V // Edição Extra Nº 13',
     themeClass: 'book-theme-crimson',
-    prologue: 'Na madrugada chuvosa da floresta, uma cesta sumiu, um álibi foi forjado e todos na cabana estão mentindo. Você é o único inspetor que restou para apontar o culpado antes do amanhecer.',
-    summary: 'Você interrogou uma avó suspeita, um lenhador enrolado e um lobo cínico até desmontar o álibi falso da cabana.',
-    riddle: '"O mesmo autor de \'1984\' escreveu também uma sátira sobre porcos comandando uma fazenda. Em que ano esse livro foi publicado?"',
+    prologuePages: [
+      {
+        heading: 'Sexta-feira 13 no Saideira',
+        text: 'Rua Treze, último boteco aberto do bairro. Voz e violão com o Juninho, pastel da Tia Cida, o Seu Filó no caixote de sempre e o Nonato atrás do balcão, contando os minutos pra baixar a porta.',
+      },
+      {
+        heading: 'O Pedido',
+        text: 'Lá do fundo, alguém levantou o copo e gritou o pedido de sempre. Não terminou a palavra. Ninguém terminou a noite do jeito que começou.',
+      },
+      {
+        heading: 'Até o Sol Nascer',
+        text: 'Lá fora, a rua inteira quer entrar. Não querem cérebro. Querem um pedido. Aqui dentro, uma porta de aço, uma jukebox com três fichas e uma estufa de coxinha. Segura, Nonato.',
+      },
+    ],
+    prologue: 'Sexta-feira 13 num boteco cercado de zumbi. Uma porta de aço, uma jukebox e uma estufa de coxinha até o sol nascer.',
+    summary: 'Você segurou a porta do Saideira a noite inteira, acalmou a horda com a música certa e entregou o microfone pro Marquinho na hora em que o sol nasceu.',
+    recordedClues: [
+      '• O Marquinho jurou que o ídolo dele "nasceu faz dez mil anos".',
+      '• No verso da carteirinha do fã-clube, escrito sem tinta: a festa do aniversário dele.',
+    ],
+    riddle: '"Ele jurava uma idade que nenhum cartório aceita. O fogo baixo leu na carteira onde e em que dia ele fazia festa. Junta o exagero com a festa e pergunta pro cartório: o ano dele é a resposta."',
   },
   book_6: {
     id: 'book_6',
@@ -135,7 +153,7 @@ export const STORY_RUNNERS = {
   '2': runStory2Princesa,
   '3': runStory3PT,
   '4': runStory4Aposentado,
-  '5': runStory5Floresta,
+  '5': runStory5Toca,
   '6': runStory61984,
 };
 
@@ -529,7 +547,7 @@ const BOOK_SKINS = {
   2: { leather: '#7a2257', gold: '#f9c5e0', light: '#ffd6ec' },
   3: { leather: '#1d2621', gold: '#a8b3ac', light: '#e4e7e5' },
   4: { leather: '#151515', gold: '#c8a040', light: '#ffe2b0' },
-  5: { leather: '#5a1416', gold: '#f5c26b', light: '#fde68a' },
+  5: { leather: '#1f6f86', gold: '#f7d23c', light: '#ffe58a' },
   6: { leather: '#0f2a16', gold: '#4ade80', light: '#bbf7d0' },
 };
 
