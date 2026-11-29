@@ -232,112 +232,131 @@ export function openBookReaderModal(
   });
 }
 
+// ---- ESTANTE FINAL: a estante pintada em tela cheia, os livros entram nos nichos, e no acerto ela se abre ----
+// Nichos medidos na arte /cave/shelf_bg.webp (1672x941): centro em % da largura, faixa vertical em % da altura.
+const SHELF_NICHE_X = [22.46, 33.52, 44.92, 56.43, 67.79, 78.83];
+
 export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onEscape }) {
   document.getElementById('final-shelf-modal')?.remove();
 
   const owned = Array.isArray(caveState.booksOwned) ? caveState.booksOwned : [];
   const solved = Array.isArray(caveState.booksSolved) ? caveState.booksSolved : [];
   const allReady = solved.length >= 6;
+  const ALL = ['book_1', 'book_2', 'book_3', 'book_4', 'book_5', 'book_6'];
+  const num = (bId) => bId.split('_')[1];
 
   let chosenOrder = [];
+  let busy = false;
 
   const modal = document.createElement('div');
   modal.id = 'final-shelf-modal';
-  modal.className = 'book-modal-backdrop';
-
-  const renderInner = () => {
-    modal.innerHTML = `
-      <div class="shelf-modal-box">
-        <div class="shelf-header">ESTANTE FINAL DA CAVERNA</div>
-        <p class="shelf-inscription">
-          "Coloque os seis livros em <strong>ordem CRESCENTE</strong> da resposta que cada um guardava — do menor número ao maior."
-        </p>
-
-        <div class="shelf-slots">
-          ${[0, 1, 2, 3, 4, 5]
-            .map((idx) => {
-              const bId = chosenOrder[idx];
-              const m = bId ? BOOKS_META[bId] : null;
-              return `
-                <div class="shelf-slot ${m ? 'filled' : ''}" data-slot-idx="${idx}">
-                  <div class="slot-num">${idx + 1}º</div>
-                  <div class="slot-name">${m ? m.title : 'Vazio'}</div>
-                </div>
-              `;
-            })
-            .join('')}
-        </div>
-
-        <div class="shelf-available">
-          ${['book_1', 'book_2', 'book_3', 'book_4', 'book_5', 'book_6']
-            .map((bId) => {
-              const m = BOOKS_META[bId];
-              const hasIt = owned.includes(bId);
-              const isSolved = solved.includes(bId);
-              const used = chosenOrder.includes(bId);
-              return `
-                <button type="button" class="shelf-book-btn ${used ? 'used' : ''}" data-book-pick="${bId}" ${
-                  !hasIt || !isSolved || used ? 'disabled' : ''
-                }>
-                  ${hasIt ? (isSolved ? m.title : `🔒 ${m.title}`) : '??? (Não coletado)'}
-                </button>
-              `;
-            })
-            .join('')}
-        </div>
-
-        <div class="shelf-actions">
-          <button type="button" id="shelf-clear-btn" class="shelf-btn-sec">Limpar Ordem</button>
-          <button type="button" id="shelf-submit-btn" class="shelf-btn-pri" ${
-            !allReady || chosenOrder.length < 6 ? 'disabled' : ''
-          }>Encaixar Livros</button>
-          <button type="button" id="shelf-close-btn" class="shelf-btn-sec">Voltar</button>
-        </div>
-        <div class="book-feedback" id="shelf-feedback"></div>
+  modal.className = 'fs-scene';
+  modal.innerHTML = `
+    <div class="fs-art">
+      <img class="fs-bg" src="/cave/shelf_bg.webp" alt="" />
+      <img class="fs-bg-open" src="/cave/shelf_bg_open.webp" alt="" />
+      <div class="fs-niches" id="fs-niches"></div>
+      <div class="fs-dust"></div>
+    </div>
+    <div class="fs-flash"></div>
+    <div class="fs-ui">
+      <p class="fs-inscription">"Do menor segredo ao maior. Cada livro sabe o número que escondia."</p>
+      <div class="fs-books" id="fs-books"></div>
+      <div class="fs-actions">
+        <button type="button" class="fs-btn fs-btn-ghost" id="fs-close">← Voltar</button>
+        <button type="button" class="fs-btn fs-btn-ghost" id="fs-clear">Tirar todos</button>
+        <button type="button" class="fs-btn fs-btn-go" id="fs-submit">Encaixar os livros</button>
       </div>
-    `;
+      <div class="fs-feedback" id="fs-feedback"></div>
+    </div>
+  `;
 
-    modal.querySelectorAll('[data-book-pick]').forEach((btn) => {
+  const render = () => {
+    const niches = modal.querySelector('#fs-niches');
+    niches.innerHTML = SHELF_NICHE_X.map((x, i) => {
+      const bId = chosenOrder[i];
+      return `
+        <button type="button" class="fs-niche ${bId ? 'filled' : ''}" data-niche="${i}" style="--x:${x}%" title="${bId ? 'Tirar ' + BOOKS_META[bId].title : 'Nicho ' + (i + 1)}">
+          ${bId ? `<img class="fs-niche-book" src="/cave/book_${num(bId)}_closed.png" alt="" />` : ''}
+        </button>
+        <span class="fs-plate" style="--x:${x}%">${i + 1}</span>`;
+    }).join('');
+    niches.querySelectorAll('.fs-niche.filled').forEach((n) => {
+      n.addEventListener('click', () => {
+        if (busy) return;
+        chosenOrder.splice(Number(n.getAttribute('data-niche')), 1);
+        render();
+      });
+    });
+
+    const books = modal.querySelector('#fs-books');
+    books.innerHTML = ALL.map((bId) => {
+      const m = BOOKS_META[bId];
+      const hasIt = owned.includes(bId);
+      const ok = hasIt && solved.includes(bId);
+      const used = chosenOrder.includes(bId);
+      const label = !hasIt ? '???' : ok ? m.title : `🔒 ${m.title}`;
+      return `
+        <button type="button" class="fs-book ${used ? 'used' : ''}" data-book-pick="${bId}" ${!ok || used ? 'disabled' : ''} title="${label}">
+          ${hasIt ? `<img src="/cave/book_${num(bId)}_closed.png" alt="" />` : '<span class="fs-book-missing">?</span>'}
+          <span class="fs-book-name">${label}</span>
+        </button>`;
+    }).join('');
+    books.querySelectorAll('[data-book-pick]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (busy) return;
         const bId = btn.getAttribute('data-book-pick');
-        if (bId && chosenOrder.length < 6 && !chosenOrder.includes(bId)) {
+        if (chosenOrder.length < 6 && !chosenOrder.includes(bId)) {
           chosenOrder.push(bId);
-          renderInner();
+          render();
         }
       });
     });
 
-    modal.querySelectorAll('.shelf-slot.filled').forEach((slot) => {
-      slot.addEventListener('click', () => {
-        const idx = Number(slot.getAttribute('data-slot-idx'));
-        chosenOrder.splice(idx, 1);
-        renderInner();
-      });
-    });
-
-    modal.querySelector('#shelf-clear-btn')?.addEventListener('click', () => {
-      chosenOrder = [];
-      renderInner();
-    });
-
-    modal.querySelector('#shelf-close-btn')?.addEventListener('click', () => modal.remove());
-
-    modal.querySelector('#shelf-submit-btn')?.addEventListener('click', async () => {
-      const res = await apiPost('/api/cave/solve-shelf', { order: chosenOrder });
-      if (res?.ok) {
-        if (res.remark) setOperatorRemark(res.remark, { priority: 'urgent' });
-        modal.remove();
-        if (onEscape) onEscape();
-      } else {
-        const fb = modal.querySelector('#shelf-feedback');
-        if (fb) fb.textContent = 'Ordem incorreta. A estante não se moveu.';
-        if (res?.remark) setOperatorRemark(res.remark, { priority: 'action', key: true });
-      }
-    });
+    const submit = modal.querySelector('#fs-submit');
+    submit.disabled = !allReady || chosenOrder.length < 6 || busy;
+    const fb = modal.querySelector('#fs-feedback');
+    if (!allReady) fb.textContent = `Faltam livros: ${solved.length}/6 resolvidos.`;
   };
 
-  renderInner();
+  modal.querySelector('#fs-close').addEventListener('click', () => {
+    if (!busy) modal.remove();
+  });
+  modal.querySelector('#fs-clear').addEventListener('click', () => {
+    if (busy) return;
+    chosenOrder = [];
+    modal.querySelector('#fs-feedback').textContent = '';
+    render();
+  });
+  modal.querySelector('#fs-submit').addEventListener('click', async () => {
+    if (busy || chosenOrder.length < 6) return;
+    busy = true;
+    render();
+    const res = await apiPost('/api/cave/solve-shelf', { order: chosenOrder });
+    if (res?.ok) {
+      // a estante racha ao meio e abre: tremor, luz do corredor, e só então a caverna acaba
+      modal.classList.remove('fs-wrong');
+      modal.classList.add('fs-opening');
+      if (res.remark) setOperatorRemark(res.remark, { priority: 'urgent' });
+      setTimeout(() => modal.classList.add('fs-gone'), 2600);
+      setTimeout(() => {
+        modal.remove();
+        if (onEscape) onEscape();
+      }, 3300);
+      return;
+    }
+    busy = false;
+    modal.classList.remove('fs-wrong');
+    void modal.offsetWidth;
+    modal.classList.add('fs-wrong');
+    modal.querySelector('#fs-feedback').textContent = 'A estante rangeu... e não se moveu.';
+    if (res?.remark) setOperatorRemark(res.remark, { priority: 'action', key: true });
+    render();
+  });
+
+  render();
   document.body.appendChild(modal);
+  requestAnimationFrame(() => modal.classList.add('fs-in'));
 }
 
 // Cor de couro / dourado / luz de cada livro (a capa e o clarão da entrada seguem o conto)

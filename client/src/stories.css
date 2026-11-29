@@ -3790,3 +3790,308 @@ body.story-mode-2 {
     padding: 5px 9px;
   }
 }
+
+/* ==========================================================================
+   ESTANTE FINAL — no mapa (sprite grande) e a cena em tela cheia
+   ========================================================================== */
+/* no mapa: ocupa 2 colunas x 3 tiles, de pé no chão do segmento */
+.cave-tile.special-shelf {
+  position: absolute;
+  top: 92px;
+  left: 44px;
+  width: 98px;
+  height: 148px;
+  z-index: 6;
+}
+.cave-tile.special-shelf .cave-obj-btn img {
+  image-rendering: auto;
+}
+.cave-tile.special-shelf.shelf-lit .cave-obj-btn img {
+  animation: fsMapGlow 2.2s ease-in-out infinite;
+}
+@keyframes fsMapGlow {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.55)); }
+  50% { filter: drop-shadow(0 0 16px rgba(192, 132, 252, 0.85)); }
+}
+
+/* cena em tela cheia */
+.fs-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 9700;
+  background: #050203;
+  container-type: size;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.fs-scene.fs-in {
+  opacity: 1;
+}
+.fs-scene.fs-gone {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+/* a arte 16:9 cobre a tela (sem cortar demais em celular de pé) e os nichos andam junto com ela */
+.fs-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(max(100cqw, calc(100cqh * 1672 / 941)), 115cqw);
+  aspect-ratio: 1672 / 941;
+  translate: -50% -50%;
+}
+.fs-bg,
+.fs-bg-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.fs-bg-open {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.fs-niches {
+  position: absolute;
+  inset: 0;
+}
+.fs-niche {
+  position: absolute;
+  left: var(--x);
+  top: 32.5%;
+  width: 9.4%;
+  height: 25.5%;
+  translate: -50% 0;
+  background: transparent;
+  border: 2px dashed rgba(251, 191, 36, 0);
+  border-radius: 40% 40% 4px 4px / 22% 22% 4px 4px;
+  padding: 0;
+  cursor: default;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.fs-niche.filled {
+  cursor: pointer;
+}
+.fs-niche.filled:hover {
+  border-color: rgba(251, 191, 36, 0.6);
+}
+.fs-niche-book {
+  width: 88%;
+  height: auto;
+  max-height: 92%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.75));
+  animation: fsBookIn 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes fsBookIn {
+  from { transform: translateY(-30%) scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.fs-plate {
+  position: absolute;
+  left: var(--x);
+  top: 59.4%;
+  translate: -50% 0;
+  font-family: monospace;
+  font-weight: bold;
+  font-size: clamp(11px, 1.4cqw, 20px);
+  color: #3b240f;
+  text-shadow: 0 1px 0 rgba(255, 230, 160, 0.6);
+  pointer-events: none;
+}
+.fs-dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 20% 30%, rgba(253, 224, 71, 0.8) 50%, transparent 100%),
+    radial-gradient(2px 2px at 70% 20%, rgba(216, 180, 254, 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 45% 60%, rgba(253, 224, 71, 0.7) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 85% 55%, rgba(216, 180, 254, 0.7) 50%, transparent 100%);
+  background-size: 260px 200px;
+  animation: fsDust 9s linear infinite;
+  opacity: 0.7;
+}
+@keyframes fsDust {
+  to { background-position: 60px -200px; }
+}
+/* painel de baixo (fica no chão liso da arte) */
+.fs-ui {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(8px, 2.5dvh, 26px);
+  translate: -50% 0;
+  width: min(920px, 94vw);
+  background: rgba(12, 6, 4, 0.78);
+  border: 2px solid #8a5a2b;
+  border-radius: 10px;
+  padding: clamp(8px, 1.4dvh, 14px) clamp(10px, 1.6vw, 18px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1dvh, 10px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+  transition: opacity 0.5s ease;
+}
+.fs-inscription {
+  margin: 0;
+  text-align: center;
+  font-style: italic;
+  color: #fde68a;
+  font-size: clamp(13px, 1.9dvh, 16px);
+}
+.fs-books {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.fs-book {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: #2a1a10;
+  border: 1.5px solid #8a5a2b;
+  border-radius: 6px;
+  padding: 5px 3px;
+  color: #f5e6c8;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.fs-book:hover:not(:disabled) {
+  background: #4a2e1a;
+  transform: translateY(-2px);
+}
+.fs-book:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.fs-book.used {
+  opacity: 0.25;
+}
+.fs-book img {
+  width: clamp(30px, 5dvh, 46px);
+  height: auto;
+  image-rendering: pixelated;
+}
+.fs-book-missing {
+  font-size: 24px;
+  color: #8a7350;
+  line-height: 1.6;
+}
+.fs-book-name {
+  font-size: clamp(9.5px, 1.35dvh, 11.5px);
+  line-height: 1.15;
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.fs-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fs-btn {
+  font-family: monospace;
+  font-weight: bold;
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.fs-btn-ghost {
+  background: #18181b;
+  color: #d4d4d8;
+  border: 1px solid #52525b;
+}
+.fs-btn-go {
+  background: linear-gradient(180deg, #d97706, #92400e);
+  color: #fff7e6;
+  border: 2px solid #fde68a;
+}
+.fs-btn-go:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.fs-feedback {
+  text-align: center;
+  font-size: 12.5px;
+  color: #fca5a5;
+  min-height: 1em;
+}
+/* errou: a estante treme */
+.fs-scene.fs-wrong .fs-art {
+  animation: fsShake 0.45s ease;
+}
+@keyframes fsShake {
+  20% { translate: calc(-50% - 8px) -50%; }
+  40% { translate: calc(-50% + 7px) -50%; }
+  60% { translate: calc(-50% - 4px) -50%; }
+  80% { translate: calc(-50% + 2px) -50%; }
+}
+/* acertou: tremor forte, a estante abre e a luz do corredor toma a tela */
+.fs-scene.fs-opening .fs-ui,
+.fs-scene.fs-opening .fs-niches {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.fs-scene.fs-opening .fs-art {
+  animation: fsRumble 0.9s ease-in-out 2;
+}
+.fs-scene.fs-opening .fs-bg-open {
+  opacity: 1;
+  transition-delay: 0.6s;
+}
+@keyframes fsRumble {
+  0%, 100% { translate: -50% -50%; }
+  10% { translate: calc(-50% - 6px) calc(-50% + 3px); }
+  30% { translate: calc(-50% + 5px) calc(-50% - 4px); }
+  50% { translate: calc(-50% - 4px) calc(-50% + 2px); }
+  70% { translate: calc(-50% + 3px) calc(-50% - 2px); }
+  90% { translate: calc(-50% - 1px) -50%; }
+}
+.fs-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, #fffbe6 0%, rgba(255, 236, 170, 0.9) 35%, rgba(255, 200, 80, 0) 75%);
+  opacity: 0;
+}
+.fs-scene.fs-opening .fs-flash {
+  animation: fsFlash 2.6s ease-in forwards;
+  animation-delay: 1.4s;
+}
+@keyframes fsFlash {
+  0% { opacity: 0; transform: scale(0.4); }
+  100% { opacity: 1; transform: scale(2.2); }
+}
+/* celular de pé: arte no alto, painel embaixo com os livros em 3 colunas */
+@media (max-aspect-ratio: 1/1) {
+  .fs-art {
+    top: 6dvh;
+    translate: -50% 0;
+  }
+  .fs-scene.fs-wrong .fs-art,
+  .fs-scene.fs-opening .fs-art {
+    animation: none;
+  }
+  .fs-books {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fs-dust,
+  .cave-tile.special-shelf.shelf-lit .cave-obj-btn img {
+    animation: none;
+  }
+}

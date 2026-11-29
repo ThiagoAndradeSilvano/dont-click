@@ -134,7 +134,7 @@ Toda validação sensível de senhas/enigmas fica em `server/src/index.js`.
     4. **`book_4` — Naufrágio da Porta Gigante (`story4_titanic.js`):** Equilíbrio na porta no gelo. Enigma (ano do naufrágio do Titanic) = **`1912`**.
     5. **`book_5` — Plantão da Floresta (`story5_floresta.js`):** Interrogatório noir (avó, lenhador, lobo). Enigma (ano de *A Revolução dos Bichos* de Orwell) = **`1945`**.
     6. **`book_6` — Terminal 1984 (`story6_1984.js`):** Mesa CRT de censura do Grande Irmão. Enigma (quarto da tortura em *1984*) = **`101`**.
-- **Estante Final da Caverna (`/api/cave/solve-shelf`):**
+- **Estante Final da Caverna (`/api/cave/solve-shelf`):** no mapa é a estante grande em pixel art (`shelf_map.png`, 2x3 tiles, `.special-shelf`) que acende e pulsa (`shelf_map_on.png`) quando os 6 livros estão resolvidos. Interagindo abre a cena em tela cheia (`openFinalShelfModal`, classes `.fs-*`): fundo `shelf_bg.webp` (16:9, nichos medidos em `SHELF_NICHE_X`), clique no livro → ele entra brilhando no próximo nicho (clique no nicho tira), plaquinhas 1-6, `Encaixar os livros`; errado = estante treme e "rangeu... e não se moveu"; certo = tremor, troca pra `shelf_bg_open.webp` (estante partida com o corredor de luz), clarão e só então `cave_escaped`. Inscrição em charada: "Do menor segredo ao maior. Cada livro sabe o número que escondia."
   - Exige organizar os 6 livros resolvidos em **ordem CRESCENTE** de suas respostas numéricas (`101` → `237` → `1139` → `1680` → `1912` → `1945`):
   - Ordem exata: **`['book_6', 'book_3', 'book_2', 'book_1', 'book_4', 'book_5']`** → Abre a passagem secreta para **`cave_escaped`**!
 - **Ato V Pós-Caverna (Preparado e Sanitizado em `client/public/arcade/`):**

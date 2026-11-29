@@ -4058,7 +4058,7 @@ const CAVE_OBJECTS = [
   { id: '6', row: 2, col: 6, tile: 15, img: '/cave/creepyCorridor-_094.png', kind: 'pickup', msg: 'Uma tábua firme de madeira.', ev: 'got_plank' },
   { id: '18', row: 2, col: 7, tile: 15, img: '/cave/creepyCorridor-24.png', kind: 'junk', msg: 'Vazia.' },
   { id: 'story_3', row: 2, col: 9, tile: 15, img: '/cave/book_3_closed.png', kind: 'story_portal', storyId: '3', reqBook: 'book_2', msg: 'Livro III: Corredor 0999 (P.T.)' },
-  { id: '17', row: 2, col: 12, tile: 15, img: '/cave/creepyCorridor-_168.png', kind: 'final_shelf', msg: 'Estante Final dos 6 Livros' },
+  { id: '17', row: 2, col: 12, tile: 15, img: '/cave/shelf_map.png', onImg: '/cave/shelf_map_on.png', specialClass: 'special-shelf', kind: 'final_shelf', msg: 'Estante Final dos 6 Livros' },
 
   { id: '12', row: 3, col: 2, tile: 13, img: '/cave/creepyCorridor-_094.png', kind: 'pickup', msg: 'Uma manivela de engrenagem!', ev: 'got_handle' },
   { id: '11', row: 3, col: 4, tile: 13, img: '/cave/doorLocked.png', unlockedImg: '/cave/doorUnlocked.png', specialClass: 'special-door', kind: 'padlock_door', msg: 'Porta trancada com cadeado de 3 dígitos.' },
@@ -4129,10 +4129,13 @@ function renderCaveChapterScreen(savedCave = null, { justFell = false, justEarne
 
         if (obj) {
           const isSmallItem = obj.id === 'lantern' || obj.kind === 'story_portal';
+          // estante final: acende (livros brilhando) quando os 6 livros estão resolvidos
+          const shelfLit = obj.kind === 'final_shelf' && (state.booksSolved || []).length >= 6;
+          const objImg = shelfLit && obj.onImg ? obj.onImg : obj.img;
           tilesHtml += `
-            <div class="cave-tile ${obj.specialClass || ''}" data-obj-slot="${obj.id}">
+            <div class="cave-tile ${obj.specialClass || ''} ${shelfLit ? 'shelf-lit' : ''}" data-obj-slot="${obj.id}">
               <div class="cave-obj-btn ${isSmallItem ? 'cave-obj-small' : ''}" data-obj-id="${obj.id}">
-                <img src="${obj.img}" alt="" data-obj-img="${obj.id}" />
+                <img src="${objImg}" alt="" data-obj-img="${obj.id}" />
               </div>
             </div>
           `;
