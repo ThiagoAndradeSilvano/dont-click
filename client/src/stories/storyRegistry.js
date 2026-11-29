@@ -2,7 +2,7 @@
 import { runStory1Burocracia } from './story1_burocracia.js';
 import { runStory2Princesa } from './story2_princesa.js';
 import { runStory3PT } from './story3_pt.js';
-import { runStory4Titanic } from './story4_titanic.js';
+import { runStory4Aposentado } from './story4_aposentado.js';
 import { runStory5Floresta } from './story5_floresta.js';
 import { runStory61984 } from './story6_1984.js';
 
@@ -82,12 +82,31 @@ export const BOOKS_META = {
   book_4: {
     id: 'book_4',
     storyId: '4',
-    title: 'Naufrágio da Porta Gigante',
-    subtitle: 'Livro IV // Gelo & Sonar',
-    themeClass: 'book-theme-ice',
-    prologue: 'Em abril de 1912, no meio do Atlântico Norte congelante, o maior transatlântico do mundo afundou por pura arrogância — e só sobrou uma porta de carvalho gigante boiando entre os icebergs.',
-    summary: 'Você equilibrou uma porta onde claramente cabiam quatro pessoas no meio do Atlântico Norte congelante.',
-    riddle: '"O navio \'inafundável\' que inspirou essa porta idiota partiu de Southampton e afundou em abril de qual ano?"',
+    title: 'O Aposentado',
+    subtitle: 'Livro IV // Noite de Pagamento',
+    themeClass: 'book-theme-noir',
+    prologuePages: [
+      {
+        heading: 'Capítulo I — O Homem que Parou',
+        text: 'Ele não é o Homem do Saco. Ele é quem você manda pra pegar o Homem do Saco. Ou era: faz cinco anos que guardou o terno, enterrou a Lúcia e ficou só com duas coisas dela — um Opala preto e um vira-lata caramelo chamado Moeda.',
+      },
+      {
+        heading: 'Capítulo II — A Família Peixoto',
+        text: 'O filho do velho Peixoto achou o Opala bonito. Levou o carro pro desmanche e levou o cachorro de troféu pro iate do pai, o Gigante II, ancorado no Guarujá. Ninguém avisou a família de quem era o carro.',
+      },
+      {
+        heading: 'Capítulo III — Noite de Pagamento',
+        text: 'Hoje à noite um aposentado desenterra o que tinha guardado no porão. O Hotel Palácio já preparou o quarto dele. A cidade inteira já sabe. Só a família Peixoto ainda está rindo.',
+      },
+    ],
+    prologue: 'Um matador aposentado, um Opala roubado e um vira-lata caramelo levado de troféu. Quatro capítulos de chumbo até o iate da família Peixoto.',
+    summary: 'Você atravessou o desmanche, respeitou (ou não) as regras do Hotel Palácio, limpou a Boate Aquário e afundou o Gigante II pra trazer o Moeda de volta.',
+    recordedClues: [
+      '• Moeda de ouro da casa: de um lado o selo, do outro "14 · IV". Sem ano.',
+      '• Plaquinha da coleira do Moeda: "faz aniversário junto com o Peixe".',
+      '• Placa do iate: réplica do gigante que achou o gelo numa noite de 14 de abril.',
+    ],
+    riddle: '"A moeda guarda o dia e esconde o ano. Naquele mesmo dia nasceu um Peixe que virou rei na beira da praia; naquela mesma noite, do outro lado do mar, um gigante que não afundava achou o gelo. Os dois sabem o ano. Você também vai saber."',
   },
   book_5: {
     id: 'book_5',
@@ -115,7 +134,7 @@ export const STORY_RUNNERS = {
   '1': runStory1Burocracia,
   '2': runStory2Princesa,
   '3': runStory3PT,
-  '4': runStory4Titanic,
+  '4': runStory4Aposentado,
   '5': runStory5Floresta,
   '6': runStory61984,
 };
@@ -509,7 +528,7 @@ const BOOK_SKINS = {
   1: { leather: '#6b3a1f', gold: '#e8c46a', light: '#f5e6c8' },
   2: { leather: '#7a2257', gold: '#f9c5e0', light: '#ffd6ec' },
   3: { leather: '#1d2621', gold: '#a8b3ac', light: '#e4e7e5' },
-  4: { leather: '#173a5c', gold: '#bfe3ff', light: '#e0f2fe' },
+  4: { leather: '#151515', gold: '#c8a040', light: '#ffe2b0' },
   5: { leather: '#5a1416', gold: '#f5c26b', light: '#fde68a' },
   6: { leather: '#0f2a16', gold: '#4ade80', light: '#bbf7d0' },
 };
