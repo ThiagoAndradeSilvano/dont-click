@@ -4,7 +4,7 @@ import { runStory2Princesa } from './story2_princesa.js';
 import { runStory3SerraGelada } from './story3_serragelada.js';
 import { runStory4Aposentado } from './story4_aposentado.js';
 import { runStory5Toca } from './story5_toca.js';
-import { runStory61984 } from './story6_1984.js';
+import { runStory6TaChegando } from './story6_tachegando.js';
 
 export const BOOKS_META = {
   book_1: {
@@ -157,12 +157,31 @@ export const BOOKS_META = {
   book_6: {
     id: 'book_6',
     storyId: '6',
-    title: 'Terminal 1984',
-    subtitle: 'Livro VI // CRT Fósforo',
+    title: 'Tá Chegando?',
+    subtitle: 'Livro VI // Cartucho de 16 bits + Foto de Filme',
     themeClass: 'book-theme-crt',
-    prologue: 'Numa Londres cinzenta governada por teletelas e microfones escondidos, o Ministério da Verdade reescreve os jornais todos os dias para apagar o passado. Você ocupa a cabine 101 da mesa de censura.',
-    summary: 'Você censurou manchetes em tempo real, interceptou pacotes secretos e burlou a vigilância do Grande Irmão.',
-    riddle: '"Na obra de George Orwell, qual é o número do quarto onde cada prisioneiro enfrenta seu pior terror?"',
+    prologuePages: [
+      {
+        heading: 'Capítulo I — Quatro da Manhã',
+        text: 'Trinta de dezembro, quatro da manhã. A perua bege tá carregada até o teto: isopor, guarda-sol, uma bicicleta amarrada atrás e uma cachorra caramelo que já enjoou antes de sair da garagem. O Júnior tirou a carta faz três semanas. O pai machucou o pé, então hoje quem dirige é o Júnior.',
+      },
+      {
+        heading: 'Capítulo II — O Atalho',
+        text: 'O pai não precisa de mapa. Ele conhece cada buraco dessa estrada, ele mesmo diz. Depois do pedágio tem um atalho que corta duas horas. A mãe pediu pra perguntar no posto. O pai disse que perguntar é pra quem não sabe.',
+      },
+      {
+        heading: 'Capítulo III — Logo Ali',
+        text: 'O rádio AM chia previsão do tempo, o caçula pergunta se tá chegando, e a placa do pastel diz dois quilômetros. A praia fica logo ali. Fica sempre logo ali.',
+      },
+    ],
+    prologue: 'Carta de motorista com três semanas, perua lotada, isopor no colo da mãe e um pai que jura conhecer um atalho. A praia fica logo ali. Fica sempre logo ali.',
+    summary: 'Você dirigiu a perua da família a noite inteira sem sair do lugar, colecionou fotos que o pai não conseguiu negar e chegou na praia no primeiro dia do ano, com uma carona que nunca tinha chegado.',
+    recordedClues: [
+      '• O rádio leu a previsão pra quem tá na estrada, sempre na mesma ordem.',
+      '• O pai jurou de onde a estrada começa.',
+      '• O álbum tem marcos de estados diferentes. O número da estrada nunca aparece.',
+    ],
+    riddle: '"O homem do rádio sabe a ordem da estrada melhor que o pai.<br/>O pai sabe onde ela nasce.<br/>Juntos, sabem o nome que vocês nunca leram na placa."',
   },
 };
 
@@ -172,7 +191,7 @@ export const STORY_RUNNERS = {
   '3': runStory3SerraGelada,
   '4': runStory4Aposentado,
   '5': runStory5Toca,
-  '6': runStory61984,
+  '6': runStory6TaChegando,
 };
 
 export function openBookReaderModal(
@@ -566,7 +585,7 @@ const BOOK_SKINS = {
   3: { leather: '#22303c', gold: '#c8d4de', light: '#e8f0f6' },
   4: { leather: '#151515', gold: '#c8a040', light: '#ffe2b0' },
   5: { leather: '#1f6f86', gold: '#f7d23c', light: '#ffe58a' },
-  6: { leather: '#0f2a16', gold: '#4ade80', light: '#bbf7d0' },
+  6: { leather: '#c8b088', gold: '#c2457a', light: '#ffd27a' },
 };
 
 // Sons da entrada no livro (Web Audio, sem arquivo)

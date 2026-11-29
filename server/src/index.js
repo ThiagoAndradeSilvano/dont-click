@@ -1096,11 +1096,17 @@ const BOOK_RIDDLE_ANSWERS = {
   book_3: '237',  // Hotel Serra Gelada: espelho mostra 217 ao contrário + folhas soletram TIMBERLINE -> o Timberline Lodge pediu pra trocar o 217 do livro; o filme usou 237
   book_4: '1912', // moeda 14·IV + Santos (o Peixe) 14/04/1912 + Titanic achou o gelo em 14/04/1912
   book_5: '1945', // TOCA...!: 'nasceu faz dez mil anos' (exagero do fã) + carteirinha (festa 28/06, Salvador/BA) -> o ano dele
-  book_6: '101',  // 1984 (George Orwell): Quarto 101
+  book_6: '101',  // Tá Chegando?: rádio lê cidades do litoral norte->sul + o pai 'começa lá em Touros' + marcos só com o estado -> BR-101
 };
 
 // Quase-acertos: resposta própria pra quem chegou perto (sem entregar nada)
 const BOOK_NEAR_MISS = {
+  book_6: {
+    '116': 'essa é a do interior, ouvinte.',
+    '1994': 'isso é a data da foto. a foto não muda nunca.',
+    '94': 'isso é a data da foto. a foto não muda nunca.',
+    '3012': 'isso é a data da foto. a foto não muda nunca.',
+  },
   book_3: {
     '217': '217 é o número que a casa aceitou esquecer. a câmera abriu outro.',
     '712': 'isso é o espelho falando, gênio. espelho fala ao contrário.',
@@ -1116,7 +1122,10 @@ const BOOK_NEAR_MISS = {
 app.post('/api/cave/solve-book', (req, res) => {
   const { db, player } = resolvePlayer(req, res, req.body);
   const bookId = String(req.body?.bookId || '').trim();
-  const answer = String(req.body?.answer || '').trim().toLowerCase();
+  let answer = String(req.body?.answer || '').trim().toLowerCase();
+  // "BR-101", "br 101", "Br101" valem como 101 (só os dígitos contam)
+  const digits = answer.replace(/[^0-9]/g, '');
+  if (digits) answer = digits;
 
   if (!BOOK_RIDDLE_ANSWERS[bookId]) {
     return res.status(400).json({ ok: false, error: 'Livro inválido' });
@@ -1381,6 +1390,8 @@ const SECRET_ROUTE_ALIASES = {
   naocliquenet: 'naoclique',
   timberline: 'timberline',
   timberlinelodge: 'timberline',
+  touros: 'touros',
+  rosinha: 'rosinha',
 };
 
 const UNKNOWN_ROUTE_REMARKS = [
@@ -1496,6 +1507,33 @@ function buildSecretRoute(player, rawPath) {
         'o que a luz não alcança, a letra guarda.',
       ],
       remark: ['pera.', 'eu não criei essa rota.', 'QUEM ENFIOU PÁGINA EM ITALIANO ANTIGO NO MEU DOMÍNIO?!'],
+    };
+  }
+
+  if (route === 'touros' || route === 'rosinha') {
+    // Só depois de resolver o Livro VI (antes: 404 mudo)
+    if (!player.caveState?.booksSolved?.includes('book_6')) return { found: false, tab: '404', remark: null };
+    if (route === 'touros') {
+      return {
+        found: true,
+        kind: 'ficha',
+        tab: "01 01 95",
+        title: 'BR-101 · KM 0 · TOUROS/RN',
+        lines: ['(a foto de um marco limpo, sem lama, sem adesivo)', "data laranja no canto: 01 01 95", 'Rádio Maré Mansa, encerrando a transmissão. boa viagem.'],
+        remark: ['mais uma página que eu não fiz.', '...e tem rádio AM agora. no MEU domínio.'],
+      };
+    }
+    return {
+      found: true,
+      kind: 'pergaminho',
+      tab: '31.12.1974',
+      title: 'Rosa Maria & Antônio Carlos',
+      lines: [
+        'convidam para o enlace, a realizar-se às 19h do dia 31 de dezembro de 1974, na capelinha da praia.',
+        '(carimbo roxo, de 1974:) NOIVA NÃO COMPARECEU',
+        '(à mão, em caneta azul nova:) cheguei. desculpa a demora. — R.',
+      ],
+      remark: ['eu não fiz essa página.', '...mas tá. essa pode ficar.'],
     };
   }
 
