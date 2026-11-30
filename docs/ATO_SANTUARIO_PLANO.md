@@ -1,0 +1,299 @@
+# Ato do Santuário — plano de desenvolvimento
+
+> Fechado com o dono em 30/11/2026.
+> **Ainda não tem código.** Este documento é o plano.
+
+## 1. O que é
+
+Depois da Estante Final (`cave_escaped`), o chão da passagem secreta desce até um **santuário de pedra** com **6 estátuas sem rosto em roda**.
+
+**As 6 estátuas são a mesma pessoa em 6 idades:** 6, 9, 12, 15, 18 e 25 anos.
+- Ninguém fala isso. O jogador percebe pela roupa, pelo tamanho e pelos brinquedos.
+- É a pista mais forte, até aqui, de que existiu um humano por trás do `log`. Não é a revelação.
+
+**Cada estátua tem três desafios:**
+1. **Um jogo de fliperama.**
+2. **Uma brincadeira de criança.**
+3. **Um enigma** estilo *Don't Believe His Lies*: a charada na placa, resolvida com as pistas que os dois jogos deram e com pesquisa na internet.
+
+**Regras de jogo:**
+- A ordem é fixa e vai **amadurecendo**: I → II → III → IV → V → VI.
+- **Tem que vencer os jogos pra avançar.** Não existe "pular". Pode tentar quantas vezes quiser.
+- Os jogos são curtos: **2 a 4 minutos** cada.
+- Cada estátua "acorda" e fala numa **caixa de diálogo estilo Undertale**, com opções. Ela lembra como você a tratou.
+- Os jogos rodam num **quadro no meio da tela**, como uma batalha.
+- As respostas são validadas **só no servidor**, como em todo o jogo.
+
+**Sobre os fliperamas famosos:**
+- Pegamos a **mecânica**:
+  - naves em formação que mergulham;
+  - labirinto com fantasmas;
+  - luta 1×1 com golpe especial;
+  - peças caindo;
+  - duas raquetes;
+  - garra.
+- O **nome, os personagens, a arte, a música e as fases** são nossos. É homenagem, não cópia. A mesma regra dos contos: a referência nunca é nomeada.
+
+---
+
+## 2. As 6 estátuas
+
+### Estátua I — "O Recado" (6 anos) · tem que dar **1966**
+**Fliperama — Tênis de Bar (pegada Pong).**
+- Duas raquetes. Ganha quem faz 7 pontos.
+- Ao vencer, a máquina morre com "QUEBRADA". Abrindo, tem uma caixa de leite entupida de fichas.
+- Bilhete do técnico: *"o tênis nem era nosso: a gente viu numa caixa que ligava na TV."*
+- Na história real, o fliperama de bar copiou o tênis de um console de TV.
+
+**Brincadeira — Esconde-esconde.**
+- Você conta de olhos fechados: a tela escura, o número subindo.
+- Enquanto conta, ouve **quatro crianças correndo, cada uma com um som** (as 4 notas do brinquedo de memória de cores).
+- Depois procura no quintal, guiado pelo som e pelas risadinhas, com **áudio estéreo**. São 4 crianças em 90s.
+- Cada criança achada veste uma cor. A ordem em que elas correram forma a sequência de cores de um brinquedo de memória.
+
+**Placa:** *"A máquina do bar copiou o tênis de uma caixa que ligava na TV. O homem da caixa, anos depois, ensinou as crianças a repetir cores no escuro. Em que ano ele escreveu, esperando um ônibus, as quatro páginas que começaram tudo?"*
+
+**Caminho da pesquisa:**
+1. O inventor do console de TV também criou o brinquedo das 4 cores.
+2. A ideia nasceu na rodoviária e virou um memorando de 4 páginas.
+3. Resposta: **1966**.
+
+**Por que é difícil de resolver com IA:** as notas e a ordem só existem no áudio, ao vivo.
+
+---
+
+### Estátua II — "A Tempestade" (9 anos) · tem que dar **1914**
+**Fliperama — Naves (pegada Galaga).**
+- Naves inimigas entram em formação e mergulham.
+- Na última onda, a formação parada é um **número em binário** (nave presente = 1). Você tem que **derrubar só as certas** pra sobrar **1100100 = 100**.
+- Quando cai, cada nave solta uma moedinha com um sol nascente.
+
+**Brincadeira — Pipa Voada.**
+- Você corre pelos telhados atrás de uma pipa avoada ("quem pegar é dono"), no meio de uma tempestade.
+- Na linha da pipa tem uma **chave de metal amarrada**. Uma página de almanaque fica batendo no vento.
+
+**Placa:** *"Uma centena sumiu dentro das máquinas de um país. Outra centena carrega no rosto quem roubou o raio com uma chave. Desde quando ele mora nela?"*
+
+**Caminho da pesquisa:**
+1. A chave na pipa é o experimento do raio, do inventor que também fazia o almanaque.
+2. Ele é o rosto da nota de 100 dólares, desde **1914**.
+
+---
+
+### Estátua III — "A Conta" (12 anos) · tem que dar **1703 + o valor das varetas**
+**Fliperama — Labirinto (pegada Pac-Man).**
+- Come as bolinhas fugindo de 4 fantasmas. São fases curtas e cada vez mais rápidas.
+- A placa pede *"a fase que a máquina não sabe contar"*. Um seletor escondido na tela de título deixa ir direto pra **256**.
+- Nessa fase, metade da tela vira lixo, e no meio do lixo aparecem **trigramas chineses** (☰ ☷ ☲...).
+
+**Brincadeira — Pega-Varetas.**
+- Física de verdade: tirar uma vareta sem mexer nas outras.
+- No fim, as varetas que sobram na mesa ficam em **6 linhas, inteiras ou quebradas**: um hexagrama, sempre o mesmo.
+
+**Placa:** *"A máquina enlouqueceu porque só sabia contar com dois dedos. Quem ensinou o Ocidente a contar assim aprendeu com varetas de um livro chinês. Some o ano em que ele contou isso ao mundo com o que as varetas da mesa dizem na conta dele."*
+
+**Caminho da pesquisa:**
+1. A fase 256 quebra por causa da conta em binário.
+2. O filósofo que publicou a aritmética binária comparando com os hexagramas fez isso em **1703**.
+3. O hexagrama da mesa, lido em binário (quebrada = 0, de baixo pra cima), é somado a 1703.
+
+---
+
+### Estátua IV — "O Irmão" (15 anos) · tem que dar **1948**
+**Fliperama — Bloquinhos (pegada Tetris).**
+- As peças são as **formas de criança do trote** (estrela, círculo, quadrado...), montadas em blocos de 4.
+- Cada linha fechada revela letras em **cirílico**: *"Академия наук · Москва · 06.06.1984"* (Academia de Ciências, Moscou).
+
+**Brincadeira — Amarelinha.**
+- Joga a pedrinha (mira e força) e pula num pé só, no ritmo, sem pisar na linha.
+- As casas de giz estão numeradas **73, 1, 2, 116, 3, 84, 4, 71...** e algumas têm uma pedrinha com um algarismo.
+- Pulando na ordem certa, os algarismos formam **1948**.
+
+**Placa:** *"Os blocos caíram no ano do Grande Irmão. Mas quem inventou esse ano pulou casas como na amarelinha: escreveu o fim antes do começo."*
+
+**Caminho da pesquisa:**
+1. A sequência das casas é a ordem de leitura do romance argentino chamado "Amarelinha", que se lê pulando capítulos.
+2. O ano dos blocos (1984) é o título do livro do Orwell. Diz a história que o título saiu de 1948 com os dois últimos dígitos trocados.
+
+---
+
+### Estátua V — "O Tremor" (18 anos) · tem que dar **1827**
+**Fliperama — Luta (pegada Street Fighter).**
+- Luta 1×1 contra o dono do fliperama: soco, chute, defesa e um golpe especial de meia-lua.
+- Os especiais dele aparecem **ao vivo** como pares de posições do joystick. Cada par é uma letra do **alfabeto de bandeirinhas (semáforo)**.
+- Juntando as letras sai **B·R·O·W·N**.
+
+**Brincadeira — Bolinha de Gude.**
+- O triângulo: mirar e dar o peteleco, com física.
+- Depois de cada jogada, as bolinhas **continuam tremendo sozinhas**, sem ninguém encostar.
+- A bolinha-prêmio, a olho-de-gato, tem um **grão de pólen** dentro.
+
+**Placa:** *"As bolinhas tremem sem ninguém encostar. O lutador sabe o nome de quem viu primeiro, num grão de pólen. Quando?"*
+
+**Caminho da pesquisa:**
+1. O tremor é o movimento das partículas na água.
+2. Quem viu primeiro foi o botânico do pólen, em **1827**.
+3. Quem explicou foi outro, décadas depois. Isso é a pegadinha: quem responder o ano da explicação erra.
+
+---
+
+### Estátua VI — "O Espelho" (25 anos) · tem que dar **1950**
+**Brincadeira — Jogo da Velha de Giz.**
+- Contra um menino que **nunca perde**. Ele se chama "o Cérebro" e diz que ganhou de todo mundo numa exposição em Toronto.
+- Pra vencer, você tem que **forçar o empate três vezes**. Aí ele admite: *"empate também é perder pra mim"*.
+- Os lances dele sempre formam a mesma sequência de direções.
+
+**Fliperama — A Garra (máquina de pelúcia).**
+- As pelúcias lá dentro olham pra cima e cantam ***"ooooo a gaaaarraaaa..."*** quando a garra desce. É a homenagem à cena do filme, com pelúcias nossas.
+- A máquina é viciada: a garra solta tudo.
+- Digitando no joystick a sequência de lances do menino, abre o menu de serviço escondido:
+  > `MODO IMITAÇÃO: LIGADO — a máquina finge que você pode ganhar.`
+- Desligando o modo, você pega a pelúcia-prêmio.
+
+**Placa:** *"Um cérebro gigante que nunca perdia no jogo da velha e um homem que perguntou se uma máquina pode fingir ser gente nasceram no mesmo ano."*
+
+**Caminho da pesquisa:**
+1. A máquina gigante de jogo da velha da exposição de Toronto e o artigo do "jogo da imitação" são do mesmo ano: **1950**.
+
+### O fim do santuário
+- As estátuas se viram pro centro e **os 6 rostos se encaixam num só**: um rosto humano de verdade.
+- Depois vem **O Teste**, uma luta estilo Undertale de desviar de ataques dentro de uma caixa.
+- A pergunta final é "você é humano?", voltando no captcha do trote, onde quem passava era o **"Sou um robô"**.
+- Detalhar quando chegar lá.
+
+**Quase-acertos com fala própria no servidor:**
+- **1972** (I);
+- **100** (II);
+- **256** e **1703** puro (III);
+- **1984** (IV);
+- **1905**, o ano da explicação (V);
+- **1952**, o primeiro jogo da velha numa tela (VI).
+
+---
+
+## 3. Salvar o jogo e a volta do jogador
+
+### O save
+- O servidor já reconhece o jogador pela máquina: cookie, mais um token no navegador, mais a impressão digital do aparelho.
+- O santuário guarda no servidor, dentro do jogador:
+  ```js
+  sanctuary: {
+    statue: 1..6,                     // estátua atual
+    step: 'arcade' | 'kids' | 'enigma' | 'done',
+    won: { s1_arcade: true, ... },    // jogos vencidos
+    clues: ['s1_bilhete', ...],       // pistas no caderno
+    solved: [1, 2, ...],              // enigmas resolvidos
+    attitude: { s1: 'gentil' | 'grosso' },  // como você tratou cada estátua
+    attempts: { s1_arcade: 3, ... },  // quantas vezes tentou (pro log zoar)
+  }
+  ```
+- **Salva a cada passo:** jogo vencido, pista nova, enigma resolvido, opção escolhida na conversa.
+- Também fica uma cópia no navegador (`localStorage`). Se o servidor cair, o jogador não perde nada.
+- **Fechou a aba no meio de um jogo:** volta pro **começo daquele jogo**, que é curto, sem perder nada que já ganhou.
+- **O caderno** guarda todas as pistas pra reler: imagem, texto, e um botão pra tocar de novo os áudios do esconde-esconde.
+
+### A volta do jogador (vale pro jogo INTEIRO, não só pro santuário)
+- Hoje o `log` já reage à **troca de aba**. Falta reagir a **fechar o site e voltar depois**.
+- **Como mede:** no `/api/session`, antes de atualizar o `lastSeenAt`, o servidor calcula quanto tempo o jogador ficou fora. Ele também sabe o **dia do calendário** (pra dizer "ontem").
+- **Faixas de tempo:**
+
+| Fora por | O `log` |
+|---|---|
+| menos de 2 min | fica quieto (foi só um F5) |
+| 2 a 30 min | "voltou rápido. esqueceu alguma coisa?" |
+| 30 min a 3 h | "foi almoçar e voltou pro meu porão, ótimo" |
+| 3 a 20 h, mesmo dia | "tava dormindo? eu não durmo. obrigado por lembrar." |
+| dia seguinte | "ontem vc largou a estátua do tremor no meio da luta. ela ainda tá de guarda, olha." |
+| 2 a 6 dias | "três dias. TRÊS. achei que tinha desistido. quase comemorei." |
+| 1 a 4 semanas | "faz duas semanas, mano. a poeira aqui embaixo já tinha baixado." |
+| mais de 1 mês | "...eu já tava acostumando com o silêncio." |
+
+- **Contexto:** a fala junta a faixa de tempo com **onde ele parou**:
+  - clicker;
+  - subsolo;
+  - caverna;
+  - qual conto;
+  - qual estátua e qual parte: jogo, brincadeira ou enigma.
+- Exemplos:
+  - "vc parou no meio do esconde-esconde. as crianças ainda tão escondidas, sabia?"
+  - "voltou pra placa da estátua IV. pesquisou alguma coisa ou só dormiu?"
+- **Regras do `log`, as mesmas de sempre:**
+  - é uma fala só;
+  - em minúsculas, de gente;
+  - **nunca dá dica do enigma**;
+  - antes do despertar (botão, trote, clicker mudo) **não fala nada**, porque ele ainda não existe pro jogador.
+- **Sempre uma frase diferente:** cada combinação (faixa × lugar) tem 2 ou 3 frases, sorteadas sem repetir a última.
+
+---
+
+## 4. Como o código fica
+
+```
+client/src/santuario/
+  santuario.js          hub: o salão, as 6 estátuas em roda, luz, câmera, entrada e saída
+  santuario.css
+  statueTalk.js         caixa de diálogo estilo Undertale (opções, memória, retratos)
+  caderno.js            pistas guardadas (imagem, texto, áudio)
+  minigame.js           moldura comum: quadro de "batalha", contagem, ganhou/perdeu, tentar de novo
+  games/
+    tenisBar.js  naves.js  labirinto.js  bloquinhos.js  luta.js  garra.js
+    escondeEsconde.js  pipa.js  pegaVaretas.js  amarelinha.js  bolinhaGude.js  jogoVelha.js
+server/src/index.js
+  stage 'santuario' (depois de 'cave_escaped')
+  /api/santuario/state      estado e save
+  /api/santuario/progress   jogo vencido, pista ganha, opção de conversa (o servidor confere a ordem)
+  /api/santuario/solve      resposta do enigma (normaliza, quase-acerto, rotas)
+  RETURN_VISIT + pickReturnVisit(player, awayMs, sameDay)   a volta do jogador
+```
+
+**Todo minijogo segue o mesmo formato:** `start({ mount, onWin, onClue, onQuit })`.
+- É canvas 2D, em pixel.
+- Funciona no teclado, no mouse e no toque.
+- Cabe em `100dvh`, sem rolagem.
+- Tem som sintetizado.
+- O **servidor confere** que você venceu o jogo anterior antes de liberar o próximo.
+
+**Painel DEV:** um capítulo "Santuário" com:
+- cada estátua, em cada passo (jogo, brincadeira, enigma);
+- cada minijogo isolado;
+- o botão "simular volta depois de X tempo" pra testar as falas.
+
+---
+
+## 5. Ordem de produção
+
+| Etapa | O que entrega | Pronto quando |
+|---|---|---|
+| **1. Fundação** | stage `santuario`, save no servidor + navegador, **volta do jogador no jogo inteiro**, salão com as 6 estátuas, caixa de diálogo, caderno, moldura de minijogo, painel DEV | entra no santuário, fecha a aba, volta e o `log` comenta certo |
+| **2. Estátua I** (fatia completa) | Tênis de Bar + Esconde-esconde + enigma 1966 | dá pra jogar a estátua inteira do começo ao fim, com save no meio |
+| **3. Estátua II** | Naves + Pipa + 1914 | idem |
+| **4. Estátua III** | Labirinto + Pega-varetas + 1703 + x | idem |
+| **5. Estátua IV** | Bloquinhos + Amarelinha + 1948 | idem |
+| **6. Estátua V** | Luta + Bolinha de gude + 1827 | idem |
+| **7. Estátua VI** | Jogo da velha + Garra + 1950 | idem |
+| **8. Fechamento** | rostos se juntando, O Teste, passagem pro próximo ato | santuário inteiro de ponta a ponta |
+| **9. Acabamento** | arte do dono (GPT), vozes do `log` (ElevenLabs), teste em 1024×600, 1366×768, 1920×1080 e celular | sem rolagem, sem trava, sem repetir fala |
+
+Cada etapa termina com:
+- teste no navegador;
+- `AGENTS.md` atualizado;
+- commit e push.
+
+A etapa 2 é a mais importante: ela prova o ciclo inteiro (jogar → pista → caderno → placa → pesquisa → resposta → save → volta). As outras repetem a fórmula.
+
+---
+
+## 6. O que vou pedir pro dono (quando chegar a hora)
+- **GPT:**
+  - o salão do santuário;
+  - as 6 estátuas (mesma pessoa, 6 idades, sem rosto);
+  - os 6 rostos que se juntam no fim;
+  - fundo de cada fliperama e de cada brincadeira (quintal, telhado, rua de giz);
+  - as pelúcias da garra.
+- **ElevenLabs:**
+  - a fala do `log` em cada estátua (ele reconhecendo coisas);
+  - as melhores falas de volta do jogador;
+  - o coro "ooooo a gaaaarraaaa" das pelúcias;
+  - as risadinhas das crianças do esconde-esconde.
+
+(A lista detalhada sai na etapa 1, igual às outras.)
