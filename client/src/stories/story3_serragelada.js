@@ -1164,13 +1164,9 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   }
   let pushBack = 0;
   function tryExits() {
-    // recém-chegado: a porta de onde veio só vale de novo depois de andar um pouco (nada de voltar sem querer)
-    if (!G.exitArmed) {
-      if (!G.spawnPt || Math.hypot(G.px - G.spawnPt[0], G.pz - G.spawnPt[1]) > 0.7) G.exitArmed = true;
-      else return;
-    }
     for (const e of R().exits) {
       if (!inRect(G.px, G.pz, e.rect)) continue;
+      if (e.to === G.backTo && G.time < G.backUntil) continue; // acabou de passar por ela: espera 1,5s pra voltar
       const msg = lockMsg(e.lock);
       if (msg) {
         if (pushBack <= 0) { caption(msg); SFX.trancada(); pushBack = 1.2; }
@@ -1187,26 +1183,21 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
       return;
     }
   }
+  // troca de cômodo seca, sem animação; a porta de onde você veio só deixa voltar depois de 1,5s
+  const BACK_DELAY = 1.5;
   function enterRoom(id, spawn, from) {
-    G.mode = 'door';
-    walkTo = null; lockedDir = null;
+    SFX.porta();
     const fade = $('sg-fade');
     fade.className = 'sg-fade black on quick';
-    fade.innerHTML = '<div class="sg-door"><i></i></div>';
-    SFX.porta();
-    setTimeout(() => {
-      if (!alive) return;
-      if (from === 'banheiro') leaveBath();
-      G.room = id;
-      [G.px, G.pz] = nearestFree(id, spawn[0], spawn[1]);
-      const r = ROOMS[id];
-      G.yaw = Math.atan2(r.w / 2 - G.px, r.d / 2 - G.pz);
-      G.hidden = null; walkTo = null; lockedDir = null; G.vel = 0;
-      G.spawnPt = [G.px, G.pz]; G.exitArmed = false; G.needRelease = true;
-      onEnter(id, from);
-      fade.className = 'sg-fade'; fade.innerHTML = '';
-      if (G.mode === 'door') G.mode = 'hotel';
-    }, 900);
+    setTimeout(() => { if (alive) fade.className = 'sg-fade'; }, 260);
+    if (from === 'banheiro') leaveBath();
+    G.room = id;
+    [G.px, G.pz] = nearestFree(id, spawn[0], spawn[1]);
+    const r = ROOMS[id];
+    G.yaw = Math.atan2(r.w / 2 - G.px, r.d / 2 - G.pz);
+    G.hidden = null; walkTo = null; lockedDir = null;
+    G.backTo = from; G.backUntil = G.time + BACK_DELAY;
+    onEnter(id, from);
   }
   function onEnter(id) {
     if (G.moto && G.moto.room === id) startFlick(2);
@@ -1441,8 +1432,6 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     if (keys.has('s') || keys.has('arrowdown')) iy -= 1;
     if (keys.has('d') || keys.has('arrowright')) ix += 1;
     if (keys.has('a') || keys.has('arrowleft')) ix -= 1;
-    // chegou num cômodo segurando a direção: precisa soltar e apertar de novo (igual RE)
-    if (G.needRelease) { if (ix || iy) { ix = 0; iy = 0; } else G.needRelease = false; }
     const sig = `${ix},${iy}`;
     const camKey = `${G.room}|${G.camIdx}`;
     let dir = null;
@@ -2205,8 +2194,8 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
       }
       renderHotel(dt);
       updateFear(dt);
-    } else if (G.mode === 'phone' || G.mode === 'dying' || G.mode === 'door') {
-      if (G.mode !== 'door') renderHotel(dt);
+    } else if (G.mode === 'phone' || G.mode === 'dying') {
+      renderHotel(dt);
       updateFear(dt);
     } else if (G.mode === 'modal' || G.mode === 'endview') {
       if (G.mode === 'endview') { renderHotel(dt); return; }
