@@ -49,7 +49,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     const lk = document.createElement('link');
     lk.id = 'sg-font';
     lk.rel = 'stylesheet';
-    lk.href = 'https://fonts.googleapis.com/css2?family=Special+Elite&family=Alfa+Slab+One&family=Anton&display=swap';
+    lk.href = 'https://fonts.googleapis.com/css2?family=Special+Elite&family=Alfa+Slab+One&family=Anton&family=Mrs+Saint+Delafield&display=swap';
     document.head.appendChild(lk);
   }
 
@@ -2104,8 +2104,92 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
       setTimeout(() => window.addEventListener('keydown', kd), 400);
       $('sg-assina').addEventListener('click', (e) => { e.stopPropagation(); window.removeEventListener('keydown', kd); r(); });
     });
-    hand.insertAdjacentHTML('afterend', '<div class="sg-reg-sign">Zé</div>');
+    await signContract();
+  }
+  // o Zé assina: a caneta escreve o nome de verdade, risca o floreio, pinga o ponto, o carimbo bate e o log acorda
+  async function signContract() {
+    const foot = $('sg-reg-foot');
+    foot.className = 'sg-sign';
+    foot.innerHTML = `
+      <div class="sg-sign-line"><span>caseiro:</span></div>
+      <svg class="sg-sign-svg" viewBox="0 0 420 120" preserveAspectRatio="xMidYMid meet" aria-label="José">
+        <defs><clipPath id="sg-sign-clip"><rect id="sg-sign-rect" x="0" y="0" width="0" height="120"></rect></clipPath></defs>
+        <text id="sg-sign-txt" x="60" y="82" clip-path="url(#sg-sign-clip)">José</text>
+        <path id="sg-sign-flour" d="M78 96 C 150 108, 250 74, 352 86 C 372 88, 340 104, 296 100" />
+        <circle id="sg-sign-dot" cx="372" cy="66" r="0" />
+      </svg>
+      <div class="sg-pen" id="sg-pen"><svg viewBox="0 0 40 120"><path d="M20 120 L13 92 L27 92 Z" fill="#c8b070"/><rect x="11" y="18" width="18" height="76" rx="6" fill="#1c1c22"/><rect x="11" y="40" width="18" height="5" fill="#c8b070"/><rect x="18" y="2" width="4" height="40" rx="2" fill="#c8b070"/></svg></div>
+      <div class="sg-stamp" id="sg-stamp">CONTRATADO<small>até setembro</small></div>`;
+    const txt = $('sg-sign-txt'); const rect = $('sg-sign-rect'); const pen = $('sg-pen'); const svg = foot.querySelector('.sg-sign-svg');
+    try { await Promise.race([document.fonts.load('80px "Mrs Saint Delafield"'), new Promise((r) => setTimeout(r, 900))]); } catch {}
+    if (!alive) return;
+    let w = 260; try { w = txt.getComputedTextLength() || w; } catch {}
+    const x0 = 60; const x1 = x0 + w + 10;
+    // ponto do desenho (coordenadas do svg) → posição na tela, pra ponta da caneta cair exatamente na tinta
+    const putPen = (x, y) => {
+      const m = svg.getScreenCTM(); if (!m) return;
+      const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
+      const q = pt.matrixTransform(m); const fr = foot.getBoundingClientRect();
+      pen.style.transform = `translate(${(q.x - fr.left).toFixed(1)}px, ${(q.y - fr.top).toFixed(1)}px) rotate(28deg)`;
+    };
+    pen.classList.add('on');
+    // a caneta escreve devagar no começo e solta a mão no fim (como quem assina sempre igual)
+    await new Promise((resolve) => {
+      const t0 = performance.now(); const dur = 1700; let lastScratch = 0;
+      const step = (now) => {
+        if (!alive) return resolve();
+        const k = Math.min(1, (now - t0) / dur);
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        const x = x0 + (x1 - x0) * e;
+        rect.setAttribute('width', String(x));
+        putPen(x, 46 + Math.sin(now / 38) * 14 + Math.sin(now / 91) * 6);
+        if (now - lastScratch > 60) { lastScratch = now; noise(0.05, { f: 2400 + Math.random() * 1800, type: 'bandpass', vol: 0.07, q: 2 }); }
+        if (k < 1) requestAnimationFrame(step); else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+    if (!alive) return;
+    rect.setAttribute('width', '420');
+    // floreio embaixo do nome
+    const fl = $('sg-sign-flour'); const len = fl.getTotalLength ? fl.getTotalLength() : 320;
+    fl.style.strokeDasharray = `${len}`; fl.style.strokeDashoffset = `${len}`;
+    fl.style.opacity = '1';
+    const fT0 = performance.now();
+    await new Promise((resolve) => {
+      const step = (now) => {
+        if (!alive) return resolve();
+        const k = Math.min(1, (now - fT0) / 520);
+        fl.style.strokeDashoffset = `${len * (1 - k)}`;
+        const pt = fl.getPointAtLength ? fl.getPointAtLength(len * k) : { x: 78 + 270 * k, y: 92 };
+        putPen(pt.x, pt.y - 34);
+        if (k < 1) requestAnimationFrame(step); else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+    noise(0.35, { f: 3200, type: 'bandpass', vol: 0.08, q: 1.5 });
+    // o pingo final
+    putPen(372, 30);
+    await new Promise((r) => setTimeout(r, 220));
+    $('sg-sign-dot').setAttribute('r', '4.5');
+    tone(1400, 900, 0.05, { type: 'sine', vol: 0.05 });
+    await new Promise((r) => setTimeout(r, 260));
+    pen.classList.add('lift');
+    await new Promise((r) => setTimeout(r, 420));
+    if (!alive) return;
+    // carimbo: bate, a folha treme
+    const st = $('sg-stamp'); st.classList.add('hit');
+    setTimeout(() => {
+      if (!alive) return;
+      tone(90, 40, 0.25, { type: 'sine', vol: 0.45 }); noise(0.18, { f: 400, type: 'lowpass', vol: 0.5 });
+      foot.closest('.sg-reg-sheet')?.classList.add('thud');
+    }, 230);
     await new Promise((r) => setTimeout(r, 900));
+    if (!alive) return;
+    // o log acorda junto com a assinatura
+    $('sg-logfeed').classList.add('sg-in');
+    G.entryVoiced = true;
+    logVoice(setOperatorRemark, 'story3_entrada', { priority: 'urgent' });
+    await new Promise((r) => setTimeout(r, 4200));
   }
   // entra no jogo em etapas: a tela, depois a barra, a mesa telefônica e por último o log
   async function beginPlay(resumed, where) {
@@ -2133,7 +2217,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
       caption('Você continua de onde parou.', 2600);
       logVoice(setOperatorRemark, 'story3_volta', { priority: 'urgent' });
     } else {
-      logVoice(setOperatorRemark, 'story3_entrada', { priority: 'urgent' });
+      if (!G.entryVoiced) logVoice(setOperatorRemark, 'story3_entrada', { priority: 'urgent' });
       setTimeout(() => alive && caption('A recepção. Em cima do balcão, a pasta do caseiro anterior.', 3600), 2600);
     }
   }

@@ -39,7 +39,7 @@
 ## Abertura e tela
 - **Título animado** (as letras caem congelando, piscam e assentam) com a fachada na nevasca. Com save: CONTINUAR / NOVO JOGO.
 - **História em 7 páginas que você passa** (clique ou ENTER; 'pular história' no canto), com música de suspense sintetizada (zumbido grave, piano desafinado, caixinha de música com eco).
-- **Regulamento do Caseiro** (o passo a passo): uma folha pregada que aparece item por item (andar, usar, registrar na máquina, pasta, telefone, escutar o chão, esconder-se, não mexer no salão), um bilhete à mão do Gradim e 'ASSINAR E ENTRAR'.
+- **Regulamento do Caseiro** (o passo a passo): uma folha pregada que aparece item por item (andar, usar, registrar na máquina, pasta, telefone, escutar o chão, esconder-se, não mexer no salão), um bilhete à mão do Gradim e 'ASSINAR E ENTRAR'. **A assinatura:** uma caneta-tinteiro escreve 'José' em letra de assinatura (fonte Mrs Saint Delafield) com som de pena arranhando, risca o floreio embaixo, pinga o ponto e sobe; o carimbo vermelho CONTRATADO (até setembro) bate e a folha treme. Logo em seguida o `log` começa a falar (`story3_entrada.mp3`), e a fala continua enquanto você entra no hotel.
 - **Entrada em etapas:** primeiro só a tela do jogo, depois a barra (◂ CAVERNA, FITAS, FOLHAS, PASTA), depois a mesa telefônica desliza e por último o `log` fala.
 - **Tela maior:** a tela 4:3 ocupa a altura toda; a mesa telefônica fica na lateral (embaixo em tela estreita/celular). O chat do `log`, os botões e a barra têm a cara do hotel.
 - **Save:** voltar pra caverna, recarregar a página ou registrar na máquina guarda tudo no navegador (`naoclique_livro3_save_v1`); ao reabrir o livro aparece CONTINUAR. Zerar o livro apaga o save.
