@@ -36,7 +36,8 @@ const PALETTES = [
   { sky: ['#1e1438', '#2e1c48', '#4a2a5a', '#6a3a6a'], grass: ['#2a4a3a', '#264434'], road: ['#3a3444', '#34303e'], rumble: ['#8a3050', '#c8b8d8'], lane: '#d8c8e8', sea: '#3a3a6a', hill: '#22303a', fog: '#4a2a5a', name: 'madrugada roxa' },
 ];
 
-export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTimer, finishStory, returnToCave, caveState }) {
+export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTimer, finishStory, returnToCave, caveState, registerCleanup  }) {
+  registerCleanup?.(() => { dispose(); });
   document.body.className = 'story-mode-6tc';
   document.title = 'naoclique // livro VI';
   if (resetIdleChillTimer) resetIdleChillTimer();

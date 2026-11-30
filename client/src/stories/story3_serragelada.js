@@ -39,7 +39,8 @@ const MOTO_ROUTE = ['lobby', 'salao', 'bingo', 'salao', 'cozinha', 'porao', 'lob
 const GRAD_ROUTE = ['cozinha', 'salao', 'lobby', 'corredor', 'lobby', 'bar', 'lobby', 'porao'];
 const PHONE_ROOMS = { lobby: 'RECEPÇÃO', bar: 'BAR', corredor: '2º ANDAR', cozinha: 'COZINHA', porao: 'PORÃO' };
 
-export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTimer, finishStory, returnToCave, caveState }) {
+export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTimer, finishStory, returnToCave, caveState, registerCleanup  }) {
+  registerCleanup?.(() => { persist(); dispose(); });
   document.body.className = 'story-mode-3sg';
   document.title = 'naoclique // livro III';
   if (resetIdleChillTimer) resetIdleChillTimer();

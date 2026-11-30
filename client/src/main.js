@@ -1,5 +1,5 @@
 import './stories.css';
-import { BOOKS_META, openBookReaderModal, openFinalShelfModal, launchStory } from './stories/storyRegistry.js';
+import { BOOKS_META, openBookReaderModal, openFinalShelfModal, launchStory, stopActiveStory } from './stories/storyRegistry.js';
 import { createTroteScope, TROTE_RUNNERS } from './trote.js';
 import {
   mountClutter,
@@ -5571,6 +5571,7 @@ function mountDevTestPanel() {
     btn.addEventListener('click', async () => {
       const action = btn.getAttribute('data-dev');
       menu?.classList.remove('open');
+      stopActiveStory(); // desliga o conto que estiver rodando (música, laço, teclas, tela de título)
 
       if (action.startsWith('route_')) {
         window.location.href = action.slice(6);

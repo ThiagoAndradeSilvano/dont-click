@@ -5,7 +5,18 @@ import { runStory3SerraGelada } from './story3_serragelada.js';
 import { runStory4Aposentado } from './story4_aposentado.js';
 import { runStory5Toca } from './story5_toca.js';
 import { runStory6TaChegando } from './story6_tachegando.js';
-import { openBook, fadeOutBook, storyIntro } from './storyIntro.js';
+import { openBook, fadeOutBook, storyIntro, abortIntros, preloadIntro } from './storyIntro.js';
+
+// O conto que está rodando agora (música, laço, teclas). Antes de abrir outro conto ou de pular pelo DEV, ele é desligado.
+let activeCleanup = null;
+let launchGen = 0;
+export function stopActiveStory() {
+  launchGen += 1;
+  try { activeCleanup?.(); } catch {}
+  activeCleanup = null;
+  abortIntros();
+  document.getElementById('story-portal-overlay')?.remove();
+}
 
 export const BOOKS_META = {
   book_1: {
@@ -627,20 +638,26 @@ export async function launchStory(storyId, ctx) {
   const runner = STORY_RUNNERS[String(storyId)];
   if (!runner) return;
   const meta = BOOKS_META[`book_${storyId}`];
+  stopActiveStory();
+  const gen = launchGen;
   ctx.clearTimers();
   const app = document.getElementById('app');
   if (!app) return;
-  document.getElementById('story-portal-overlay')?.remove();
   const skin = BOOK_SKINS[storyId] || BOOK_SKINS[1];
+  if (INTROS[storyId]) preloadIntro(INTROS[storyId].theme);
   const backToCave = () => ctx.returnToCave(ctx.caveState);
 
   // 1) o livro fechado flutua no escuro vazando luz; no clique a capa abre e a luz toma a tela
   const ov = await openBook({ storyId, title: meta?.title, subtitle: meta?.subtitle, skin, onCancel: backToCave });
+  if (gen !== launchGen) return;
 
   const start = () => runner({
     app,
     ...ctx,
+    registerCleanup: (fn) => { let ran = false; activeCleanup = () => { if (ran) return; ran = true; fn(); }; },
+    returnToCave: (...args) => { activeCleanup = null; ctx.returnToCave(...args); },
     finishStory: async () => {
+      activeCleanup = null;
       const res = await ctx.apiPost('/api/cave/complete-story', { storyId: String(storyId) });
       const updatedCave = res?.caveState || ctx.caveState;
       ctx.returnToCave(updatedCave, { justEarnedBook: `book_${storyId}`, remark: res?.remark });
@@ -654,5 +671,6 @@ export async function launchStory(storyId, ctx) {
   const done = storyIntro({ ...intro, pages, onBack: backToCave });
   fadeOutBook(ov);
   await done;
+  if (gen !== launchGen) return;
   start();
 }

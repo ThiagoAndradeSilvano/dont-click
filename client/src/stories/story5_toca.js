@@ -71,7 +71,8 @@ const STATIONS = [
 const FLOOR_Y = 470;
 const MIC = { x: 470, y: 330 };
 
-export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, finishStory, returnToCave, caveState }) {
+export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, finishStory, returnToCave, caveState, registerCleanup  }) {
+  registerCleanup?.(() => { dispose(); });
   document.body.className = 'story-mode-5t';
   document.title = 'naoclique // livro V';
   if (resetIdleChillTimer) resetIdleChillTimer();

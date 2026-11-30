@@ -35,21 +35,37 @@ function noise(dur, { f = 1500, type = 'bandpass', q = 0.8, vol = 0.1, t = 0, ou
 }
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
 
+// ------------------------------------------------------------------ o que está aberto agora (pra trocar de conto sem sobrar nada)
+let activeBook = null;
+let activeIntro = null;
+export function abortIntros() {
+  try { activeBook?.abort(); } catch {}
+  try { activeIntro?.abort(); } catch {}
+  activeBook = null; activeIntro = null;
+  document.querySelectorAll('.si, .bk2').forEach((e) => e.remove());
+}
+
 // ------------------------------------------------------------------ 1) O LIVRO QUE SE ABRE (entrando num sonho)
 // O livro fechado flutua no escuro, vazando luz. No clique a capa só se entreabre, a luz escapa pela fresta,
 // o ar ondula como miragem, as partículas giram num redemoinho pro centro, o livro se desfaz em luz e a tela
 // fica toda clara. Resolve com a tela já clara: o conto acorda de dentro dessa luz.
-function dreamReverb(c) {
-  const len = Math.floor(c.sampleRate * 3.8);
+let REVERB = null;
+function prepareDream() {
+  const c = ac(); if (!c || REVERB) return;
+  const len = Math.floor(c.sampleRate * 2.8);
   const ir = c.createBuffer(2, len, c.sampleRate);
-  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let env = 1; const k = Math.pow(0.0008, 1 / len); for (let i = 0; i < len; i++) { d[i] = (Math.random() * 2 - 1) * env; env *= k; } }
   const cv = c.createConvolver(); cv.buffer = ir;
   const wet = c.createGain(); wet.gain.value = 0.9; cv.connect(wet); wet.connect(c.destination);
-  return cv;
+  REVERB = cv;
+}
+function dreamReverb() {
+  if (!REVERB) prepareDream();
+  return REVERB;
 }
 function dreamSound() {
   const c = ac(); if (!c) return;
-  const rv = dreamReverb(c);
+  const rv = dreamReverb();
   const now = c.currentTime;
   // 1) a fresta: um "tic" macio de fecho e um suspiro de ar
   tone(1900, 1500, 0.12, { type: 'triangle', vol: 0.05, out: rv });
@@ -83,12 +99,10 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
     ov.style.setProperty('--leather', skin.leather);
     ov.style.setProperty('--gold', skin.gold);
     ov.style.setProperty('--light', skin.light);
-    const fid = `bk2-dream-${Date.now()}`;
     ov.innerHTML = `
-      <svg class="bk2-svg" width="0" height="0" aria-hidden="true"><filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G" /></filter></svg>
       <canvas class="bk2-vortex"></canvas>
       <div class="bk2-rays"></div>
-      <div class="bk2-scene" style="filter:url(#${fid})">
+      <div class="bk2-scene">
         <div class="bk2-book">
           <div class="bk2-pages"></div>
           <div class="bk2-inside"><div class="bk2-lines">${'<i></i>'.repeat(9)}</div><span></span></div>
@@ -115,8 +129,10 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
       <div class="bk2-glow"></div>
       <div class="bk2-white"></div>`;
     document.body.appendChild(ov);
-    requestAnimationFrame(() => ov.classList.add('in'));
-    const disp = ov.querySelector('feDisplacementMap'); const turb = ov.querySelector('feTurbulence');
+    // dois quadros antes de entrar: a transição de chegada roda inteira, sem pular
+    requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('in')));
+    // prepara o eco do sonho enquanto o livro flutua (fora do momento da animação)
+    setTimeout(() => { try { prepareDream(); } catch {} }, 600);
 
     // poeira de luz: flutua devagar; no sonho vira um redemoinho que cai pro centro
     const cv = ov.querySelector('.bk2-vortex'); const g = cv.getContext('2d');
@@ -125,7 +141,8 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
     const light = skin.light;
     const draw = () => {
       if (!alive) return;
-      const W = cv.width = innerWidth; const H = cv.height = innerHeight;
+      if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; }
+      const W = cv.width; const H = cv.height;
       const cx = W / 2; const cy = H * 0.46; const R = Math.hypot(W, H) * 0.55;
       const t = performance.now() / 1000;
       const k = phase === 'dream' ? Math.min(1, (performance.now() - dreamT0) / 2200) : 0;
@@ -142,11 +159,6 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
         if (k > 0.1) { g.globalAlpha = tw * 0.25; g.beginPath(); g.arc(x, y, sz * 4, 0, Math.PI * 2); g.fill(); }
       }
       g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-      // ondulação de miragem crescendo no sonho
-      if (phase === 'dream' && disp) {
-        disp.setAttribute('scale', String(Math.round(60 * k)));
-        turb.setAttribute('baseFrequency', `${(0.006 + Math.sin(t * 0.8) * 0.002).toFixed(4)} ${(0.011 + Math.cos(t * 0.6) * 0.003).toFixed(4)}`);
-      }
       requestAnimationFrame(draw);
     };
     draw();
@@ -165,6 +177,7 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
     let done = false;
     const kd = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } if (e.key === 'Escape') cancel(); };
     window.addEventListener('keydown', kd);
+    activeBook = { abort() { done = true; alive = false; window.removeEventListener('keydown', kd); stopHum(0.1); ov.remove(); } };
     function cancel() {
       if (done) return; done = true; alive = false;
       window.removeEventListener('keydown', kd); stopHum(0.3);
@@ -179,12 +192,12 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
       noise(1.3, { f: 220, type: 'lowpass', vol: 0.12 });
       noise(0.5, { f: 900, q: 4, vol: 0.04, t: 0.25 });
       noise(0.25, { f: 160, type: 'lowpass', vol: 0.2, t: 1.35 }); // a capa assenta
-      setTimeout(() => alive && dreamSound(), reduce ? 0 : 1150);
+      setTimeout(() => alive && dreamSound(), reduce ? 0 : 1300);
       ov.classList.add('opening'); // o livro se endireita e a capa abre inteira na lombada
-      setTimeout(() => ov.classList.add('glowing'), reduce ? 0 : 1300); // a luz sobe da página
-      setTimeout(() => { phase = 'dream'; dreamT0 = performance.now(); ov.classList.add('dream'); }, reduce ? 0 : 2100); // o livro vira luz e o ar ondula
-      setTimeout(() => ov.classList.add('white'), reduce ? 100 : 3500); // a tela fica toda clara
-      setTimeout(() => { alive = false; resolve(ov); }, reduce ? 300 : 4500);
+      setTimeout(() => ov.classList.add('glowing'), reduce ? 0 : 1600); // a luz sobe da página
+      setTimeout(() => { phase = 'dream'; dreamT0 = performance.now(); ov.classList.add('dream'); }, reduce ? 0 : 2300); // o livro vira luz e o ar ondula
+      setTimeout(() => ov.classList.add('white'), reduce ? 100 : 3700); // a tela fica toda clara
+      setTimeout(() => { if (!ov.isConnected) return; alive = false; activeBook = null; resolve(ov); }, reduce ? 300 : 4700);
     }
     ov.querySelector('.bk2-open').addEventListener('click', open);
     ov.querySelector('.bk2-book').addEventListener('click', open);
@@ -360,11 +373,17 @@ function startMusic(m) {
 }
 
 // tela de título + páginas da história; resolve quando o jogador entra no conto
-export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = false, onBack }) {
-  const T = THEMES[theme];
+const BG_CACHE = {};
+export function preloadIntro(theme) {
+  const T = THEMES[theme]; if (!T) return;
   if (T.font && !document.querySelector(`link[data-si="${theme}"]`)) {
     const lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = T.font; lk.dataset.si = theme; document.head.appendChild(lk);
   }
+  if (T.bg && !BG_CACHE[T.bg]) { const im = new Image(); im.src = T.bg; BG_CACHE[T.bg] = im; }
+}
+export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = false, onBack }) {
+  const T = THEMES[theme];
+  preloadIntro(theme);
   return new Promise((resolve) => {
     const root = document.createElement('div');
     root.className = `si si-${theme}`;
@@ -374,7 +393,7 @@ export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = 
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('awake')));
     const cv = root.querySelector('.si-bg'); const g = cv.getContext('2d');
     let img = null;
-    if (T.bg) { const im = new Image(); im.onload = () => { img = im; }; im.src = T.bg; }
+    if (T.bg) { const im = BG_CACHE[T.bg]; if (im?.complete && im.naturalWidth) img = im; else if (im) im.addEventListener('load', () => { img = im; }, { once: true }); }
     let alive = true; const t0 = performance.now();
     const loop = () => {
       if (!alive) return;
@@ -386,15 +405,16 @@ export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = 
     };
     loop();
     const music = startMusic(T.music);
+    activeIntro = { abort() { alive = false; music?.stop(0.2); root.remove(); } };
     const layer = root.querySelector('.si-layer');
     const letters = (s) => [...s].map((ch, i) => `<span style="--i:${i}">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
     const finish = () => {
-      alive = false; music?.stop(1.2);
+      alive = false; music?.stop(1.2); activeIntro = null;
       root.classList.add('out');
       setTimeout(() => root.remove(), 1000);
       resolve();
     };
-    const back = () => { alive = false; music?.stop(0.3); root.remove(); onBack?.(); };
+    const back = () => { alive = false; activeIntro = null; music?.stop(0.3); root.remove(); onBack?.(); };
     const isAdv = (e) => e.key === 'Enter' || e.key === ' ';
     const waitAdvance = () => new Promise((res) => {
       const onK = (e) => { if (isAdv(e)) { e.preventDefault(); off(); res(); } };

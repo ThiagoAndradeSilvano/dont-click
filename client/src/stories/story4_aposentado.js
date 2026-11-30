@@ -41,7 +41,8 @@ const GLYPH = {
 };
 const deaccent = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 
-export function runStory4Aposentado({ app, setOperatorRemark, resetIdleChillTimer, finishStory, returnToCave, caveState }) {
+export function runStory4Aposentado({ app, setOperatorRemark, resetIdleChillTimer, finishStory, returnToCave, caveState, registerCleanup  }) {
+  registerCleanup?.(() => { dispose(); });
   document.body.className = 'story-mode-4ap';
   document.title = 'naoclique // livro IV';
   if (resetIdleChillTimer) resetIdleChillTimer();

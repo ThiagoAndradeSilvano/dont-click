@@ -71,6 +71,7 @@
 .bk2-scene {
   position: relative;
   perspective: 1400px;
+  will-change: transform, opacity;
   animation: bk2Float 4.5s ease-in-out infinite;
   transition: transform 2.2s ease, opacity 1.6s ease;
 }
@@ -82,9 +83,19 @@
   transform: scale(1.1);
   opacity: 0;
   transition-delay: 0s, 0.6s;
+  animation: bk2Waver 0.9s ease-in-out infinite;
+}
+@keyframes bk2Waver {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: -3px 2px; rotate: -0.6deg; }
+  75% { translate: 3px -2px; rotate: 0.6deg; }
+}
+.bk2.opening .bk2-scene {
+  animation-play-state: paused;
 }
 .bk2-book {
   position: relative;
+  will-change: transform;
   width: clamp(130px, min(22vw, 34dvh), 290px);
   aspect-ratio: 3 / 4;
   transform-style: preserve-3d;
@@ -99,7 +110,7 @@
 }
 .bk2.opening .bk2-book {
   transform: rotateX(4deg) rotateY(0deg) translateX(50%);
-  transition: transform 1.5s cubic-bezier(0.45, 0.05, 0.25, 1);
+  transition: transform 1.4s cubic-bezier(0.65, 0, 0.35, 1);
 }
 .bk2.dream .bk2-book {
   filter: brightness(2.6) blur(5px);
@@ -164,6 +175,7 @@
 .bk2-cover {
   position: absolute;
   inset: 0;
+  will-change: transform;
   transform-origin: left center;
   transform-style: preserve-3d;
   transition: transform 0.4s ease;
@@ -174,7 +186,7 @@
 /* a capa gira inteira na lombada e deita do lado esquerdo, mostrando o forro */
 .bk2.opening .bk2-cover {
   transform: rotateY(-178deg);
-  transition: transform 1.5s cubic-bezier(0.5, 0, 0.2, 1) 0.1s;
+  transition: transform 1.5s cubic-bezier(0.55, 0, 0.3, 1) 0.25s;
 }
 .bk2-cover-back {
   position: absolute;
