@@ -246,7 +246,89 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     }),
     guarda: spr(16, 10, (g) => { g.fillStyle = '#c8c8c8'; g.fillRect(0, 2, 16, 3); g.fillStyle = '#8a8a8a'; g.fillRect(2, 0, 2, 10); g.fillRect(12, 0, 2, 10); }),
   };
+  // ------------------------------------------------------------------ ARTE DO DONO (story6/px e story6/foto)
+  // Quando a imagem chega, ela entra no lugar do desenho do código. Os sprites da estrada são trocados no
+  // próprio canvas (a pista guarda a referência), com tamanho "lógico" (lw/lh) pra manter a escala do jogo.
+  const IMG6 = {};
+  const PORTRAIT_FILE = {
+    pai: (m) => (['bravo', 'teimoso', 'gritando'].includes(m) ? 'pai_irritado' : ['quebrado', 'triste', 'assustado', 'enjoado'].includes(m) ? 'pai_assustado' : 'pai_neutro'),
+    mae: (m) => (['bravo', 'teimoso', 'gritando'].includes(m) ? 'mae_irritada' : ['quebrado', 'triste', 'enjoado', 'preocupada'].includes(m) ? 'mae_preocupada' : 'mae_neutra'),
+    kel: (m) => (['bravo', 'teimoso', 'gritando'].includes(m) ? 'kel_irritada' : ['quebrado', 'triste', 'enjoado', 'assustada'].includes(m) ? 'kel_assustada' : 'kel_neutra'),
+    dudu: (m) => (['enjoado', 'triste', 'quebrado'].includes(m) ? 'dudu_enjoado' : ['gritando', 'feliz', 'animado'].includes(m) ? 'dudu_animado' : 'dudu_neutro'),
+    pipoca: (m) => (['latindo', 'gritando'].includes(m) ? 'pipoca_latindo' : ['bravo', 'alerta', 'teimoso'].includes(m) ? 'pipoca_alerta' : 'pipoca_neutra'),
+    rosinha: (m) => (['triste', 'quebrado', 'sombria'].includes(m) ? 'rosinha_sombria' : ['feliz', 'sorriso'].includes(m) ? 'rosinha_sorriso' : 'rosinha_neutra'),
+  };
+  function cropAlpha(img) {
+    const t = document.createElement('canvas'); t.width = img.width; t.height = img.height;
+    const tg = t.getContext('2d'); tg.drawImage(img, 0, 0);
+    const d = tg.getImageData(0, 0, t.width, t.height).data;
+    let x0 = t.width; let y0 = t.height; let x1 = -1; let y1 = -1;
+    for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) if (d[(y * t.width + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return t;
+    const c = document.createElement('canvas'); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
+    c.getContext('2d').drawImage(t, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+    return c;
+  }
+  function fitLogical(c, { lw, lh }) {
+    c.lw = lw ?? (lh * c.width) / c.height;
+    c.lh = lh ?? (lw * c.height) / c.width;
+    return c;
+  }
+  function upgradeSprite(canvas, img, opts, filter) {
+    const c = cropAlpha(img);
+    canvas.width = c.width; canvas.height = c.height;
+    const g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
+    if (filter) g.filter = filter;
+    g.drawImage(c, 0, 0);
+    fitLogical(canvas, opts);
+  }
+  // cobre um retângulo com a foto (sem esticar)
+  function coverCanvas(img, w, h) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const sc = Math.max(w / img.width, h / img.height);
+    c.getContext('2d').drawImage(img, (w - img.width * sc) / 2, (h - img.height * sc) / 2, img.width * sc, img.height * sc);
+    return c;
+  }
+  const SPR_IMG = {
+    coqueiro: [['coqueiro', { lh: 56 }]], caminhao: [['caminhao', { lh: 46 }], ['caminhao2', { lh: 46 }, 'hue-rotate(160deg) saturate(1.2)']],
+    placa_verde: [['placaVerde', { lh: 40 }]], outdoor_pastel: [['placaPastel', { lh: 44 }]], pedagio: [['pedagio', { lw: 96 }]],
+    moca: [['moca', { lh: 30 }]], guarda_corpo: [['guarda', { lw: 16 }]],
+  };
+  const PX_FILES = ['coqueiro', 'caminhao', 'placa_verde', 'outdoor_pastel', 'pedagio', 'moca', 'guarda_corpo', 'marco', 'perua', 'perua_d1', 'perua_d2', 'perua_d3', 'perua_d4',
+    ...Object.values(PORTRAIT_FILE).flatMap((f) => ['bravo', 'quebrado', 'normal', 'gritando', 'latindo', 'feliz'].map(f)).filter((v, i, a) => a.indexOf(v) === i)];
+  const FOTO_FILES = ['posto_tarde', 'posto_noite', 'abertura', 'final', 'tio', 'caminhoneiro', 'moca_janela', 'flor', 'convite_1974'];
+  const peruaCache = {};
+  function loadArt() {
+    for (const n of PX_FILES) {
+      const im = new Image();
+      im.onload = () => {
+        if (!alive) return;
+        IMG6[n] = im;
+        for (const [key, opts, filter] of SPR_IMG[n] || []) upgradeSprite(SPR[key], im, opts, filter);
+        if (n.startsWith('perua')) { for (const k in peruaCache) delete peruaCache[k]; G.peruaSpr = null; for (const k in panoCache) delete panoCache[k]; }
+        if (n === 'marco') segments.forEach((sg) => sg.sprites.forEach((sp) => { if (sp.marco) sp.s = marcoSprite(sp.marco, sp.km); }));
+        const fam = document.getElementById('t6-family'); if (fam) { fam.dataset.sig = ''; renderFamily(); }
+      };
+      im.src = `/story6/px/${n}.png`;
+    }
+    for (const n of FOTO_FILES) {
+      const im = new Image();
+      im.onload = () => { if (!alive) return; IMG6[n] = im; if (n.startsWith('posto')) for (const k in panoCache) delete panoCache[k]; };
+      im.src = `/story6/foto/${n}.webp`;
+    }
+  }
   function marcoSprite(uf, km) {
+    if (IMG6.marco) {
+      // o marco de concreto da arte, com o estado e o km escritos por cima (a faixa preta é onde o número da estrada ficaria)
+      const c = cropAlpha(IMG6.marco);
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+      const sc = Math.max(1, Math.round(c.width / 14));
+      const txt = (t, y, s2) => { const w = String(t).length * 4 * s2 - s2; pixText(g, t, Math.round((c.width - w) / 2), y, s2, '#1a1a1a'); };
+      txt(uf, Math.round(c.height * 0.4), sc);
+      txt(km, Math.round(c.height * 0.62), Math.max(1, Math.round(sc * 0.6)));
+      return fitLogical(c, { lh: 34 });
+    }
+
     return spr(20, 34, (g) => {
       g.fillStyle = '#f0f0ea'; g.fillRect(2, 0, 16, 34); g.fillStyle = '#c8c8c0'; g.fillRect(16, 0, 2, 34);
       // onde ficaria o número da estrada: lama e um adesivo do pastel
@@ -256,6 +338,8 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     });
   }
   function peruaSprite(desgaste) {
+    const file = desgaste <= 0 ? 'perua' : `perua_d${Math.min(4, desgaste)}`;
+    if (IMG6[file]) { if (!peruaCache[file]) peruaCache[file] = fitLogical(cropAlpha(IMG6[file]), { lw: 72 }); return peruaCache[file]; }
     return spr(72, 50, (g) => {
       // bagageiro com mala, guarda-sol e a bicicleta amarrada atrás
       g.fillStyle = '#5a3a2a'; g.fillRect(14, 2, 44, 6); g.fillStyle = '#c83030'; g.fillRect(40, 0, 3, 8); g.fillStyle = '#f0d030'; g.fillRect(30, 0, 22, 2);
@@ -391,7 +475,7 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     // marcos de km
     (MARCOS_ESTRADA[lap] || []).forEach(([uf, km], k) => {
       const i = Math.floor(L * (0.22 + k * 0.38));
-      segments[i].sprites.push({ s: marcoSprite(uf, km), off: 1.2, tag: `marco_${uf}`, marco: uf, big: 0.55 });
+      segments[i].sprites.push({ s: marcoSprite(uf, km), off: 1.2, tag: `marco_${uf}`, marco: uf, km, big: 0.55 });
     });
     // o caminhão que a Kel conta (sempre no mesmo lugar)
     if (lap >= 1) {
@@ -465,9 +549,9 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     }
     // a perua (você)
     const bounce = (Math.random() - 0.5) * (G.speed / MAXSPEED) * 1.5;
-    const pw = 72; const ph = 50;
     if (!G.peruaSpr || G.peruaD !== G.lap) { G.peruaSpr = peruaSprite(Math.max(0, G.lap - 1)); G.peruaD = G.lap; }
-    g.save(); g.translate(W / 2, H - 8 + bounce); g.rotate(G.steer * 0.04); g.drawImage(G.peruaSpr, -pw / 2, -ph); g.restore();
+    const pw = G.peruaSpr.lw ? 62 : 72; const ph = G.peruaSpr.lw ? (G.peruaSpr.lh / G.peruaSpr.lw) * 62 : 50; // a arte é mais alta: um pouco menor pra não tapar a estrada
+    g.save(); g.translate(W / 2, H - 8 + bounce); g.rotate(G.steer * 0.04); g.imageSmoothingEnabled = false; g.drawImage(G.peruaSpr, -pw / 2, -ph, pw, ph); g.restore();
     // clima
     if (P.rain) { g.strokeStyle = 'rgba(200,210,230,0.5)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 60; i++) { const rx0 = (i * 53 + G.t * 300) % (W + 40) - 20; const ry0 = (i * 31 + G.t * 500) % H; g.moveTo(rx0, ry0); g.lineTo(rx0 - 3, ry0 + 6); } g.stroke(); }
     if (P.fog) { for (let i = 0; i < 4; i++) { g.fillStyle = `rgba(74,42,90,${0.18 + i * 0.05})`; g.fillRect(0, H * 0.5 + i * 6 + Math.sin(G.t + i) * 2, W, 5); } }
@@ -485,8 +569,8 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
   function drawSprite(g, sp, scale, destX, destY, offX, offY, clipY, big, meta) {
     // 1 pixel do sprite = 30 unidades do mundo (a pista tem 4000 de largura, a câmera 1000 de altura)
     const k = 30 * big * scale * W / 2;
-    const dw = sp.width * k;
-    const dh = sp.height * k;
+    const dw = (sp.lw || sp.width) * k;
+    const dh = (sp.lh || sp.height) * k;
     const dx = destX + dw * offX; const dy = destY + dh * offY;
     const clipH = clipY ? Math.max(0, dy + dh - clipY) : 0;
     if (clipH >= dh || dw < 1) return;
@@ -621,10 +705,13 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     const sig = list.map(([k]) => k + G.family[k]).join('|') + (G.mode === 'boss' ? G.pride : '');
     if (el.dataset.sig === sig) return;
     el.dataset.sig = sig;
-    el.innerHTML = list.map(([k, n]) => `<div class="t6-fam" data-who="${k}"><div class="t6-bal" id="t6-bal-${k}"></div>${k === 'pai' && G.mode === 'boss' ? `<div class="t6-pride"><span>ORGULHO</span><i style="width:${Math.max(0, Math.min(100, (G.pride / (G.prideMax || 1)) * 100))}%"></i></div>` : ''}<canvas width="32" height="32"></canvas><span>${n}</span></div>`).join('');
+    el.innerHTML = list.map(([k, n]) => `<div class="t6-fam" data-who="${k}"><div class="t6-bal" id="t6-bal-${k}"></div>${k === 'pai' && G.mode === 'boss' ? `<div class="t6-pride"><span>ORGULHO</span><i style="width:${Math.max(0, Math.min(100, (G.pride / (G.prideMax || 1)) * 100))}%"></i></div>` : ''}<canvas width="64" height="64"></canvas><span>${n}</span></div>`).join('');
     el.querySelectorAll('.t6-fam').forEach((f) => {
       paintBalloon(f.dataset.who);
-      f.querySelector('canvas').getContext('2d').drawImage(portrait(f.dataset.who, G.family[f.dataset.who] || 'normal'), 0, 0);
+      const pg = f.querySelector('canvas').getContext('2d'); pg.imageSmoothingEnabled = false;
+      const mood = G.family[f.dataset.who] || 'normal';
+      const art = IMG6[PORTRAIT_FILE[f.dataset.who]?.(mood)];
+      pg.drawImage(art || portrait(f.dataset.who, mood), 0, 0, 64, 64);
       f.addEventListener('click', () => onPortrait(f.dataset.who));
     });
   }
@@ -875,6 +962,7 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
   // ------------------------------------------------------------------ O POSTO (panorama 360 "foto de filme")
   // ângulos: posto 0°, marco 40°, bombas 75°, caminhões + caminhoneiro 140°, mar 200-300°, moça nasce em 250°, perua 320°
   const PANO_W = 2400; const PANO_H = 480;
+  const MARCO_FOTO_DEG = 51; // onde o marco de concreto ficou na foto do posto
   const panoCache = {};
   function buildPano(n) {
     if (panoCache[n]) return panoCache[n];
@@ -882,6 +970,24 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     const g = c.getContext('2d');
     const A = (deg) => ((deg % 360) / 360) * PANO_W;
     const night = n >= 4; const rain = n === 3;
+    const photo = IMG6[night ? 'posto_noite' : 'posto_tarde'];
+    if (photo) {
+      const h = (photo.height * PANO_W) / photo.width;
+      const py = (PANO_H - h) / 2 - 20;
+      g.drawImage(photo, 0, py, PANO_W, h);
+      // a foto não emenda certinho no 0°/360°: o começo dela recebe um degradê do fim, pra virada não ter corte
+      const F = 26; const sw = (F * photo.width) / PANO_W;
+      const strip = document.createElement('canvas'); strip.width = F; strip.height = PANO_H;
+      const st = strip.getContext('2d');
+      st.drawImage(photo, photo.width - sw, 0, sw, photo.height, 0, py, F, h);
+      st.globalCompositeOperation = 'destination-in';
+      const fade = st.createLinearGradient(0, 0, F, 0); fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+      st.fillStyle = fade; st.fillRect(0, 0, F, PANO_H);
+      g.drawImage(strip, 0, 0);
+      if (rain) { g.fillStyle = 'rgba(70,80,92,0.38)'; g.fillRect(0, 0, PANO_W, PANO_H); }
+      if (n === 2) { g.fillStyle = 'rgba(120,80,40,0.12)'; g.fillRect(0, 0, PANO_W, PANO_H); }
+    }
+    if (!photo) {
     const sky = g.createLinearGradient(0, 0, 0, 260);
     if (night) { sky.addColorStop(0, '#060818'); sky.addColorStop(1, '#1a2240'); }
     else if (rain) { sky.addColorStop(0, '#5a6470'); sky.addColorStop(1, '#a8a49a'); }
@@ -927,15 +1033,26 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     for (const d of [70, 80]) { const x = A(d); g.fillStyle = night ? '#3a3a3a' : '#d8d8d0'; g.fillRect(x - 12, 230, 24, 56); g.fillStyle = night ? '#5a2a2a' : '#c83030'; g.fillRect(x - 12, 230, 24, 10); g.fillStyle = '#1a1a1a'; g.fillRect(x - 6, 246, 12, 10); }
     // caminhões estacionados
     for (const [d, col] of [[130, '#2a5aa8'], [150, '#a83a2a']]) { const x = A(d); g.fillStyle = col; g.fillRect(x - 60, 190, 120, 80); g.fillStyle = '#1a1a1a'; g.fillRect(x - 50, 270, 20, 18); g.fillRect(x + 30, 270, 20, 18); }
+    }
     // o marco de km com o estado (o número da estrada coberto)
     const [uf, km] = MARCOS_POSTO[n - 1];
+    if (photo) {
+      // na foto já tem o marco de concreto: a plaquinha com o estado vai colada nele
+      const mx = A(MARCO_FOTO_DEG);
+      g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(mx - 19, 313, 40, 34);
+      g.fillStyle = '#efeee6'; g.fillRect(mx - 21, 310, 40, 34);
+      g.fillStyle = '#7a5a3a'; g.fillRect(mx - 21, 310, 40, 7); g.fillStyle = '#e8c830'; g.fillRect(mx - 17, 311, 32, 5);
+      g.fillStyle = '#1a1a1a'; g.font = 'bold 15px monospace'; g.textAlign = 'center'; g.fillText(uf, mx - 1, 332); g.font = 'bold 8px monospace'; g.fillText(`km ${km}`, mx - 1, 341); g.textAlign = 'left';
+    } else {
     const mx = A(40);
     g.fillStyle = '#f0f0ea'; g.fillRect(mx - 18, 250, 36, 58); g.fillStyle = '#c8c8c0'; g.fillRect(mx + 14, 250, 4, 58);
     g.fillStyle = '#7a5a3a'; g.fillRect(mx - 18, 254, 36, 12); g.fillStyle = '#e8c830'; g.fillRect(mx - 14, 256, 28, 8); g.fillStyle = '#c83030'; g.fillRect(mx - 9, 258, 18, 4);
     g.fillStyle = '#1a1a1a'; g.font = 'bold 16px monospace'; g.fillText(uf, mx - 10, 284); g.font = 'bold 9px monospace'; g.fillText(`km ${km}`, mx - 16, 300);
+    }
     // a perua estacionada (com o desgaste daquela parada)
     const pe = peruaSprite(Math.max(0, n - 1));
-    g.imageSmoothingEnabled = false; g.drawImage(pe, A(320) - 72, 222, 144, 100);
+    // com a foto, a perua já está estacionada nela (de verdade); sem a foto, desenha a de pixel
+    if (!photo) { const pw = 144; const ph = (pe.lh && pe.lw ? pe.lh / pe.lw : pe.height / pe.width) * pw; g.imageSmoothingEnabled = false; g.drawImage(pe, A(320) - pw / 2, 322 - ph, pw, ph); }
     if (rain) { g.strokeStyle = 'rgba(220,230,240,0.35)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 900; i++) { const x = (i * 131) % PANO_W; const y = (i * 71) % PANO_H; g.moveTo(x, y); g.lineTo(x - 4, y + 12); } g.stroke(); }
     if (night) { for (const d of [355, 10]) { const x = A(d); const lg = g.createRadialGradient(x, 150, 4, x, 150, 120); lg.addColorStop(0, 'rgba(220,255,230,0.35)'); lg.addColorStop(1, 'rgba(220,255,230,0)'); g.fillStyle = lg; g.fillRect(x - 120, 30, 240, 240); } }
     // suaviza (cara de foto, não de pixel)
@@ -999,7 +1116,7 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     const vis = (deg, w = 10) => Math.abs(angDiff(deg, G.lookAng)) < VIEW_DEG / 2 - w / 2;
     if (vis(0, 20)) t.push('pastel');
     if (vis(142)) t.push('caminhoneiro');
-    if (vis(40)) t.push(`marco_${MARCOS_POSTO[G.posto - 1][0]}`);
+    if (vis(IMG6[G.posto >= 4 ? 'posto_noite' : 'posto_tarde'] ? MARCO_FOTO_DEG : 40)) t.push(`marco_${MARCOS_POSTO[G.posto - 1][0]}`);
     if (vis(320) && G.posto >= 2) t.push(`perua_desgaste${G.posto - 1}`);
     if (G.rosinha !== 'bordo' && vis(mocaAngle())) t.push('moca');
     t.push('data');
@@ -1017,13 +1134,21 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     const html = items.map((h) => `<button type="button" class="t6-hs" data-h="${h.id}" style="left:${50 + (h.d / (VIEW_DEG / 2)) * 50}%">${h.label}</button>`).join('');
     if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; el.querySelectorAll('[data-h]').forEach((b) => b.addEventListener('click', () => hot(b.dataset.h))); }
   }
+  const fotoTag = (n, cls = '') => (IMG6[n] ? `<img class="t6-talk-photo ${cls}" src="/story6/foto/${n}.webp" alt="" />` : '');
   function hot(id) {
     if (id === 'perua') return leavePosto();
-    if (id === 'caminhoneiro') { caption('CAMINHONEIRO: "bom dia!" (o mesmo aceno. a mesma camiseta rasgada no ombro.)', 3000); return; }
+    if (id === 'caminhoneiro') {
+      if (IMG6.caminhoneiro) {
+        const m = $('t6-modal'); m.className = 't6-modal on talk';
+        m.innerHTML = `<div class="t6-talk">${fotoTag('caminhoneiro')}<div class="t6-talk-name">CAMINHONEIRO</div><div class="t6-talk-line">"bom dia!" (o mesmo aceno. a mesma camiseta rasgada no ombro.)</div><div class="t6-talk-opts"><button type="button" class="t6-opt ghost" data-b="x">tchau</button></div></div>`;
+        m.querySelector('[data-b]').addEventListener('click', closeModal);
+      } else caption('CAMINHONEIRO: "bom dia!" (o mesmo aceno. a mesma camiseta rasgada no ombro.)', 3000);
+      return;
+    }
     if (id === 'moca') return askRide(true);
     if (id === 'tio') {
       const m = $('t6-modal'); m.className = 't6-modal on talk';
-      m.innerHTML = `<div class="t6-talk"><div class="t6-talk-name">TIO DO PASTEL · troco da mãe: ${G.troco}</div><div class="t6-talk-opts">
+      m.innerHTML = `<div class="t6-talk">${fotoTag('tio')}<div class="t6-talk-name">TIO DO PASTEL · troco da mãe: ${G.troco}</div><div class="t6-talk-opts">
         <button type="button" class="t6-opt" data-b="pastel" ${G.troco < 3 ? 'disabled' : ''}>Pastel de queijo (3) — enche o isopor</button>
         <button type="button" class="t6-opt" data-b="pilha" ${G.troco < 4 || G.temPilha || G.pilha ? 'disabled' : ''}>Pilha (4)</button>
         <button type="button" class="t6-opt" data-b="filme" ${G.troco < 6 || G.filmBought ? 'disabled' : ''}>1 filme de 24 poses (6)</button>
@@ -1040,12 +1165,16 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     if (G.askedRide && G.askedRide !== 'pending' && !force) return;
     G.askedRide = 'pending'; G.mocaWave = true;
     const m = $('t6-modal'); m.className = 't6-modal on talk';
-    m.innerHTML = `<div class="t6-talk"><div class="t6-talk-name">A MOÇA DE BRANCO, NA JANELA DA PERUA</div><div class="t6-talk-line">"carona até a praia, moço? faz tanto tempo que eu tô indo."</div><div class="t6-talk-opts">
+    m.innerHTML = `<div class="t6-talk">${fotoTag('moca_janela')}<div class="t6-talk-name">A MOÇA DE BRANCO, NA JANELA DA PERUA</div><div class="t6-talk-line">"carona até a praia, moço? faz tanto tempo que eu tô indo."</div><div class="t6-talk-opts">
       <button type="button" class="t6-opt" data-r="sim">Dar carona</button><button type="button" class="t6-opt" data-r="nao">Não dar carona</button>
       <button type="button" class="t6-opt" data-r="onde">"pra onde a senhora vai?"</button><button type="button" class="t6-opt" data-r="morta">"a senhora tá morta?"</button></div></div>`;
     m.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => {
       const r = b.dataset.r; const line = m.querySelector('.t6-talk-line');
-      if (r === 'onde') { line.textContent = '"tão me esperando. a festa é na praia."'; return; }
+      if (r === 'onde') {
+        line.textContent = '"tão me esperando. a festa é na praia." (ela mostra um convite amarelado.)';
+        const ph = m.querySelector('.t6-talk-photo'); if (ph && IMG6.convite_1974) ph.src = '/story6/foto/convite_1974.webp';
+        return;
+      }
       if (r === 'morta') { line.textContent = '"eu não tô morta, moço. eu tô atrasada. é diferente."'; return; }
       closeModal();
       G.mocaWave = false;
@@ -1196,18 +1325,19 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     G.mode = 'end';
     const photo = finalPhoto();
     const m = $('t6-modal'); m.className = 't6-modal on end';
-    m.innerHTML = `<div class="t6-end"><div class="t6-photo-big final"></div><div class="t6-end-txt">Primeiro de janeiro. A perua na areia, a família na beira do mar. No painel, pelo para-brisa, uma florzinha de laranjeira.</div><button type="button" class="t6-opt" id="t6-end-book">📕 FECHAR O LIVRO</button></div>`;
+    m.innerHTML = `<div class="t6-end"><div class="t6-photo-big final">${IMG6.flor ? '<img class="t6-flor" src="/story6/foto/flor.webp" alt="" />' : ''}</div><div class="t6-end-txt">Primeiro de janeiro. A perua na areia, a família na beira do mar. No painel, pelo para-brisa, uma florzinha de laranjeira.</div><button type="button" class="t6-opt" id="t6-end-book">📕 FECHAR O LIVRO</button></div>`;
     m.querySelector('.t6-photo-big').appendChild(photo);
     $('t6-end-book').addEventListener('click', async () => { dispose(); await finishStory(); });
     setTimeout(() => alive && logVoice(setOperatorRemark, 'story6_fim', { priority: 'action', key: true }), 2000);
   }
   function openingPhoto() {
+    if (IMG6.abertura) return filmFilter(coverCanvas(IMG6.abertura, 320, 180), { night: true });
     const c = document.createElement('canvas'); c.width = 320; c.height = 180;
     const g = c.getContext('2d');
     g.fillStyle = '#0a0a12'; g.fillRect(0, 0, 320, 180);
     g.fillStyle = '#3a3438'; g.fillRect(40, 40, 240, 110);
     g.fillStyle = '#5a5054'; g.fillRect(60, 60, 200, 90);
-    g.imageSmoothingEnabled = false; g.drawImage(peruaSprite(0), 110, 76, 108, 75);
+    { const pe0 = peruaSprite(0); g.imageSmoothingEnabled = false; g.drawImage(pe0, 110, 76, 108, (pe0.lh && pe0.lw ? pe0.lh / pe0.lw : 75 / 108) * 108); }
     const pp = (x, h, col) => { g.fillStyle = col; g.fillRect(x - 7, 150 - h, 14, h - 12); g.fillStyle = '#e0b088'; g.beginPath(); g.arc(x, 150 - h - 4, 6, 0, Math.PI * 2); g.fill(); };
     pp(70, 62, '#f0f0e8'); pp(92, 56, '#d84a6a'); pp(236, 46, '#3a3a8a'); pp(256, 36, '#f0c030'); pp(278, 50, '#7a8aa8');
     g.fillStyle = '#c88a3a'; g.fillRect(208, 140, 18, 10);
@@ -1215,13 +1345,14 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     return f;
   }
   function finalPhoto() {
+    if (IMG6.final) return filmFilter(coverCanvas(IMG6.final, 320, 180), { date: '01 01 95' });
     const c = document.createElement('canvas'); c.width = 320; c.height = 180;
     const g = c.getContext('2d');
     const sky = g.createLinearGradient(0, 0, 0, 100); sky.addColorStop(0, '#4fa3d9'); sky.addColorStop(1, '#ffd27a'); g.fillStyle = sky; g.fillRect(0, 0, 320, 100);
     g.fillStyle = '#ffe8a0'; g.beginPath(); g.arc(250, 98, 20, Math.PI, 0); g.fill();
     g.fillStyle = '#3a7ab8'; g.fillRect(0, 98, 320, 26); g.fillStyle = '#e8f4ff'; g.fillRect(0, 122, 320, 3);
     g.fillStyle = '#e8d4a0'; g.fillRect(0, 124, 320, 56);
-    g.imageSmoothingEnabled = false; const pe = peruaSprite(4); g.drawImage(pe, 30, 104, 115, 80);
+    g.imageSmoothingEnabled = false; const pe = peruaSprite(4); g.drawImage(pe, 30, 104, 115, (pe.lh && pe.lw ? pe.lh / pe.lw : 80 / 115) * 115);
     g.fillStyle = '#fff'; g.beginPath(); g.arc(70, 118, 3, 0, Math.PI * 2); g.fill(); g.fillStyle = '#ffd040'; g.fillRect(69, 117, 2, 2); // a flor no painel
     const pp = (x, h, col) => { g.fillStyle = col; g.fillRect(x - 6, 128 - h + 12, 12, h - 12); g.fillStyle = '#e0b088'; g.beginPath(); g.arc(x, 128 - h + 8, 5, 0, Math.PI * 2); g.fill(); };
     [[190, 44, '#f0f0e8'], [204, 40, '#d84a6a'], [222, 34, '#3a3a8a'], [236, 28, '#f0c030'], [250, 36, '#7a8aa8']].forEach(([x, h, col]) => pp(x, h, col));
@@ -1230,7 +1361,11 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
   }
 
   // ------------------------------------------------------------------ ABERTURA
+  // espera a arte chegar (no máximo ms) pra não começar com o desenho de reserva
+  const artReady = (names, ms) => new Promise((res) => { const t0 = performance.now(); const tick = () => { if (!alive || names.every((n) => IMG6[n]) || performance.now() - t0 > ms) res(); else setTimeout(tick, 60); }; tick(); });
   async function intro() {
+    await artReady(['abertura', 'perua'], 1500);
+    if (!alive) return;
     G.mode = 'intro';
     const ph = openingPhoto();
     G.album.push({ img: ph, tags: ['abertura', 'data'], where: 'garagem', posto: 0 });
@@ -1340,5 +1475,6 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
   renderFamily();
   renderIsopor();
   requestAnimationFrame(loop);
+  loadArt();
   intro();
 }

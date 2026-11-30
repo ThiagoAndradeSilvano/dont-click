@@ -66,14 +66,21 @@ export function startAmbience() {
   const s = c.createBufferSource(); s.buffer = b; s.loop = true;
   const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
   s.connect(lp); lp.connect(out); s.start();
+  // a cachoeira: chiado de água filtrado, baixinho e constante
+  const wl = c.sampleRate * 3; const wb = c.createBuffer(1, wl, c.sampleRate); const wd = wb.getChannelData(0);
+  for (let i = 0; i < wl; i++) wd[i] = Math.random() * 2 - 1;
+  const ws = c.createBufferSource(); ws.buffer = wb; ws.loop = true;
+  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 0.5;
+  const wg = c.createGain(); wg.gain.value = 0.05;
+  ws.connect(bp); bp.connect(wg); wg.connect(out); ws.start();
   const drop = () => { if (!amb) return; tone(1800 + Math.random() * 900, 900, 0.18, { vol: 0.03 }); amb.t = setTimeout(drop, 3500 + Math.random() * 6000); };
-  amb = { out, s, t: setTimeout(drop, 2500) };
+  amb = { out, s, ws, t: setTimeout(drop, 2500) };
 }
 export function stopAmbience(fade = 1) {
   if (!amb || !ctx) return;
   const a = amb; amb = null; clearTimeout(a.t);
   a.out.gain.setTargetAtTime(0.0001, ctx.currentTime, fade / 3);
-  setTimeout(() => { try { a.s.stop(); } catch {} }, fade * 1000 + 200);
+  setTimeout(() => { try { a.s.stop(); a.ws.stop(); } catch {} }, fade * 1000 + 200);
 }
 
 // tom com posição no estéreo (pan -1 esquerda … 1 direita): passos e risadinhas que vêm de um lado

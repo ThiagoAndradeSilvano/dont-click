@@ -52,7 +52,19 @@ Regras:
 
 ---
 
-## 2. GPT — imagens (em ordem de quanto melhora o jogo)
+## 2. GPT — imagens — ✅ ENTREGUES E NO JOGO (30/11/2026)
+
+153 imagens dos contos 3 a 6 em `client/public/story3..6/`.
+
+O conto 6 foi ligado no código:
+- sprites da estrada;
+- perua com 4 desgastes;
+- retratos por humor;
+- foto 360° do posto, de tarde e de noite;
+- foto de abertura e final;
+- fotos nas conversas (Tio, caminhoneiro, a moça na janela, o convite de 1974 e a flor).
+
+Os prompts usados estão abaixo, caso precise regerar alguma.
 
 ### Conto 3 — Hotel Serra Gelada (entra sozinho)
 Prompt-base (cola no começo de cada cena da abertura):

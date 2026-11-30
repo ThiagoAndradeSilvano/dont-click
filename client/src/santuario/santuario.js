@@ -11,12 +11,10 @@ import { openMinigame } from './minigame.js';
 import { openCaderno, showClueCard } from './caderno.js';
 import { STATUE_TALK, LOG_SANT, WRONG_LINES } from './falas.js';
 import { SFX, startAmbience, stopAmbience } from './sfx.js';
+import { createScenery } from './cenario.js';
+import { RING } from './ring.js';
 
 const LOCAL_KEY = 'naoclique_santuario_v1';
-// posição de cada estátua na roda (x em %, profundidade 0 = na frente, 1 = no fundo)
-const RING = [
-  { x: 9, d: 0.05 }, { x: 25, d: 0.55 }, { x: 41, d: 0.95 }, { x: 59, d: 0.95 }, { x: 75, d: 0.55 }, { x: 91, d: 0.05 },
-];
 
 function saveLocal(st) {
   try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ at: Date.now(), st })); } catch {}
@@ -51,6 +49,7 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, s
         <canvas class="sn-bg" id="sn-bg"></canvas>
         <div class="sn-altar" id="sn-altar"><i></i></div>
         <div class="sn-ring" id="sn-ring"></div>
+        <canvas class="sn-fg" id="sn-fg"></canvas>
         <div class="sn-hint" id="sn-hint"></div>
       </div>
       <div class="sn-bar">
@@ -65,58 +64,16 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, s
   let busy = false; // conversa/jogo/placa aberta
   const talk = createTalk(hall);
 
-  // ---------------------------------------------------------------- fundo: salão de pedra com poeira e luz
-  const cv = $('sn-bg'); const g = cv.getContext('2d');
-  const dust = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), v: 0.004 + Math.random() * 0.01, r: Math.random() * 1.6 + 0.4, p: Math.random() * 6 }));
+  // ---------------------------------------------------------------- cenário: a gruta com água, musgo, luz e vaga-lumes
+  const scenery = createScenery($('sn-bg'), $('sn-fg'), hall, () => S);
   let raf = 0; let lastT = 0;
   const drawBg = (t) => {
     if (!alive) return;
     raf = requestAnimationFrame(drawBg);
     if (t - lastT < 33) return; // ~30fps basta
+    const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0.033;
     lastT = t;
-    const W = hall.clientWidth; const H = hall.clientHeight;
-    const k = Math.min(2, window.devicePixelRatio || 1) * 0.6;
-    if (cv.width !== Math.round(W * k) || cv.height !== Math.round(H * k)) { cv.width = Math.round(W * k); cv.height = Math.round(H * k); }
-    const w = cv.width; const h = cv.height;
-    const bg = g.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#07060a'); bg.addColorStop(0.55, '#15110e'); bg.addColorStop(1, '#0b0907');
-    g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    // paredes em blocos de pedra (bem apagadas)
-    g.strokeStyle = 'rgba(120,105,85,0.07)'; g.lineWidth = 1;
-    for (let row = 0; row < 9; row++) {
-      const y = h * 0.06 + row * h * 0.06;
-      g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
-      for (let c = 0; c < 14; c++) { const x = ((c + (row % 2) * 0.5) / 14) * w; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + h * 0.06); g.stroke(); }
-    }
-    // chão: anel gravado em volta do altar
-    const fy = h * 0.74;
-    const floor = g.createRadialGradient(w / 2, fy, 10, w / 2, fy, w * 0.6);
-    floor.addColorStop(0, 'rgba(70,58,44,0.55)'); floor.addColorStop(1, 'rgba(10,8,6,0)');
-    g.fillStyle = floor; g.beginPath(); g.ellipse(w / 2, fy, w * 0.5, h * 0.2, 0, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = 'rgba(190,160,110,0.18)'; g.lineWidth = 2 * k;
-    g.beginPath(); g.ellipse(w / 2, fy, w * 0.42, h * 0.15, 0, 0, Math.PI * 2); g.stroke();
-    g.beginPath(); g.ellipse(w / 2, fy, w * 0.3, h * 0.1, 0, 0, Math.PI * 2); g.stroke();
-    // feixes de luz caindo nas estátuas acesas
-    S.statues.forEach((st, i) => {
-      const lit = S.solved.includes(st.n) || st.n === S.statue;
-      if (!lit) return;
-      const x = (RING[i].x / 100) * w;
-      const pulse = st.n === S.statue ? 0.08 + Math.sin(t / 700) * 0.03 : 0.045;
-      const beam = g.createLinearGradient(x, 0, x, h);
-      beam.addColorStop(0, `rgba(255,226,170,${pulse * 1.6})`); beam.addColorStop(1, 'rgba(255,226,170,0)');
-      g.fillStyle = beam;
-      g.beginPath(); g.moveTo(x - w * 0.015, 0); g.lineTo(x + w * 0.015, 0); g.lineTo(x + w * 0.07, h * 0.86); g.lineTo(x - w * 0.07, h * 0.86); g.fill();
-    });
-    // poeira
-    for (const p of dust) {
-      p.y -= p.v * 0.15; p.x += Math.sin(t / 1800 + p.p) * 0.0004;
-      if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
-      g.fillStyle = `rgba(230,210,170,${0.18 + 0.15 * Math.sin(t / 900 + p.p)})`;
-      g.beginPath(); g.arc(p.x * w, p.y * h, p.r * k, 0, Math.PI * 2); g.fill();
-    }
-    const vig = g.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, h * 0.95);
-    vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,0.75)');
-    g.fillStyle = vig; g.fillRect(0, 0, w, h);
+    scenery.draw(t / 1000, dt);
   };
   raf = requestAnimationFrame(drawBg);
 

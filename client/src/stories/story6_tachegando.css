@@ -637,3 +637,33 @@ body.story-mode-6tc {
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------------ fotos de verdade nas conversas e no final */
+.t6-talk-photo {
+  display: block;
+  align-self: center;
+  width: min(100%, 300px);
+  max-height: 30dvh;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 6px solid #f4efe4;
+  border-bottom-width: 16px;
+  box-shadow: 3px 3px 0 #000;
+  transform: rotate(-1.5deg);
+  filter: sepia(0.18) saturate(1.1) contrast(1.05);
+}
+.t6-photo-big.final {
+  position: relative;
+}
+.t6-flor {
+  position: absolute;
+  right: -4%;
+  bottom: -6%;
+  width: 26%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 4px solid #f4efe4;
+  border-bottom-width: 10px;
+  box-shadow: 3px 3px 0 #000;
+  transform: rotate(6deg);
+}

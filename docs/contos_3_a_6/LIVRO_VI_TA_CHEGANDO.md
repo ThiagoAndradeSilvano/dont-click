@@ -68,7 +68,14 @@ Prompt-base: `photorealistic, 1990s 35mm film photo, warm Kodak Gold film look, 
 - `posto_tarde` (panorama 360 cilíndrico 4:1, ~4096×1024, emenda sem corte): `small Brazilian highway rest stop at dusk: pastel snack bar with plastic chairs, two fuel pumps with no brand, parked trucks, a beige station wagon parked, coconut trees, a white concrete km marker post near the road, distant sea`. **Posições pra bater com o jogo:** lanchonete em 0°, marco de km em 40°, bombas em 75°, caminhões em 130-150°, mar entre 190° e 310°, perua estacionada em 320°.
 - `posto_noite`: **edição da mesma imagem** (`same image at night, fluorescent lights, insects around lamps`) — senão a comparação das fotos quebra.
 - `caminhoneiro` (regata rasgada no ombro, boné, acenando), `moca` ×3 (longe / acenando pedindo carona / na janela do carro), `tio` (senhor fritando pastel), `abertura` (família de 5 carregando a perua às 4h, flash), `final` (perua na areia ao nascer do sol, família abraçada na beira do mar, cachorro correndo, **sem vulto**), `convite_1974` (convite de casamento envelhecido, sem texto), `flor` (flor de laranjeira de buquê).
-- (Me avisa quando mandar: eu ligo por cima do que hoje é desenhado no código.)
+- ✅ **Entregues e ligadas (30/11/2026).**
+  - Os sprites da estrada trocam o desenho no próprio canvas, com tamanho lógico `lw`/`lh` pra manter a escala.
+  - A perua usa `perua` e `perua_d1..d4` conforme a volta.
+  - Os retratos por humor seguem `PORTRAIT_FILE`.
+  - A foto 360° do posto vira o fundo: `posto_tarde` nas paradas 1 a 3, com um véu de chuva na 3, e `posto_noite` na 4. A emenda do 0°/360° tem um degradê estreito.
+  - A placa com o estado fica colada no marco de concreto da foto, a 51°. A perua de pixel não é desenhada por cima, porque a foto já tem a perua estacionada.
+  - Abertura e final são as fotos com o filtro de filme.
+  - Tio, caminhoneiro e "a moça na janela" aparecem como foto nas conversas. O convite de 1974 aparece quando você pergunta pra onde ela vai, e a flor aparece sobre a foto final.
 
 ### Vozes do `log` (ElevenLabs v3) — `client/public/voices/` — ✅ gravadas e no jogo (`logVoice.js`)
 - `story6_entrada.mp3`: `[long pause] [long pause] [quietly] ...eu nem vou falar nada. [long pause] [groans] ah não. viagem de família. [flat] eu preferia o zumbi.`

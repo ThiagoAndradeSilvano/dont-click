@@ -46,6 +46,14 @@ export function statueSvg(n, { covered = false, portrait = false } = {}) {
     </g>
     <ellipse cx="${cx}" cy="${headCy + 1.5}" rx="${a.head * 0.5}" ry="${a.head * 0.6}" fill="#000" opacity="0.32"/>
     <g transform="translate(${cx} ${torsoTop + a.torso * 0.48})" fill="#8d8478" stroke="#1a1714" stroke-width="1">${TOYS[n]}</g>
+    <!-- musgo nos ombros, no pé e no pedestal (a gruta é úmida) -->
+    <g fill="#5f8f45" opacity="0.75">
+      <ellipse cx="${cx - a.sh + 4}" cy="${torsoTop + 4}" rx="5" ry="2.2"/>
+      <ellipse cx="${cx + a.sh - 6}" cy="${torsoTop + 5}" rx="3.5" ry="1.8"/>
+      <ellipse cx="${cx - a.hip + 3}" cy="${base - 2}" rx="5" ry="2"/>
+      <ellipse cx="${cx + 4}" cy="${headCy - a.head * 0.85}" rx="${a.head * 0.45}" ry="2"/>
+    </g>
+    <g fill="#7fb35a" opacity="0.8"><circle cx="${cx - a.sh + 2}" cy="${torsoTop + 3}" r="1.2"/><circle cx="${cx + a.sh - 4}" cy="${torsoTop + 4}" r="1"/></g>
     <!-- rachaduras -->
     <path d="M${cx + 4} ${torsoTop + 8} l3 6 l-2 5 l4 7" fill="none" stroke="#0e0c0a" stroke-width="0.8" opacity="0.6"/>
     <path d="M${cx - a.hip + 3} ${legTop + 10} l2 8 l-3 6" fill="none" stroke="#0e0c0a" stroke-width="0.7" opacity="0.5"/>`;
@@ -71,6 +79,8 @@ export function statueSvg(n, { covered = false, portrait = false } = {}) {
     </defs>
     <rect x="${cx - 30}" y="${base}" width="60" height="22" fill="url(#${id}-ped)" stroke="#16130f" stroke-width="1.2"/>
     <rect x="${cx - 34}" y="${base + 16}" width="68" height="6" fill="#26221d"/>
+    <path d="M${cx - 30} ${base + 1} q8 -4 16 0 q6 3 12 -1" fill="none" stroke="#5f8f45" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+    <path d="M${cx + 30} ${base + 10} q-3 -6 0 -10 M${cx + 27} ${base + 12} q-5 -4 -3 -9" fill="none" stroke="#4f7f3a" stroke-width="1.4" stroke-linecap="round"/>
     ${covered ? cloth : body}
   </svg>`;
 }
