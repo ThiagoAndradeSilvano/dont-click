@@ -5,6 +5,7 @@ import { runStory3SerraGelada } from './story3_serragelada.js';
 import { runStory4Aposentado } from './story4_aposentado.js';
 import { runStory5Toca } from './story5_toca.js';
 import { runStory6TaChegando } from './story6_tachegando.js';
+import { openBook, fadeOutBook, storyIntro } from './storyIntro.js';
 
 export const BOOKS_META = {
   book_1: {
@@ -588,215 +589,46 @@ const BOOK_SKINS = {
   6: { leather: '#c8b088', gold: '#c2457a', light: '#ffd27a' },
 };
 
-// Sons da entrada no livro (Web Audio, sem arquivo)
-let bookAudio = null;
-function bookCtx() {
-  try {
-    if (!bookAudio) bookAudio = new (window.AudioContext || window.webkitAudioContext)();
-    if (bookAudio.state === 'suspended') bookAudio.resume();
-    return bookAudio;
-  } catch {
-    return null;
-  }
-}
-function bookNoise(dur, { freq = 1800, q = 0.8, vol = 0.1, type = 'bandpass', delay = 0 } = {}) {
-  const ctx = bookCtx();
-  if (!ctx) return;
-  const t0 = ctx.currentTime + delay;
-  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-  const src = ctx.createBufferSource();
-  src.buffer = buf;
-  const f = ctx.createBiquadFilter();
-  f.type = type;
-  f.frequency.value = freq;
-  f.Q.value = q;
-  const g = ctx.createGain();
-  g.gain.value = vol;
-  src.connect(f);
-  f.connect(g);
-  g.connect(ctx.destination);
-  src.start(t0);
-}
-const bookSfx = {
-  open() {
-    bookNoise(0.5, { freq: 260, q: 0.6, vol: 0.12, type: 'lowpass' });
-    bookNoise(0.35, { freq: 900, q: 3, vol: 0.05, delay: 0.25 });
-  },
-  page() {
-    bookNoise(0.18, { freq: 2600, q: 0.7, vol: 0.08 });
-  },
-  riffle() {
-    for (let i = 0; i < 7; i++) bookNoise(0.07, { freq: 2200 + i * 150, q: 0.9, vol: 0.06, delay: i * 0.075 });
-  },
-  dive() {
-    const ctx = bookCtx();
-    if (!ctx) return;
-    const t0 = ctx.currentTime;
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(180, t0);
-    o.frequency.exponentialRampToValueAtTime(880, t0 + 0.9);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.6);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.1);
-    o.connect(g);
-    g.connect(ctx.destination);
-    o.start(t0);
-    o.stop(t0 + 1.15);
-    bookNoise(1.0, { freq: 1200, q: 0.4, vol: 0.07, delay: 0.1 });
-  },
+// Abertura de cada conto (título com o visual do conto + a historinha que o jogador passa).
+// O Livro III tem a própria (o hotel); o V já tem a capa de gibi, então só ganha as páginas.
+const INTROS = {
+  1: { theme: 'fronteira', kicker: 'crônicas de vostok-cinza · inverno de 1953', titleLines: ['FRONTEIRA', 'DA BUROCRACIA'], sub: 'POSTO 04' },
+  2: { theme: 'fadas', kicker: 'era uma vez... de novo', titleLines: ['A Princesa', 'de Plástico'], sub: '— bastidores de papelão —' },
+  4: { theme: 'noir', kicker: 'uma noite de pagamento', titleLines: ['O APOSENTADO'], sub: 'HOTEL PALÁCIO · HÁ VAGAS' },
+  5: { theme: 'gibi', skipTitle: true },
+  6: { theme: 'cartucho', kicker: '30 · 12 · 1994', titleLines: ['TÁ CHEGANDO?'], sub: 'APERTE START' },
 };
 
-export function launchStory(storyId, ctx) {
+export async function launchStory(storyId, ctx) {
   const runner = STORY_RUNNERS[String(storyId)];
   if (!runner) return;
-
   const meta = BOOKS_META[`book_${storyId}`];
   ctx.clearTimers();
   const app = document.getElementById('app');
   if (!app) return;
-
   document.getElementById('story-portal-overlay')?.remove();
-  const overlay = document.createElement('div');
-  overlay.id = 'story-portal-overlay';
-  overlay.className = 'story-portal-overlay bk-portal';
   const skin = BOOK_SKINS[storyId] || BOOK_SKINS[1];
-  overlay.style.setProperty('--bk-leather', skin.leather);
-  overlay.style.setProperty('--bk-gold', skin.gold);
-  overlay.style.setProperty('--bk-light', skin.light);
+  const backToCave = () => ctx.returnToCave(ctx.caveState);
 
-  const pages = Array.isArray(meta?.prologuePages) && meta.prologuePages.length > 0
-    ? meta.prologuePages
-    : [{ heading: 'Prólogo', text: meta?.prologue || '' }];
-  let pageIdx = 0;
-  let started = false;
-  let turning = false;
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // 1) o livro fechado flutua no escuro vazando luz; no clique a capa abre e a luz toma a tela
+  const ov = await openBook({ storyId, title: meta?.title, subtitle: meta?.subtitle, skin, onCancel: backToCave });
 
-  const pageHtml = (i) => `
-    <div class="bk-page-hdr">${pages[i].heading || `Página ${i + 1}`}</div>
-    <p class="bk-page-text">${pages[i].text}</p>
-    <div class="bk-page-num">— ${i + 1} —</div>`;
+  const start = () => runner({
+    app,
+    ...ctx,
+    finishStory: async () => {
+      const res = await ctx.apiPost('/api/cave/complete-story', { storyId: String(storyId) });
+      const updatedCave = res?.caveState || ctx.caveState;
+      ctx.returnToCave(updatedCave, { justEarnedBook: `book_${storyId}`, remark: res?.remark });
+    },
+  });
 
-  overlay.innerHTML = `
-    <div class="bk-sub">${meta?.subtitle || ''}</div>
-    <div class="bk-stage" id="bk-stage">
-      <div class="bk closed" id="bk">
-        <div class="bk-base"></div>
-        <div class="bk-right" id="bk-right">${pageHtml(0)}</div>
-        <div class="bk-cover" id="bk-cover">
-          <div class="bk-face bk-front">
-            <div class="bk-front-frame">
-              <div class="bk-front-orn">✦</div>
-              <div class="bk-front-title">${meta?.title || ''}</div>
-              <div class="bk-front-orn">✦</div>
-            </div>
-          </div>
-          <div class="bk-face bk-back">
-            <img class="bk-emblem" src="/cave/book_${storyId}_closed.png" alt="" />
-            <div class="bk-back-title">${meta?.title || ''}</div>
-            <div class="bk-back-sub">${meta?.subtitle || ''}</div>
-          </div>
-        </div>
-        <div class="bk-glow" id="bk-glow"></div>
-      </div>
-    </div>
-    <div class="bk-controls" id="bk-controls"></div>
-    <div class="bk-flash" id="bk-flash"></div>
-  `;
-
-  const book = overlay.querySelector('#bk');
-  const right = overlay.querySelector('#bk-right');
-  const controls = overlay.querySelector('#bk-controls');
-
-  const renderControls = () => {
-    const isLast = pageIdx >= pages.length - 1;
-    controls.innerHTML = `
-      ${pageIdx > 0 ? '<button type="button" class="story-portal-enter-btn bk-btn-ghost" id="portal-prev-btn">← Voltar</button>' : ''}
-      ${
-        !isLast
-          ? `<button type="button" class="story-portal-enter-btn" id="portal-next-btn">Virar Página (${pageIdx + 1}/${pages.length}) →</button>`
-          : '<button type="button" class="story-portal-enter-btn bk-btn-enter" id="portal-open-btn">📖 Entrar na História</button>'
-      }`;
-    controls.querySelector('#portal-prev-btn')?.addEventListener('click', () => turnTo(pageIdx - 1));
-    controls.querySelector('#portal-next-btn')?.addEventListener('click', () => turnTo(pageIdx + 1));
-    controls.querySelector('#portal-open-btn')?.addEventListener('click', openAndEnter);
-  };
-
-  // Vira a folha de verdade: a página velha gira em volta da lombada e a nova está embaixo
-  const turnTo = (next) => {
-    if (turning || started || next < 0 || next >= pages.length || next === pageIdx) return;
-    turning = true;
-    bookSfx.page();
-    const forward = next > pageIdx;
-    const leaf = document.createElement('div');
-    leaf.className = `bk-leaf ${forward ? 'fwd' : 'back'}`;
-    leaf.innerHTML = `<div class="bk-face bk-leaf-front">${forward ? pageHtml(pageIdx) : pageHtml(next)}</div><div class="bk-face bk-leaf-back"></div>`;
-    pageIdx = next;
-    if (forward) right.innerHTML = pageHtml(pageIdx);
-    book.appendChild(leaf);
-    renderControls();
-    const done = () => {
-      if (!forward) right.innerHTML = pageHtml(pageIdx);
-      leaf.remove();
-      turning = false;
-    };
-    if (reduce) done();
-    else setTimeout(done, 620);
-  };
-  right.addEventListener('click', () => turnTo(pageIdx + 1));
-
-  const openAndEnter = () => {
-    if (started) return;
-    started = true;
-    controls.classList.add('bk-hide');
-    overlay.classList.add('bk-diving');
-
-    // 1) as folhas passam rápido
-    bookSfx.riffle();
-    for (let i = 0; i < 6; i++) {
-      setTimeout(() => {
-        const leaf = document.createElement('div');
-        leaf.className = 'bk-leaf fwd fast';
-        leaf.innerHTML = '<div class="bk-face bk-leaf-front"></div><div class="bk-face bk-leaf-back"></div>';
-        book.appendChild(leaf);
-        setTimeout(() => leaf.remove(), 420);
-      }, i * 75);
-    }
-
-    // 2) a lombada acende e a câmera mergulha na luz
-    setTimeout(() => {
-      bookSfx.dive();
-      overlay.classList.add('bk-dive');
-    }, reduce ? 0 : 520);
-
-    // 3) com a tela tomada pela luz, o conto já começa por baixo; depois a luz vai embora
-    setTimeout(() => {
-      runner({
-        app,
-        ...ctx,
-        finishStory: async () => {
-          const res = await ctx.apiPost('/api/cave/complete-story', { storyId: String(storyId) });
-          const updatedCave = res?.caveState || ctx.caveState;
-          ctx.returnToCave(updatedCave, { justEarnedBook: `book_${storyId}`, remark: res?.remark });
-        },
-      });
-      overlay.classList.add('bk-out');
-      setTimeout(() => overlay.remove(), 900);
-    }, reduce ? 200 : 1620);
-  };
-
-  renderControls();
-  document.body.appendChild(overlay);
-  requestAnimationFrame(() => overlay.classList.add('active'));
-  // a capa abre sozinha logo que o livro aparece
-  setTimeout(() => {
-    if (started) return;
-    bookSfx.open();
-    book.classList.remove('closed');
-    book.classList.add('open');
-  }, reduce ? 0 : 450);
+  // 2) da luz sai a tela de título do conto e a historinha; o conto começa quando o jogador entra
+  const intro = INTROS[storyId];
+  if (!intro) { start(); fadeOutBook(ov); return; }
+  const pages = (meta?.prologuePages || []).map((p) => ({ kicker: p.heading, text: p.text }));
+  const done = storyIntro({ ...intro, pages, onBack: backToCave });
+  fadeOutBook(ov);
+  await done;
+  start();
 }

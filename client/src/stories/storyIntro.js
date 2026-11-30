@@ -1,0 +1,374 @@
+// ============================================================================
+// Entrada dos Contos: (1) o livro que se abre e vaza luz, (2) a tela de título de cada conto com o
+// visual dele, música própria e a historinha que o jogador passa (clique / ENTER).
+// Tudo feito no código (canvas + CSS + Web Audio), sem arquivo.
+// ============================================================================
+import './storyIntro.css';
+
+// ------------------------------------------------------------------ áudio (um contexto só pra entrada)
+let AC = null;
+function ac() {
+  try {
+    if (!AC || AC.state === 'closed') AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  } catch { return null; }
+}
+function tone(f0, f1, dur, { type = 'sine', vol = 0.1, t = 0, out } = {}) {
+  const c = ac(); if (!c) return;
+  const t0 = c.currentTime + t;
+  const o = c.createOscillator(); const g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t0);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.05, dur / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(out || c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function noise(dur, { f = 1500, type = 'bandpass', q = 0.8, vol = 0.1, t = 0, out } = {}) {
+  const c = ac(); if (!c) return;
+  const t0 = c.currentTime + t;
+  const b = c.createBuffer(1, Math.max(1, Math.floor(c.sampleRate * dur)), c.sampleRate);
+  const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const s = c.createBufferSource(); s.buffer = b;
+  const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = c.createGain(); g.gain.value = vol;
+  s.connect(fl); fl.connect(g); g.connect(out || c.destination); s.start(t0);
+}
+const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
+
+// ------------------------------------------------------------------ 1) O LIVRO QUE SE ABRE
+// Mostra o livro fechado flutuando no escuro; no clique a capa abre, a luz explode e cobre a tela.
+// Resolve quando a tela está toda tomada pela luz (o conto monta por baixo nesse momento).
+export function openBook({ storyId, title, subtitle, skin, onCancel }) {
+  return new Promise((resolve) => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const ov = document.createElement('div');
+    ov.className = 'bk2';
+    ov.style.setProperty('--leather', skin.leather);
+    ov.style.setProperty('--gold', skin.gold);
+    ov.style.setProperty('--light', skin.light);
+    const motes = Array.from({ length: 34 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--y:${(i * 59) % 100}%;--d:${(i % 7) * 0.6}s;--s:${0.6 + (i % 5) * 0.25};--tx:${((i * 53) % 200) - 100}vw;--ty:${((i * 71) % 200) - 100}vh"></i>`).join('');
+    ov.innerHTML = `
+      <div class="bk2-motes">${motes}</div>
+      <div class="bk2-rays"></div>
+      <div class="bk2-scene">
+        <div class="bk2-book">
+          <div class="bk2-pages"></div>
+          <div class="bk2-inside"><span></span></div>
+          <div class="bk2-cover">
+            <div class="bk2-cover-front">
+              <div class="bk2-frame">
+                <div class="bk2-num">${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][Number(storyId)] || ''}</div>
+                <img src="/cave/book_${storyId}_closed.png" alt="" class="bk2-emblem" />
+                <div class="bk2-title">${title || ''}</div>
+                <div class="bk2-orn">✦ ✦ ✦</div>
+              </div>
+            </div>
+            <div class="bk2-cover-back"></div>
+          </div>
+          <div class="bk2-spine"></div>
+        </div>
+        <div class="bk2-shadow"></div>
+      </div>
+      <div class="bk2-sub">${subtitle || ''}</div>
+      <div class="bk2-actions">
+        <button type="button" class="bk2-open">▸ abrir o livro</button>
+        <button type="button" class="bk2-cancel">voltar pra caverna</button>
+      </div>
+      <div class="bk2-flash"></div>`;
+    document.body.appendChild(ov);
+    requestAnimationFrame(() => ov.classList.add('in'));
+    // um rumor baixo enquanto o livro flutua
+    const c = ac();
+    let hum = null;
+    if (c) {
+      const g = c.createGain(); g.gain.value = 0.0001; g.connect(c.destination);
+      g.gain.exponentialRampToValueAtTime(0.025, c.currentTime + 1.5);
+      const o1 = c.createOscillator(); o1.frequency.value = 110; const o2 = c.createOscillator(); o2.frequency.value = 164.8; o2.type = 'triangle';
+      o1.connect(g); o2.connect(g); o1.start(); o2.start();
+      hum = { g, o: [o1, o2] };
+    }
+    const stopHum = (t = 0.6) => { if (!hum || !c) return; hum.g.gain.cancelScheduledValues(c.currentTime); hum.g.gain.setValueAtTime(hum.g.gain.value, c.currentTime); hum.g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t); const h = hum; hum = null; setTimeout(() => h.o.forEach((o) => { try { o.stop(); } catch {} }), t * 1000 + 100); };
+    let done = false;
+    const kd = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } if (e.key === 'Escape') cancel(); };
+    window.addEventListener('keydown', kd);
+    function cancel() {
+      if (done) return; done = true;
+      window.removeEventListener('keydown', kd); stopHum(0.3);
+      ov.classList.add('gone'); setTimeout(() => ov.remove(), 500);
+      onCancel?.();
+    }
+    function open() {
+      if (done) return; done = true;
+      window.removeEventListener('keydown', kd);
+      ov.classList.add('opening');
+      // capa rangendo, depois o sopro de luz subindo
+      noise(0.55, { f: 240, type: 'lowpass', vol: 0.16 });
+      noise(0.3, { f: 900, q: 3, vol: 0.06, t: 0.3 });
+      tone(196, 784, 1.4, { type: 'sine', vol: 0.07, t: 0.55 });
+      tone(294, 1175, 1.4, { type: 'triangle', vol: 0.04, t: 0.65 });
+      noise(1.4, { f: 3200, type: 'highpass', vol: 0.05, t: 0.6 });
+      [0, 4, 7, 12].forEach((s, i) => tone(midi(72 + s), midi(72 + s), 1.6, { type: 'sine', vol: 0.03, t: 0.9 + i * 0.09 }));
+      stopHum(1.2);
+      setTimeout(() => ov.classList.add('burst'), reduce ? 0 : 750);
+      setTimeout(() => { resolve(ov); }, reduce ? 200 : 1650);
+    }
+    ov.querySelector('.bk2-open').addEventListener('click', open);
+    ov.querySelector('.bk2-book').addEventListener('click', open);
+    ov.querySelector('.bk2-cancel').addEventListener('click', cancel);
+  });
+}
+export function fadeOutBook(ov) {
+  if (!ov) return;
+  ov.classList.add('gone');
+  setTimeout(() => ov.remove(), 1100);
+}
+
+// ------------------------------------------------------------------ 2) TÍTULO + HISTORINHA DE CADA CONTO
+const THEMES = {
+  // Livro I — posto de fronteira na nevasca, holofote, concreto e carimbo vermelho
+  fronteira: {
+    font: 'https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@700&family=Special+Elite&display=swap',
+    music: { drone: [55, 82.4], droneType: 'sawtooth', cutoff: 300, notes: [57, 60, 64, 62, 60, 57, 55, 57], noteType: 'triangle', every: 1.6, vol: 0.05, wind: true },
+    draw(g, w, h, t) {
+      const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#0b0e13'); sky.addColorStop(1, '#262a2f'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+      // holofote varrendo
+      const a = Math.sin(t * 0.5) * 0.6 - 1.57;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const lg = g.createRadialGradient(w * 0.78, h * 0.38, 4, w * 0.78, h * 0.38, w * 0.9);
+      lg.addColorStop(0, 'rgba(255,240,190,0.35)'); lg.addColorStop(1, 'rgba(255,240,190,0)');
+      g.fillStyle = lg; g.beginPath(); g.moveTo(w * 0.78, h * 0.38); g.arc(w * 0.78, h * 0.38, w * 0.9, a - 0.13, a + 0.13); g.closePath(); g.fill();
+      g.restore();
+      // torre do holofote
+      g.fillStyle = '#16191d'; g.fillRect(w * 0.77, h * 0.38, w * 0.02, h * 0.4); g.fillRect(w * 0.75, h * 0.36, w * 0.06, h * 0.03);
+      // muro com arame
+      g.fillStyle = '#3a3e44'; g.fillRect(0, h * 0.6, w, h * 0.18);
+      for (let x = 0; x < w; x += w / 14) { g.fillStyle = '#30343a'; g.fillRect(x, h * 0.6, 2, h * 0.18); }
+      g.strokeStyle = '#54585e'; g.lineWidth = 1; g.beginPath();
+      for (let x = 0; x < w; x += 6) { g.moveTo(x, h * 0.585 + Math.sin(x) * 2); g.lineTo(x + 6, h * 0.585 - Math.sin(x) * 2); } g.stroke();
+      // cabine do posto com a janela acesa
+      g.fillStyle = '#22262b'; g.fillRect(w * 0.18, h * 0.42, w * 0.2, h * 0.36);
+      g.fillStyle = '#4a2020'; g.fillRect(w * 0.16, h * 0.4, w * 0.24, h * 0.04);
+      const flick = 0.85 + Math.sin(t * 11) * 0.05;
+      g.fillStyle = `rgba(232,196,106,${flick})`; g.fillRect(w * 0.21, h * 0.49, w * 0.14, h * 0.1);
+      g.fillStyle = '#0e1013'; g.fillRect(w * 0.27, h * 0.5, w * 0.03, h * 0.09);
+      g.fillStyle = '#c8b070'; g.font = `${Math.round(h * 0.035)}px "Stardos Stencil", monospace`; g.fillText('POSTO 04', w * 0.205, h * 0.435);
+      // cancela listrada
+      for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#e8e2d0' : '#a02020'; g.fillRect(w * 0.38 + i * w * 0.03, h * 0.63, w * 0.03, h * 0.015); }
+      // chão de neve
+      g.fillStyle = '#c8ccd0'; g.fillRect(0, h * 0.78, w, h * 0.22);
+      // fila de vultos esperando
+      for (let i = 0; i < 6; i++) { const x = w * (0.52 + i * 0.07); g.fillStyle = '#181a1e'; g.fillRect(x, h * 0.66, w * 0.02, h * 0.12); g.beginPath(); g.arc(x + w * 0.01, h * 0.65, w * 0.012, 0, 7); g.fill(); }
+      snow(g, w, h, t, 120, 1.2);
+    },
+  },
+  // Livro II — teatrinho de papelão: cortina de veludo abrindo sobre o reino cor-de-rosa
+  fadas: {
+    font: 'https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Special+Elite&display=swap',
+    bg: '/story2/scenes/tavern.webp',
+    music: { drone: [], notes: [79, 83, 86, 84, 83, 79, 81, 76, 79, 83, 88, 86], noteType: 'sine', every: 0.42, vol: 0.05, waltz: true, detune: 9 },
+    draw(g, w, h, t, img) {
+      if (img) { const k = Math.max(w / img.width, h / img.height); g.filter = 'blur(2px) saturate(1.2)'; g.drawImage(img, (w - img.width * k) / 2, (h - img.height * k) / 2, img.width * k, img.height * k); g.filter = 'none'; g.fillStyle = 'rgba(60,10,40,0.45)'; g.fillRect(0, 0, w, h); }
+      else { const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#3a1040'); sky.addColorStop(1, '#f0a0c8'); g.fillStyle = sky; g.fillRect(0, 0, w, h); }
+      // holofote do teatro
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const sp = g.createRadialGradient(w * 0.5, h * 0.55, 10, w * 0.5, h * 0.55, w * 0.45); sp.addColorStop(0, 'rgba(255,220,240,0.35)'); sp.addColorStop(1, 'rgba(255,220,240,0)'); g.fillStyle = sp; g.fillRect(0, 0, w, h);
+      g.restore();
+      // cortinas abrindo
+      const open = Math.min(1, t / 3.2); const cw = w * (0.5 - 0.36 * open);
+      const curtain = (x0, dir) => {
+        const cg = g.createLinearGradient(x0, 0, x0 + cw * dir, 0); cg.addColorStop(0, '#5a0a1e'); cg.addColorStop(1, '#a01838');
+        g.fillStyle = cg; g.fillRect(dir > 0 ? x0 : x0 - cw, 0, cw, h);
+        for (let k = 0; k < 6; k++) { g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect((dir > 0 ? x0 : x0 - cw) + (cw / 6) * k, 0, 3, h); }
+      };
+      curtain(0, 1); curtain(w, -1);
+      g.fillStyle = '#7a0c24'; g.fillRect(0, 0, w, h * 0.08); g.fillStyle = '#e8c46a'; g.fillRect(0, h * 0.08, w, 3);
+      // purpurina
+      for (let i = 0; i < 40; i++) { const x = (i * 97 + t * 20 * ((i % 3) + 1)) % w; const y = (i * 53 + t * 30) % h; const tw = (Math.sin(t * 4 + i) + 1) / 2; g.fillStyle = `rgba(255,${200 + (i % 50)},230,${tw})`; g.fillRect(x, y, 2, 2); }
+    },
+  },
+  // Livro IV — noite de chuva, letreiro de néon piscando, asfalto molhado
+  noir: {
+    font: 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&display=swap',
+    music: { drone: [41.2, 61.7], droneType: 'sawtooth', cutoff: 220, notes: [52, 0, 55, 0, 50, 0, 47, 0], noteType: 'triangle', every: 0.9, vol: 0.06, pulse: true },
+    draw(g, w, h, t) {
+      g.fillStyle = '#07070a'; g.fillRect(0, 0, w, h);
+      // prédios
+      for (let i = 0; i < 9; i++) { const bw = w * (0.08 + (i % 3) * 0.03); const bh = h * (0.35 + ((i * 37) % 30) / 100); const x = (i / 9) * w; g.fillStyle = '#101016'; g.fillRect(x, h * 0.7 - bh, bw, bh); for (let r = 0; r < 8; r++) for (let c2 = 0; c2 < 3; c2++) if ((i * 7 + r * 3 + c2) % 5 === 0) { g.fillStyle = 'rgba(232,180,90,0.5)'; g.fillRect(x + 4 + c2 * bw / 3.2, h * 0.7 - bh + 8 + r * bh / 9, 3, 4); } }
+      // letreiro de néon do hotel
+      const on = Math.sin(t * 13) > -0.7 || Math.sin(t * 2.3) > 0;
+      g.save(); g.shadowColor = '#ff3040'; g.shadowBlur = on ? 18 : 0; g.fillStyle = on ? '#ff5060' : '#3a1418';
+      g.font = `${Math.round(h * 0.07)}px "Bebas Neue", sans-serif`; g.fillText('HOTEL PALÁCIO', w * 0.62, h * 0.3); g.restore();
+      // rua molhada com reflexo
+      g.fillStyle = '#0c0c10'; g.fillRect(0, h * 0.7, w, h * 0.3);
+      g.save(); g.globalAlpha = 0.25; g.scale(1, -1); g.translate(0, -h * 1.4); g.fillStyle = on ? '#ff5060' : '#3a1418'; g.font = `${Math.round(h * 0.07)}px "Bebas Neue", sans-serif`; g.fillText('HOTEL PALÁCIO', w * 0.62, h * 0.3 + Math.sin(t * 3) * 2); g.restore();
+      // o Opala parado com farol
+      g.fillStyle = '#141418'; g.fillRect(w * 0.1, h * 0.72, w * 0.26, h * 0.07); g.fillRect(w * 0.15, h * 0.67, w * 0.14, h * 0.06);
+      g.fillStyle = '#f0e0a0'; g.fillRect(w * 0.35, h * 0.735, w * 0.012, h * 0.02);
+      const fl = g.createLinearGradient(w * 0.36, 0, w * 0.7, 0); fl.addColorStop(0, 'rgba(255,240,190,0.25)'); fl.addColorStop(1, 'rgba(255,240,190,0)'); g.fillStyle = fl; g.beginPath(); g.moveTo(w * 0.36, h * 0.735); g.lineTo(w * 0.75, h * 0.68); g.lineTo(w * 0.75, h * 0.82); g.closePath(); g.fill();
+      // chuva
+      g.strokeStyle = 'rgba(180,190,220,0.35)'; g.lineWidth = 1; g.beginPath();
+      for (let i = 0; i < 140; i++) { const x = (i * 71 + t * 90) % (w + 40) - 20; const y = (i * 37 + t * 620) % h; g.moveTo(x, y); g.lineTo(x - 3, y + 12); } g.stroke();
+    },
+  },
+  // Livro V — gibi de banca (as páginas da história em caixa de narração)
+  gibi: {
+    font: 'https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap',
+    music: { drone: [], notes: [64, 67, 69, 67, 64, 62, 60, 62], noteType: 'square', every: 0.5, vol: 0.025 },
+    draw(g, w, h, t) {
+      g.fillStyle = '#0d2a36'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 8) for (let x = (y / 8) % 2 ? 4 : 0; x < w; x += 8) { g.fillStyle = 'rgba(42,163,196,0.25)'; g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); }
+      g.save(); g.shadowColor = '#d2344a'; g.shadowBlur = Math.sin(t * 6) > -0.8 ? 22 : 0; g.fillStyle = Math.sin(t * 6) > -0.8 ? '#d2344a' : '#4a1a22';
+      g.font = `${Math.round(h * 0.12)}px Bangers, Impact, sans-serif`; g.fillText('SAIDEIRA', w * 0.34, h * 0.3); g.restore();
+      // mãos roxas embaixo da porta de aço
+      g.fillStyle = '#8a9aa2'; g.fillRect(w * 0.1, h * 0.36, w * 0.8, h * 0.44);
+      for (let y = h * 0.38; y < h * 0.8; y += 10) { g.fillStyle = '#141414'; g.fillRect(w * 0.1, y, w * 0.8, 2); }
+      g.fillStyle = '#0a1a20'; g.fillRect(w * 0.1, h * 0.8, w * 0.8, h * 0.04);
+      for (let i = 0; i < 9; i++) { const x = w * (0.14 + i * 0.085); const r = Math.sin(t * 4 + i) * 4; g.fillStyle = '#9a7aba'; g.fillRect(x, h * 0.8, w * 0.025, h * 0.06 + r); g.beginPath(); g.arc(x + w * 0.012, h * 0.87 + r, w * 0.016, 0, 7); g.fill(); g.strokeStyle = '#141414'; g.lineWidth = 2; g.stroke(); }
+      g.fillStyle = '#c9b98a'; g.fillRect(0, h * 0.9, w, h * 0.1);
+    },
+  },
+  // Livro VI — pôr do sol de cartucho em faixas, coqueiro e a estrada
+  cartucho: {
+    font: 'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap',
+    music: { drone: [], notes: [69, 72, 76, 74, 72, 69, 67, 64], noteType: 'square', every: 0.32, vol: 0.03, bass: true },
+    draw(g, w, h, t) {
+      const bands = ['#2b1b4a', '#5a2a6a', '#c2457a', '#f29b4b', '#ffd27a'];
+      bands.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, (i * h * 0.55) / bands.length, w, h * 0.55 / bands.length + 1); });
+      g.fillStyle = '#ffe8a0'; g.beginPath(); g.arc(w * 0.5, h * 0.55, h * 0.16, Math.PI, 0); g.fill();
+      for (let i = 0; i < 5; i++) { g.fillStyle = bands[2]; g.fillRect(w * 0.34, h * 0.42 + i * 9, w * 0.32, 3 + i); }
+      g.fillStyle = '#4fa3d9'; g.fillRect(0, h * 0.55, w, h * 0.06);
+      g.fillStyle = '#2e6a3a'; g.fillRect(0, h * 0.61, w, h * 0.39);
+      // estrada em perspectiva
+      g.fillStyle = '#44444e'; g.beginPath(); g.moveTo(w * 0.47, h * 0.61); g.lineTo(w * 0.53, h * 0.61); g.lineTo(w * 0.9, h); g.lineTo(w * 0.1, h); g.closePath(); g.fill();
+      const off = (t * 2) % 1;
+      for (let i = 0; i < 8; i++) { const k = ((i + off) / 8) ** 2; const y = h * 0.61 + k * h * 0.39; g.fillStyle = '#f0f0f0'; g.fillRect(w * 0.5 - 1 - k * 4, y, 2 + k * 8, 2 + k * 10); }
+      // coqueiros em silhueta
+      for (const [x, s] of [[0.12, 1], [0.86, 1.2], [0.24, 0.7]]) { g.fillStyle = '#1a0e24'; g.fillRect(w * x, h * (0.61 - 0.25 * s), 4 * s, h * 0.25 * s); for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(w * x + 2 + Math.cos(k) * 14 * s, h * (0.61 - 0.25 * s) + Math.sin(k) * 4, 16 * s, 3 * s, k, 0, 7); g.fill(); } }
+      // a perua bege de trás
+      const by = Math.sin(t * 10) * 1;
+      g.fillStyle = '#d8c8a0'; g.fillRect(w * 0.44, h * 0.82 + by, w * 0.12, h * 0.08); g.fillStyle = '#2a3a4a'; g.fillRect(w * 0.455, h * 0.83 + by, w * 0.09, h * 0.03); g.fillStyle = '#e83030'; g.fillRect(w * 0.44, h * 0.87 + by, w * 0.015, h * 0.012); g.fillRect(w * 0.545, h * 0.87 + by, w * 0.015, h * 0.012);
+    },
+  },
+};
+function snow(g, w, h, t, n, sp) {
+  g.fillStyle = 'rgba(255,255,255,0.8)';
+  for (let i = 0; i < n; i++) { const x = ((i * 97.3) + t * 18 * sp + Math.sin(t + i) * 10) % w; const y = ((i * 53.7) + t * 40 * sp * (0.5 + (i % 5) / 5)) % h; g.fillRect(x, y, i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1); }
+}
+function startMusic(m) {
+  const c = ac(); if (!c || !m) return null;
+  const out = c.createGain(); out.gain.setValueAtTime(0.0001, c.currentTime); out.gain.exponentialRampToValueAtTime(0.9, c.currentTime + 2.5); out.connect(c.destination);
+  const srcs = [];
+  if (m.drone?.length) {
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = m.cutoff || 300; lp.connect(out);
+    for (const f of m.drone) { const o = c.createOscillator(); o.type = m.droneType || 'sine'; o.frequency.value = f; const g = c.createGain(); g.gain.value = 0.05; o.connect(g); g.connect(lp); o.start(); srcs.push(o); }
+    const lfo = c.createOscillator(); lfo.frequency.value = 0.07; const lg = c.createGain(); lg.gain.value = (m.cutoff || 300) * 0.4; lfo.connect(lg); lg.connect(lp.frequency); lfo.start(); srcs.push(lfo);
+  }
+  if (m.wind) {
+    const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = l * 0.985 + (Math.random() * 2 - 1) * 0.015; d[i] = l * 6; }
+    const s = c.createBufferSource(); s.buffer = b; s.loop = true; const g = c.createGain(); g.gain.value = 0.12; s.connect(g); g.connect(out); s.start(); srcs.push(s);
+  }
+  const dl = c.createDelay(); dl.delayTime.value = 0.33; const fb = c.createGain(); fb.gain.value = 0.35; dl.connect(fb); fb.connect(dl); dl.connect(out);
+  let i = 0; let tm = null;
+  const tick = () => {
+    const n = m.notes[i % m.notes.length]; i += 1;
+    if (n) {
+      const f = midi(n) * (m.detune ? Math.pow(2, ((Math.random() - 0.5) * m.detune) / 1200) : 1);
+      tone(f, f, m.every * 2.2, { type: m.noteType, vol: m.vol, out });
+      tone(f, f, m.every * 2.2, { type: 'sine', vol: m.vol * 0.5, out: dl });
+      if (m.bass && i % 2 === 1) tone(f / 4, f / 4, m.every * 1.6, { type: 'triangle', vol: m.vol * 2.5, out });
+      if (m.waltz && i % 3 === 1) tone(f / 4, f / 4, m.every * 2, { type: 'triangle', vol: m.vol * 0.8, out });
+      if (m.pulse) tone(55, 40, 0.25, { type: 'sine', vol: 0.12, out });
+    }
+    tm = setTimeout(tick, m.every * 1000 * (m.waltz ? 1 : 1 + (Math.random() - 0.5) * 0.1));
+  };
+  tick();
+  return { stop(fade = 1.5) { clearTimeout(tm); out.gain.cancelScheduledValues(c.currentTime); out.gain.setValueAtTime(Math.max(0.0001, out.gain.value), c.currentTime); out.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + fade); setTimeout(() => srcs.forEach((s) => { try { s.stop(); } catch {} }), fade * 1000 + 200); } };
+}
+
+// tela de título + páginas da história; resolve quando o jogador entra no conto
+export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = false, onBack }) {
+  const T = THEMES[theme];
+  if (T.font && !document.querySelector(`link[data-si="${theme}"]`)) {
+    const lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = T.font; lk.dataset.si = theme; document.head.appendChild(lk);
+  }
+  return new Promise((resolve) => {
+    const root = document.createElement('div');
+    root.className = `si si-${theme}`;
+    root.innerHTML = `<canvas class="si-bg" width="640" height="360"></canvas><div class="si-vig"></div><div class="si-layer"></div>`;
+    document.body.appendChild(root);
+    requestAnimationFrame(() => root.classList.add('in'));
+    const cv = root.querySelector('.si-bg'); const g = cv.getContext('2d');
+    let img = null;
+    if (T.bg) { const im = new Image(); im.onload = () => { img = im; }; im.src = T.bg; }
+    let alive = true; const t0 = performance.now();
+    const loop = () => {
+      if (!alive) return;
+      // o desenho segue o formato da janela (nada esticado)
+      const hh = Math.round(640 * Math.min(1.6, Math.max(0.42, innerHeight / Math.max(1, innerWidth))));
+      if (cv.height !== hh) cv.height = hh;
+      T.draw(g, cv.width, cv.height, (performance.now() - t0) / 1000, img);
+      requestAnimationFrame(loop);
+    };
+    loop();
+    const music = startMusic(T.music);
+    const layer = root.querySelector('.si-layer');
+    const letters = (s) => [...s].map((ch, i) => `<span style="--i:${i}">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+    const finish = () => {
+      alive = false; music?.stop(1.2);
+      root.classList.add('out');
+      setTimeout(() => root.remove(), 1000);
+      resolve();
+    };
+    const back = () => { alive = false; music?.stop(0.3); root.remove(); onBack?.(); };
+    const isAdv = (e) => e.key === 'Enter' || e.key === ' ';
+    const waitAdvance = () => new Promise((res) => {
+      const onK = (e) => { if (isAdv(e)) { e.preventDefault(); off(); res(); } };
+      const onC = (e) => { if (e.target.closest('button')) return; off(); res(); };
+      const off = () => { window.removeEventListener('keydown', onK); layer.removeEventListener('click', onC); };
+      setTimeout(() => { window.addEventListener('keydown', onK); layer.addEventListener('click', onC); }, 250);
+    });
+    const typeText = async (el, text) => {
+      let skip = false;
+      const sk = (e) => { if (!e.target.closest('button')) skip = true; };
+      const kd = (e) => { if (isAdv(e)) { e.preventDefault(); skip = true; } };
+      layer.addEventListener('click', sk); window.addEventListener('keydown', kd);
+      for (let i = 0; i < text.length; i++) {
+        if (!alive) break;
+        if (skip) { el.textContent = text; break; }
+        el.textContent += text[i];
+        if (text[i] !== ' ' && i % 3 === 0) noise(0.025, { f: 2600, q: 3, vol: 0.05 });
+        await new Promise((r) => setTimeout(r, 24));
+      }
+      layer.removeEventListener('click', sk); window.removeEventListener('keydown', kd);
+    };
+    const runPages = async () => {
+      for (let i = 0; i < pages.length; i++) {
+        if (!alive) return;
+        const p = pages[i];
+        let skipAll = false;
+        layer.innerHTML = `<div class="si-page"><div class="si-box"><div class="si-kicker">${p.kicker || ''}</div><div class="si-text"></div><div class="si-next">${i + 1}/${pages.length} · clique ou ENTER ▸</div></div><button type="button" class="si-skip">pular história ▸▸</button></div>`;
+        layer.querySelector('.si-skip').addEventListener('click', () => { skipAll = true; finish(); });
+        await typeText(layer.querySelector('.si-text'), p.text);
+        if (skipAll || !alive) return;
+        await waitAdvance();
+        if (skipAll || !alive) return;
+      }
+      finish();
+    };
+    if (skipTitle) { runPages(); return; }
+    layer.innerHTML = `
+      <div class="si-title">
+        <div class="si-pre">${kicker || ''}</div>
+        <h1 class="si-h1">${titleLines.map((l, k) => `<span class="si-l si-l${k + 1}">${letters(l)}</span>`).join('')}</h1>
+        <div class="si-sub">${sub || ''}</div>
+        <div class="si-menu"><button type="button" class="si-btn si-go">▸ COMEÇAR</button></div>
+        <button type="button" class="si-back">◂ voltar pra caverna</button>
+      </div>`;
+    if (theme === 'fronteira') setTimeout(() => { if (!alive) return; noise(0.25, { f: 300, type: 'lowpass', vol: 0.35 }); tone(90, 50, 0.3, { vol: 0.3 }); }, 2300);
+    layer.querySelector('.si-back').addEventListener('click', back);
+    const go = () => { window.removeEventListener('keydown', kd); runPages(); };
+    const kd = (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+    setTimeout(() => window.addEventListener('keydown', kd), 900);
+    layer.querySelector('.si-go').addEventListener('click', go);
+  });
+}
