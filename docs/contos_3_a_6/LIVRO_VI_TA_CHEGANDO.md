@@ -71,7 +71,14 @@ Prompt-base: `photorealistic, 1990s 35mm film photo, warm Kodak Gold film look, 
 - ✅ **Entregues e ligadas (30/11/2026).**
   - Os sprites da estrada trocam o desenho no próprio canvas, com tamanho lógico `lw`/`lh` pra manter a escala.
   - A perua usa `perua` e `perua_d1..d4` conforme a volta.
-  - Os retratos por humor seguem `PORTRAIT_FILE`.
+  - Os retratos por humor seguem `PORTRAIT_FILE`. Quando o personagem tá "normal", o momento da viagem escolhe a cara (`shownMood`):
+    - mãe **preocupada** durante a crise de outro;
+    - Kel **assustada** de noite e de madrugada, ou com a moça por perto;
+    - Dudu **animado** saindo de casa e na chegada;
+    - Pipoca **alerta** nos postos;
+    - Rosinha **sorrindo** no nascer do sol e **sombria** de madrugada.
+  - **A moça nos postos 1, 2 e 4:** clicar nela mostra a foto `moca_longe` ou `moca_acenando`, conforme o quanto ela já chegou perto. No posto 3, `moca_janela` é o pedido de carona.
+  - **Conferido:** as 153 imagens são usadas.
   - A foto 360° do posto vira o fundo: `posto_tarde` nas paradas 1 a 3, com um véu de chuva na 3, e `posto_noite` na 4. A emenda do 0°/360° tem um degradê estreito.
   - A placa com o estado fica colada no marco de concreto da foto, a 51°. A perua de pixel não é desenhada por cima, porque a foto já tem a perua estacionada.
   - Abertura e final são as fotos com o filtro de filme.

@@ -295,8 +295,9 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     moca: [['moca', { lh: 30 }]], guarda_corpo: [['guarda', { lw: 16 }]],
   };
   const PX_FILES = ['coqueiro', 'caminhao', 'placa_verde', 'outdoor_pastel', 'pedagio', 'moca', 'guarda_corpo', 'marco', 'perua', 'perua_d1', 'perua_d2', 'perua_d3', 'perua_d4',
-    ...Object.values(PORTRAIT_FILE).flatMap((f) => ['bravo', 'quebrado', 'normal', 'gritando', 'latindo', 'feliz'].map(f)).filter((v, i, a) => a.indexOf(v) === i)];
-  const FOTO_FILES = ['posto_tarde', 'posto_noite', 'abertura', 'final', 'tio', 'caminhoneiro', 'moca_janela', 'flor', 'convite_1974'];
+    'pai_neutro', 'pai_irritado', 'pai_assustado', 'mae_neutra', 'mae_irritada', 'mae_preocupada', 'kel_neutra', 'kel_irritada', 'kel_assustada',
+    'dudu_neutro', 'dudu_enjoado', 'dudu_animado', 'pipoca_neutra', 'pipoca_alerta', 'pipoca_latindo', 'rosinha_neutra', 'rosinha_sorriso', 'rosinha_sombria'];
+  const FOTO_FILES = ['posto_tarde', 'posto_noite', 'abertura', 'final', 'tio', 'caminhoneiro', 'moca_longe', 'moca_acenando', 'moca_janela', 'flor', 'convite_1974'];
   const peruaCache = {};
   function loadArt() {
     for (const n of PX_FILES) {
@@ -699,17 +700,28 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
 
   // ------------------------------------------------------------------ A FAMÍLIA (painel: retratos, balões, isopor, conversas, crises)
   const FAM = [['pai', 'Pai Valdir'], ['mae', 'Mãe Neide'], ['kel', 'Kel'], ['dudu', 'Dudu'], ['pipoca', 'Pipoca']];
+  // o humor que aparece no retrato: o do jogo; quando tá "normal", o momento da viagem decide a cara
+  function shownMood(who) {
+    const m = G.family[who] || 'normal';
+    if (who === 'rosinha') return G.mode === 'sunrise' || G.mode === 'end' ? 'sorriso' : G.lap >= 4 ? 'sombria' : 'normal';
+    if (m !== 'normal') return m;
+    if (who === 'mae' && G.crisis && G.crisis.who !== 'mae') return 'preocupada'; // alguém tá em crise: a mãe já fica de olho
+    if (who === 'kel' && (G.lap >= 3 || (G.mode === 'posto' && G.posto >= 3 && G.rosinha !== 'bordo'))) return 'assustada'; // de noite / a moça por perto
+    if (who === 'dudu' && (G.lap === 0 || G.mode === 'sunrise' || G.mode === 'end')) return 'animado'; // saindo de casa e chegando na praia
+    if (who === 'pipoca' && G.mode === 'posto' && G.rosinha !== 'bordo') return 'alerta'; // ela sente a moça
+    return m;
+  }
   function renderFamily() {
     const el = $('t6-family');
     const list = [...FAM, ...(G.rosinha === 'bordo' ? [['rosinha', 'Rosinha']] : [])];
-    const sig = list.map(([k]) => k + G.family[k]).join('|') + (G.mode === 'boss' ? G.pride : '');
+    const sig = list.map(([k]) => k + shownMood(k)).join('|') + (G.mode === 'boss' ? G.pride : '');
     if (el.dataset.sig === sig) return;
     el.dataset.sig = sig;
     el.innerHTML = list.map(([k, n]) => `<div class="t6-fam" data-who="${k}"><div class="t6-bal" id="t6-bal-${k}"></div>${k === 'pai' && G.mode === 'boss' ? `<div class="t6-pride"><span>ORGULHO</span><i style="width:${Math.max(0, Math.min(100, (G.pride / (G.prideMax || 1)) * 100))}%"></i></div>` : ''}<canvas width="64" height="64"></canvas><span>${n}</span></div>`).join('');
     el.querySelectorAll('.t6-fam').forEach((f) => {
       paintBalloon(f.dataset.who);
       const pg = f.querySelector('canvas').getContext('2d'); pg.imageSmoothingEnabled = false;
-      const mood = G.family[f.dataset.who] || 'normal';
+      const mood = shownMood(f.dataset.who);
       const art = IMG6[PORTRAIT_FILE[f.dataset.who]?.(mood)];
       pg.drawImage(art || portrait(f.dataset.who, mood), 0, 0, 64, 64);
       f.addEventListener('click', () => onPortrait(f.dataset.who));
@@ -1131,6 +1143,10 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     const el = $('t6-hot');
     const items = HOTS.map((h) => ({ ...h, d: angDiff(h.deg, G.lookAng) })).filter((h) => Math.abs(h.d) < VIEW_DEG / 2 - 4);
     if (G.posto === 3 && G.askedRide === 'pending') items.push({ id: 'moca', d: angDiff(mocaAngle(), G.lookAng), label: 'A moça de branco' });
+    else if (G.rosinha !== 'bordo' && G.rosinha !== 'foi' && G.moca.p > 0) {
+      const d = angDiff(mocaAngle(), G.lookAng);
+      if (Math.abs(d) < VIEW_DEG / 2 - 6) items.push({ id: 'moca_olhar', d, label: 'A moça de branco' });
+    }
     const html = items.map((h) => `<button type="button" class="t6-hs" data-h="${h.id}" style="left:${50 + (h.d / (VIEW_DEG / 2)) * 50}%">${h.label}</button>`).join('');
     if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; el.querySelectorAll('[data-h]').forEach((b) => b.addEventListener('click', () => hot(b.dataset.h))); }
   }
@@ -1146,6 +1162,13 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
       return;
     }
     if (id === 'moca') return askRide(true);
+    if (id === 'moca_olhar') {
+      const perto = G.moca.p >= 0.5;
+      const m = $('t6-modal'); m.className = 't6-modal on talk';
+      m.innerHTML = `<div class="t6-talk">${fotoTag(perto ? 'moca_acenando' : 'moca_longe')}<div class="t6-talk-name">A MOÇA DE BRANCO</div><div class="t6-talk-line">${perto ? 'ela levantou a mão. pede carona com o dedão, sem pressa nenhuma.' : 'lá longe, no acostamento, uma moça de branco. parada. olhando pra perua.'}</div><div class="t6-talk-opts"><button type="button" class="t6-opt ghost" data-b="x">desviar o olho</button></div></div>`;
+      m.querySelector('[data-b]').addEventListener('click', closeModal);
+      return;
+    }
     if (id === 'tio') {
       const m = $('t6-modal'); m.className = 't6-modal on talk';
       m.innerHTML = `<div class="t6-talk">${fotoTag('tio')}<div class="t6-talk-name">TIO DO PASTEL · troco da mãe: ${G.troco}</div><div class="t6-talk-opts">
@@ -1438,6 +1461,7 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
       renderPano(dt);
     }
     updateHud();
+    renderFamily();
   }
   function loop(now) {
     if (!alive) return;
