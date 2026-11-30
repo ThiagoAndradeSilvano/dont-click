@@ -2374,7 +2374,7 @@ function isLogBusy() {
  */
 function setOperatorRemark(
   textOrArray,
-  { delayBefore = 220, priority = 'action', force = false, voiceUrl = null, steps = null, key = false, fitToAudio = false } = {}
+  { delayBefore = 220, priority = 'action', force = false, voiceUrl = null, steps = null, key = false, fitToAudio = false, pace = 1, lineHoldMs = null } = {}
 ) {
   if (!textOrArray) return;
   const effPriority = force ? 'urgent' : priority;
@@ -2407,7 +2407,8 @@ function setOperatorRemark(
       steps: idx === 0 ? steps : null,
       fitToAudio: idx === 0 ? fitToAudio : false,
       delayBefore: idx === 0 ? delayBefore : 180,
-      holdAfterMs: items.length > 1 && idx < items.length - 1 ? 950 : 650,
+      holdAfterMs: lineHoldMs ?? (items.length > 1 && idx < items.length - 1 ? 950 : 650),
+      pace, // > 1 = digita mais devagar e segura mais entre as frases (cenas de leitura)
     });
   });
 
@@ -2498,14 +2499,14 @@ async function processRemarkQueue() {
         span.textContent += ch;
         playOperatorTypeKey(ch);
         // Se chegou outra ação do jogador na fila, acelera levemente o fim desta frase pra ficar ágil!
-        const speedMul = remarkQueue.length > 0 ? 0.55 : 1;
+        const speedMul = current.pace > 1 ? current.pace : remarkQueue.length > 0 ? 0.55 : 1;
         await sleep((18 + Math.random() * 20) * speedMul);
       }
     }
 
     lastRemarkEndedAt = Date.now();
     // Pausa rápida entre uma mensagem da fila e a próxima (pra dar tempo de ler sem travar!)
-    await sleep(remarkQueue.length > 0 ? Math.min(current.holdAfterMs, 850) : 500);
+    await sleep(remarkQueue.length > 0 ? (current.pace > 1 ? current.holdAfterMs : Math.min(current.holdAfterMs, 850)) : 500);
     if (myId === remarkTypingId && remarkQueue.length === 0) {
       setTimeout(() => {
         if (myId === remarkTypingId) cursor.remove();

@@ -289,6 +289,7 @@ export const ROOMS = {
       { id: 'porta_trancada', p: [0.6, 11.1], label: 'Porta' },
       { id: 'telefone_corredor', p: [3.4, 10.6], label: 'Telefone' },
       { id: 'fita_corredor', p: [3.2, 12.6], label: 'Fita de máquina', item: 'fita' },
+      { id: 'bonecas', p: [2.0, 13.0], label: 'Duas bonecas' },
     ],
     phone: [3.95, 1.35, 10.6],
     mirror: { corners: [[5.78, 2.15, 7.15], [5.78, 2.15, 8.05], [5.78, 1.15, 8.05], [5.78, 1.15, 7.15]] },
@@ -312,6 +313,7 @@ export const ROOMS = {
     exits: [{ rect: [0.9, 2.6, 2.1, 3], to: 'corredor', spawn: [3.5, 7.6], lock: 'banheiro_trancado' }],
     spots: [
       { id: 'espelho_banheiro', p: [2.3, 1.7], label: 'Espelho' },
+      { id: 'fechadura', p: [1.5, 2.45], label: 'Fechadura da porta' },
       { id: 'cortina', p: [1.2, 1.3], label: 'Cortina do box' },
     ],
   },

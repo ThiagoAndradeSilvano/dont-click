@@ -48,7 +48,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     const lk = document.createElement('link');
     lk.id = 'sg-font';
     lk.rel = 'stylesheet';
-    lk.href = 'https://fonts.googleapis.com/css2?family=Special+Elite&family=Alfa+Slab+One&display=swap';
+    lk.href = 'https://fonts.googleapis.com/css2?family=Special+Elite&family=Alfa+Slab+One&family=Anton&display=swap';
     document.head.appendChild(lk);
   }
 
@@ -65,6 +65,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
             <canvas id="sg-over"></canvas>
             <div class="sg-hudbar sg-fadeable" id="sg-hudbar">
               <button type="button" class="sg-menu-btn" id="sg-back">◂ CAVERNA</button>
+              <div class="sg-fear" id="sg-fear" data-lvl="0"><span class="sg-fear-heart">♥</span><span class="sg-fear-txt" id="sg-fear-txt">calmo</span><i><b id="sg-fear-bar"></b></i></div>
               <div class="sg-hud"><span id="sg-fitas">FITAS 0</span><span id="sg-folhas">FOLHAS —</span><button type="button" class="sg-menu-btn" id="sg-pasta-btn">PASTA <small>Tab</small></button></div>
             </div>
             <div class="sg-caption" id="sg-caption"></div>
@@ -85,7 +86,8 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
             <div class="sg-switch-title">CENTRAL DE CAXIAS<small>mesa telefônica · 1958</small></div>
           </div>
           <div class="sg-pins" id="sg-pins">${Object.entries(PHONE_ROOMS).map(([k, l]) => `<div class="sg-pin" data-ramal="${k}"><i></i><span>${l}</span></div>`).join('')}</div>
-          <div class="sg-line" id="sg-line"><span id="sg-line-txt">— linha muda —</span></div>
+          <div class="sg-line" id="sg-line"><span id="sg-line-txt">— linha livre —</span></div>
+          <div class="sg-phone-opts" id="sg-phone-opts"></div>
         </div>
       </div>
     </div>`;
@@ -118,6 +120,8 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   const over = $('sg-over');
   const octx = over.getContext('2d');
   let alive = true;
+  // o log fala devagar aqui: frase por frase, com tempo de ler
+  const say = (t, o = {}) => setOperatorRemark(t, { pace: 1.7, lineHoldMs: 2100, ...o });
 
   // ------------------------------------------------------------------ TEXTURAS (+ a foto de 1958, feita no código)
   const T = buildTextures();
@@ -127,6 +131,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     macacao: solid(70, 84, 100), branco: solid(220, 216, 204), preto: solid(24, 22, 24), cabeloBranco: solid(200, 200, 196),
     trico: solid(186, 160, 120), saia: solid(90, 84, 92), vermelho: solid(190, 30, 30), amarelo: solid(230, 190, 40),
     lamina: solid(170, 176, 184), cabo: solid(110, 74, 40), sombra: solid(0, 0, 0),
+    vestidoAzul: solid(150, 180, 210), cabeloCast: solid(110, 70, 40),
   };
   // imagens do dono (opcionais): foto de 1958 com/sem o caseiro, retrato da Iolanda, texturas 64x64
   const EXT = {};
@@ -212,7 +217,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     tecla: () => { noise(0.03, { f: 3000, type: 'bandpass', vol: 0.25, q: 3 }); tone(180, 90, 0.04, { type: 'square', vol: 0.05 }); },
     sino: () => tone(2400, 2400, 0.6, { type: 'sine', vol: 0.12 }),
     folha: () => noise(0.35, { f: 2500, type: 'bandpass', vol: 0.15, q: 1.5 }),
-    telefone: () => { for (let k = 0; k < 2; k++) for (let i = 0; i < 12; i++) tone(i % 2 ? 940 : 760, i % 2 ? 940 : 760, 0.04, { type: 'square', vol: 0.05, t: k * 0.6 + i * 0.035 }); },
+    telefone: (v = 1) => { for (let k = 0; k < 2; k++) for (let i = 0; i < 12; i++) tone(i % 2 ? 940 : 760, i % 2 ? 940 : 760, 0.04, { type: 'square', vol: 0.05 * v, t: k * 0.6 + i * 0.035 }); },
     porta: () => { tone(120, 70, 0.3, { type: 'sawtooth', vol: 0.06 }); noise(0.15, { f: 500, vol: 0.12, t: 0.2 }); },
     trancada: () => { noise(0.08, { f: 900, vol: 0.2 }); noise(0.08, { f: 700, vol: 0.18, t: 0.12 }); },
     buzina: (pan) => { tone(520, 470, 0.22, { type: 'sawtooth', vol: 0.14, pan }); tone(520, 470, 0.22, { type: 'sawtooth', vol: 0.14, t: 0.3, pan }); },
@@ -360,6 +365,17 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     { box: [[-0.11, 1.3, -0.11], [0.11, 1.52, 0.11]], tex: C.pele },
     { box: [[-0.12, 1.47, -0.13], [0.12, 1.6, 0.08]], tex: C.cabeloBranco },
   ];
+  const DOLL = [
+    { box: [[-0.16, 0, -0.12], [0.16, 0.34, 0.12]], tex: C.vestidoAzul },
+    { box: [[-0.12, 0.3, -0.08], [0.12, 0.52, 0.08]], tex: C.vestidoAzul },
+    { box: [[-0.2, 0.32, -0.04], [-0.12, 0.48, 0.04]], tex: C.pele },
+    { box: [[0.12, 0.32, -0.04], [0.2, 0.48, 0.04]], tex: C.pele },
+    { box: [[-0.1, 0.52, -0.1], [0.1, 0.72, 0.1]], tex: C.pele },
+    { box: [[-0.11, 0.62, -0.12], [0.11, 0.76, 0.06]], tex: C.cabeloCast },
+    { box: [[-0.06, 0.74, -0.02], [0.06, 0.8, 0.04]], tex: C.branco },
+    { box: [[-0.06, 0.6, 0.1], [-0.02, 0.63, 0.105]], tex: C.preto },
+    { box: [[0.02, 0.6, 0.1], [0.06, 0.63, 0.105]], tex: C.preto },
+  ];
   const MOTO = [
     { box: [[-0.12, 0.18, -0.28], [0.12, 0.34, 0.16]], tex: C.vermelho },
     { box: [[-0.1, 0.34, -0.24], [0.1, 0.4, -0.06]], tex: C.amarelo },
@@ -425,29 +441,192 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     clearTimeout(capTimer);
     capTimer = setTimeout(() => el.classList.remove('on'), ms);
   }
-  let lineSeq = 0;
-  async function iolanda(text, ramal) {
-    const my = ++lineSeq;
-    document.querySelectorAll('.sg-pin').forEach((p) => p.classList.toggle('on', p.dataset.ramal === ramal));
-    $('sg-pins').classList.add('plug');
-    const el = $('sg-line-txt'); el.textContent = '';
-    SFX.chiado();
-    for (const ch of text) {
-      if (!alive || my !== lineSeq) return;
-      el.textContent += ch;
-      if (Math.random() < 0.06) SFX.chiado();
-      await new Promise((r) => setTimeout(r, 22));
-    }
-    setTimeout(() => { if (my === lineSeq && alive) { $('sg-pins').classList.remove('plug'); document.querySelectorAll('.sg-pin').forEach((p) => p.classList.remove('on')); } }, 6000);
+  // ------------------------------------------------------------------ TELEFONE: a mesa da Central de Caxias É o telefone
+  // O telefone toca (a mesa acende), você vai até um aparelho e atende com E. A conversa inteira acontece na mesa,
+  // não na tela do jogo. Assunto novo aparece conforme a história anda; o que já foi perguntado fica no fim da lista.
+  const CALLS = {
+    primeira: [
+      'Central de Caxias, boa noite. Aqui é a Iolanda.',
+      'Então é tu o caseiro novo. O Ulmar avisou que vinha alguém.',
+      'Olha, o telefone daí não liga pra lugar nenhum. Só pra mim. Precisou, é só tirar do gancho.',
+      'E aquela máquina de escrever da recepção... usa com juízo, guri. O seu Gradim usava todo santo dia.',
+    ],
+    moto: [
+      'Iolanda de novo. Tu subiu pro segundo andar, né? Dá pra ouvir o carpete pela linha.',
+      'Presta atenção numa coisa. Tem um barulhinho de rodinha andando por esse hotel.',
+      'No assoalho dá pra ouvir de longe. No carpete, não dá. Quando a luz piscar, é porque ela tá passando perto.',
+    ],
+    baile: [
+      'Guri? Tem alguém tocando música aí?',
+      'Eu tô ouvindo orquestra pela linha. Valsa. E gente rindo.',
+      'Esse hotel tá fechado desde o réveillon de cinquenta e oito. Não tem orquestra nenhuma aí. Não vai até o salão.',
+    ],
+    fundos: [
+      'Tu tá no porão? Que bom. Tem um alçapão aí que dá pro jardim.',
+      'Sai pelos fundos, guri. E não passa pelo salão de jeito nenhum.',
+    ],
+  };
+  const GREET = ['Central de Caxias, Iolanda falando.', 'Iolanda. Pode falar, guri.', 'Tô aqui, guri. Fala.'];
+  const TOPICS = [
+    { id: 'socorro', label: 'Pedir socorro', lines: [
+      'A serra tá fechada, guri. Caiu barreira dos dois lados da estrada.',
+      'A máquina da prefeitura só sobe em setembro. Até lá é tu e o hotel.',
+      'Mas eu fico na linha. Dia e noite. Não tenho mais nada pra fazer mesmo.',
+    ] },
+    { id: 'hotel', label: 'Perguntar do hotel', lines: [
+      'O Serra Gelada era o hotel mais bonito da serra. Vinha gente de Porto Alegre só pro baile de réveillon.',
+      'Em cinquenta e oito teve festa, orquestra, champanhe. À meia-noite, a central recebeu uma ligação daí.',
+      'Ninguém falou nada. Só música. Eu fiquei ouvindo até o dia clarear. No dia seguinte, o hotel fechou.',
+    ] },
+    { id: 'quem', label: 'Perguntar quem é ela', lines: [
+      'Eu? Telefonista, ué. Faz trinta anos que eu ligo as pessoas umas nas outras.',
+      'Já soube da vida da serra inteira por esse fio. Hoje em dia é só tu e o chiado.',
+    ] },
+    { id: 'gradim', label: 'Perguntar do caseiro anterior', when: () => G.flags.pasta, lines: [
+      'O seu Gradim. Homem bom, de pouca conversa. Ligava toda noite pra perguntar as horas.',
+      'Um dia ele perguntou que dia era. Eu disse. Ele riu e falou que não, que era dia trinta e um.',
+      'Depois disso parou de ligar.',
+    ] },
+    { id: 'rodinha', label: 'Perguntar do barulho de rodinha', when: () => G.corridorFirst || G.flags.ouviuMoto, lines: [
+      'Aquilo é a motoquinha do guri do antigo gerente. Vermelha e amarela.',
+      'O guri não tá mais aí. A motoquinha ficou.',
+      'Se ela buzinar perto de ti, sai de perto. Aquela buzina chama gente.',
+    ] },
+    { id: 'tias', label: 'Perguntar das senhoras do bingo', when: () => G.flags.viuTias, lines: [
+      'Duas senhoras iguaizinhas? As irmãs Moura. Elas vieram pro baile de cinquenta e oito.',
+      'Já eram velhinhas naquela época, guri.',
+      'Não aceita nada que elas te derem. ...Se já aceitou, guarda e não pensa mais nisso.',
+    ] },
+    { id: 'salao', label: 'Contar que o salão acendeu', when: () => G.flags.baile, lines: [
+      'Acendeu sozinho?',
+      'Eu vou repetir, guri: não vai pro salão. O que tá dançando ali não é gente.',
+    ] },
+    { id: 'sair', label: 'Perguntar como sair daqui', when: () => awake(), lines: [
+      'Pelos fundos. Tem o portão do bar, se tu tiver a chave, e o alçapão do porão.',
+      'Lá fora é o jardim de inverno. A cerca viva virou labirinto.',
+      'Pisa leve, guri. Neve guarda pegada.',
+    ] },
+  ];
+  G.phone = { ring: null, ringT: 0, ringNext: 0, missed: [], asked: new Set(), live: false };
+  const swLine = () => $('sg-line-txt');
+  function plugPin(ramal, on = true) {
+    document.querySelectorAll('.sg-pin').forEach((p) => p.classList.toggle('on', on && p.dataset.ramal === ramal));
+    $('sg-pins').classList.toggle('plug', on);
   }
-  // ligação da central pelo ramal mais perto (se a linha não estiver muda)
-  function call(id, text) {
+  let lineSeq = 0;
+  async function typeLine(text) {
+    const my = ++lineSeq;
+    const el = swLine(); el.textContent = '';
+    SFX.chiado();
+    let skip = false;
+    const sk = () => { skip = true; };
+    $('sg-line').addEventListener('click', sk, { once: true });
+    for (const ch of text) {
+      if (!alive || my !== lineSeq) return false;
+      if (skip) { el.textContent = text; break; }
+      el.textContent += ch;
+      if (Math.random() < 0.05) SFX.chiado();
+      await new Promise((r) => setTimeout(r, 30));
+    }
+    $('sg-line').removeEventListener('click', sk);
+    return true;
+  }
+  // fala uma sequência de frases na mesa, dando tempo de ler cada uma (clique na mesa pula)
+  async function phoneLines(lines, { interactive = true } = {}) {
+    for (const l of lines) {
+      if (!alive || (interactive && !G.phone.live)) return;
+      const ok = await typeLine(l);
+      if (!ok) return;
+      await new Promise((r) => {
+        const t = setTimeout(r, 900 + l.length * 32);
+        $('sg-line').addEventListener('click', () => { clearTimeout(t); r(); }, { once: true });
+      });
+    }
+  }
+  // a linha toca: a mesa acende e o telefone de onde você está chama (ou toca longe, se o cômodo não tem aparelho)
+  function ring(id) {
     if (G.calls.has(id)) return;
-    if (G.time < G.lineMuteUntil) return;
     G.calls.add(id);
-    const ramal = PHONE_ROOMS[G.room] ? G.room : 'lobby';
-    SFX.telefone();
-    setTimeout(() => alive && iolanda(text, ramal), 1300);
+    if (G.time < G.lineMuteUntil || G.mode === 'maze') { G.phone.missed.push(id); return; }
+    G.phone.ring = id; G.phone.ringT = 26; G.phone.ringNext = 0;
+    $('sg-switch').classList.add('ringing');
+    swLine().textContent = '— chamando —';
+    caption(PHONE_ROOMS[G.room] ? 'O telefone daqui tá tocando.' : 'Em algum canto do hotel, um telefone tocando.', 3200);
+  }
+  function updatePhone(dt) {
+    const P = G.phone;
+    if (!P.ring) return;
+    P.ringT -= dt; P.ringNext -= dt;
+    if (P.ringNext <= 0) { P.ringNext = 2.6; SFX.telefone(PHONE_ROOMS[G.room] ? 1 : 0.35); }
+    if (P.ringT <= 0) {
+      P.missed.push(P.ring); P.ring = null;
+      $('sg-switch').classList.remove('ringing');
+      swLine().textContent = '— chamada perdida. tira um fone do gancho pra falar com a central —';
+    }
+  }
+  async function phoneAnswer() {
+    const P = G.phone;
+    if (G.time < G.lineMuteUntil) { caption('Você tira o fone do gancho. Silêncio. A linha tá muda.'); return; }
+    G.mode = 'phone'; P.live = true; keys.clear(); walkTo = null;
+    $('sg-switch').classList.remove('ringing');
+    $('sg-switch').classList.add('live');
+    plugPin(G.room);
+    caption('Você tira o fone do gancho. (a conversa é na mesa da Central)', 2600);
+    let first;
+    if (P.ring) { first = CALLS[P.ring]; P.ring = null; }
+    else if (P.missed.length) { const id = P.missed.shift(); first = ['Ah, agora tu atende. Eu liguei faz pouco.', ...CALLS[id]]; }
+    else first = [GREET[(Math.random() * GREET.length) | 0]];
+    await phoneLines(first);
+    if (P.live) showTopics();
+  }
+  function showTopics() {
+    const box = $('sg-phone-opts');
+    if (!box || !G.phone.live) return;
+    // assunto novo vem primeiro; o que já foi perguntado continua aí (apagadinho) pra ouvir de novo
+    const avail = TOPICS.filter((t) => !t.when || t.when());
+    const fresh = avail.filter((t) => !G.phone.asked.has(t.id)); const seen = avail.filter((t) => G.phone.asked.has(t.id));
+    const opts = [...fresh.map((t) => ({ id: t.id, label: t.label })), ...seen.map((t) => ({ id: t.id, label: t.label, seen: true })), { id: 'xingar', label: 'Xingar e bater o fone' }, { id: 'tchau', label: 'Desligar' }];
+    box.innerHTML = opts.map((o, i) => `<button type="button" class="sg-popt ${o.id === 'tchau' ? 'ghost' : ''} ${o.seen ? 'seen' : ''}" data-t="${o.id}"><b>${i + 1}</b> ${o.label}${o.seen ? ' <small>(de novo)</small>' : ''}</button>`).join('');
+    box.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => pickTopic(b.dataset.t)));
+  }
+  async function pickTopic(id) {
+    const box = $('sg-phone-opts');
+    if (box) box.innerHTML = '';
+    if (id === 'tchau') { await typeLine(['Tá bom. Qualquer coisa, tira do gancho.', 'Vai com Deus, guri.'][(Math.random() * 2) | 0]); return hangUp(1200); }
+    if (id === 'xingar') {
+      G.lineMuteUntil = G.time + 120;
+      await typeLine('...');
+      SFX.trancada();
+      caption('Você xingou e bateu o fone no gancho. A linha ficou muda.', 3200);
+      return hangUp(400);
+    }
+    const t = TOPICS.find((x) => x.id === id);
+    if (!t) return;
+    const again = G.phone.asked.has(id);
+    G.phone.asked.add(id);
+    await phoneLines(again ? [['De novo? Tá bom, guri, presta atenção.', 'Tu não anota nada, né? Escuta.', 'Pela segunda vez, então.'][(Math.random() * 3) | 0], ...t.lines] : t.lines);
+    if (G.phone.live) showTopics();
+  }
+  function hangUp(delay = 0) {
+    setTimeout(() => {
+      if (!alive) return;
+      G.phone.live = false;
+      $('sg-switch').classList.remove('live');
+      const box = $('sg-phone-opts'); if (box) box.innerHTML = '';
+      plugPin(null, false);
+      swLine().textContent = '— linha livre —';
+      if (G.mode === 'phone') G.mode = 'hotel';
+    }, delay);
+  }
+  // quando é urgente ela entra na linha sozinha, sem você atender (o jogo continua)
+  async function breakIn(lines) {
+    plugPin(PHONE_ROOMS[G.room] ? G.room : 'lobby');
+    $('sg-switch').classList.add('urgent');
+    SFX.telefone(1);
+    await new Promise((r) => setTimeout(r, 900));
+    await phoneLines(lines, { interactive: false });
+    $('sg-switch').classList.remove('urgent');
+    if (!G.phone.live) plugPin(null, false);
   }
 
   // ------------------------------------------------------------------ MODAIS
@@ -484,7 +663,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     return `<div class="sg-sheet"><div class="sg-sheet-h">FOLHA ${String(f.n).padStart(2, '0')}</div>${lines.join('')}</div>`;
   }
   function openPasta(tab = null) {
-    if (!G.flags.pasta) { caption('você ainda não pegou a pasta do caseiro.'); return; }
+    if (!G.flags.pasta) { caption('Você ainda não pegou a pasta do caseiro. Ela tá no balcão da recepção.'); return; }
     const has = (n) => G.folhas.find((f) => f.n === n);
     const first = tab ?? (G.folhas.length ? G.folhas[G.folhas.length - 1].n : 'mapa');
     const m = modal(`
@@ -531,30 +710,55 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   function snapshot() {
     return { room: G.room, px: G.px, pz: G.pz, yaw: G.yaw, fitas: G.fitas, taken: new Set(G.taken), flags: { ...G.flags }, time: G.time };
   }
+  // a máquina: primeiro você decide (registrar ou sair); a folha sai devagar, tecla por tecla, e só fecha quando você guardar
+  function typewriterMenu(which) {
+    if (G.fitas <= 0) {
+      talk('MÁQUINA DE ESCREVER', 'Uma máquina de escrever velha, com uma folha em branco presa no rolo. A fita acabou. Deve ter fita espalhada pelo hotel.', [], () => {});
+      return;
+    }
+    talk('MÁQUINA DE ESCREVER', `Uma máquina de escrever velha, com uma folha em branco presa no rolo. Registrar o serviço guarda o seu progresso, mas gasta uma fita. (fitas: ${G.fitas})`, ['Registrar o serviço (gasta 1 fita)', 'Abrir a pasta'], (i) => {
+      if (i === 0) { closeModal(); typewriterSave(which); }
+      if (i === 1) { closeModal(); openPasta(); }
+    });
+  }
   async function typewriterSave(which) {
-    if (G.fitas <= 0) { caption('a máquina tá sem fita.'); return; }
+    if (G.fitas <= 0) return;
     G.fitas -= 1; G.saves += 1;
     const printed = G.folhas.filter((f) => f.n >= 6 && f.n <= 10).length;
     const n = printed < 5 ? 6 + printed : 11;
     const f = n === 11 ? { n: 11 } : { n, err: (Math.random() * 12) | 0 };
     if (!G.folhas.find((x) => x.n === n)) G.folhas.push(f);
     if (G.folhas.filter((x) => x.n <= 10).length >= 10) G.flags.folhas_10 = true;
-    const m = modal(`<div class="sg-typing"><div class="sg-paper" id="sg-paper">${sheetHtml(f)}</div></div>`, 'typing');
-    const lines = m.querySelectorAll('.sg-sheet-l');
-    lines.forEach((l) => { l.style.visibility = 'hidden'; });
-    for (let i = 0; i < lines.length; i++) {
-      if (!alive) return;
-      lines[i].style.visibility = 'visible';
-      for (let k = 0; k < 5; k++) setTimeout(() => SFX.tecla(), k * 38);
-      await new Promise((r) => setTimeout(r, 170));
-      if (i % 4 === 3) SFX.sino();
-    }
-    SFX.folha();
-    await new Promise((r) => setTimeout(r, 900));
-    closeModal();
     G.lastSave = snapshot();
     persist();
-    caption(n === 11 ? 'a máquina datilografou uma linha só.' : `FOLHA ${String(n).padStart(2, '0')} foi pra pasta.`);
+    const m = modal(`<div class="sg-typing"><div class="sg-paper" id="sg-paper">${sheetHtml(f)}</div><div class="sg-type-bar"><button type="button" class="sg-opt ghost" id="sg-type-skip">pular ▸▸</button><button type="button" class="sg-opt" id="sg-type-done" hidden>▸ guardar a folha na pasta</button></div></div>`, 'typing');
+    const lines = [...m.querySelectorAll('.sg-sheet-h, .sg-sheet-l')];
+    const texts = lines.map((l) => l.textContent);
+    lines.forEach((l) => { l.textContent = ''; });
+    let skip = false;
+    $('sg-type-skip').addEventListener('click', () => { skip = true; });
+    for (let i = 0; i < lines.length; i++) {
+      if (!alive) return;
+      const t = texts[i];
+      for (let c = 0; c < t.length; c++) {
+        if (skip) break;
+        lines[i].textContent += t[c];
+        if (t[c] !== ' ') SFX.tecla();
+        await new Promise((r) => setTimeout(r, i === 0 ? 90 : 30 + Math.random() * 14));
+      }
+      lines[i].textContent = t;
+      if (!skip) { SFX.sino(); await new Promise((r) => setTimeout(r, 420)); }
+    }
+    SFX.folha();
+    $('sg-type-skip').hidden = true;
+    const done = $('sg-type-done'); done.hidden = false;
+    await new Promise((r) => {
+      const kd = (e) => { if (e.key === 'Enter' || e.key === 'Escape' || e.key.toLowerCase() === 'e') { window.removeEventListener('keydown', kd); r(); } };
+      window.addEventListener('keydown', kd);
+      done.addEventListener('click', () => { window.removeEventListener('keydown', kd); r(); });
+    });
+    closeModal();
+    caption(n === 11 ? 'A máquina bateu uma linha só. Não foi você que escreveu.' : `A FOLHA ${String(n).padStart(2, '0')} foi pra pasta.`, 3200);
     void which;
     afterSave();
   }
@@ -562,8 +766,8 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     if (G.saves === 2 && !G.flags.baile) {
       G.flags.baile = true;
       startWaltz();
-      setTimeout(() => alive && setOperatorRemark('quem ligou a vitrola. eu não liguei vitrola nenhuma.', { priority: 'action' }), 1800);
-      call('baile', 'tem gente dançando aí? eu tô ouvindo orquestra pela linha. aí não tem orquestra.');
+      setTimeout(() => alive && say('quem ligou a vitrola. eu não liguei vitrola nenhuma.', { priority: 'action' }), 1800);
+      ring('baile');
     }
     if (awake()) G.grad.speedMul = Math.min(0.24, (G.grad.speedMul || 0) + 0.08);
     if (G.saves >= 3 - (G.flags.gradim_provocado ? 1 : 0) && !awake()) setTimeout(() => alive && wakeGradim(), 2500);
@@ -577,13 +781,12 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     G.grad.state = 'acordando'; G.grad.wakeT = 10;
     G.grad.room = 'cozinha'; G.grad.x = 8.45; G.grad.z = 1.9; G.grad.yaw = -Math.PI / 2;
     startFlick(1.2);
-    if (G.room === 'cozinha') caption('a porta da câmara fria abriu. tem alguém saindo de lá. SAI DAÍ.', 4200);
-    else caption('lá embaixo, uma porta pesada abriu. alguém acordou.', 4200);
-    // a Iolanda avisa mesmo com a linha muda: é sério
-    SFX.telefone();
-    setTimeout(() => alive && iolanda('guri... a câmara fria abriu. tem gente andando no hotel. se ele te vir, corre ou se esconde: balcão do bar, cortina do salão, armário do quarto.', PHONE_ROOMS[G.room] ? G.room : 'lobby'), 1400);
+    if (G.room === 'cozinha') caption('A porta da câmara fria abriu. Tem alguém saindo lá de dentro. SAI DAÍ.', 4200);
+    else caption('Lá embaixo, uma porta pesada se abriu. Alguém acordou.', 4200);
+    // a Iolanda entra na linha sozinha, mesmo com a linha muda: é sério
+    setTimeout(() => alive && breakIn(['GURI. Escuta. A câmara fria abriu.', 'Tem alguém andando no hotel. Passo pesado, arrastando alguma coisa.', 'Se ele te vir, corre. Ou te esconde: atrás do balcão do bar, na cortina do salão, dentro do armário do quarto.']), 1200);
     G.flags.acordou = true;
-    setTimeout(() => alive && setOperatorRemark(['mano.', 'MANO.', 'tem um cara de MACHADO andando aí.', 'quem botou um cara de machado no meu servidor?!', 'não fica parado, porra. CORRE.'], { priority: 'action', key: true }), 650);
+    setTimeout(() => alive && say(['mano.', 'MANO.', 'tem um cara de MACHADO andando aí.', 'quem botou um cara de machado no meu servidor?!', 'não fica parado, porra. CORRE.'], { priority: 'action', key: true }), 650);
   }
   function gradSpeed(chase) { return (chase ? 1.75 : 1.25) * (1 + (G.grad.speedMul || 0)); }
   function gradGoto(room) { G.grad.target = room; }
@@ -607,7 +810,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     g.grace = Math.max(0, (g.grace || 0) - dt);
     const sameRoom = g.room === G.room;
     const seesPlayer = sameRoom && !G.hidden && g.grace <= 0;
-    if (seesPlayer && !G.flags.dicaFuga) { G.flags.dicaFuga = true; caption('ele te viu. CORRE (Shift) ou se esconde (E): balcão do bar, cortina do salão, armário do quarto.', 5200); }
+    if (seesPlayer && !G.flags.dicaFuga) { G.flags.dicaFuga = true; caption('Ele te viu. CORRE (Shift) ou se esconde (E): balcão do bar, cortina do salão, armário do quarto.', 5200); }
     let tx = null; let tz = null; let chase = false;
     if (seesPlayer) {
       g.state = 'caca'; chase = true; tx = G.px; tz = G.pz; g.search = 0; g.followExit = null;
@@ -706,6 +909,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
       const floor = ROOMS[m.room].sound;
       const vol = same ? Math.max(0.15, 1 - Math.hypot(m.x - G.px, m.z - G.pz) / 12) : 0.25;
       const pan = same ? panFor(m.x, m.z) : 0;
+      G.flags.ouviuMoto = true;
       if (floor === 'taco') { SFX.rodaTaco(vol, pan); m.rollT = 0.17; }
       else if (floor === 'ladrilho') { SFX.rodaLadrilho(vol, pan); m.rollT = 0.12; }
       else m.rollT = 0.3;
@@ -729,26 +933,207 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     G.mode = 'caught';
     SFX.pego();
     const back = G.lastSave ? 'Você volta pro último registro que fez na máquina de escrever.' : 'Você ainda não registrou nada na máquina de escrever, então volta pra recepção.';
-    await deathScreen('O GRADIM TE PEGOU.', back, 'quando ouvir os passos pesados: corre (Shift) ou se esconde (E) no balcão do bar, na cortina do salão ou no armário do quarto. registrar na máquina guarda teu progresso.');
+    await deathScreen('O Gradim te pegou.', `${back} Dica: quando ouvir passo pesado, corre (Shift) ou se esconde (E) no balcão do bar, na cortina do salão ou no armário do quarto.`);
     if (!alive) return;
     restore();
-    fade.className = 'sg-fade';
-    fade.innerHTML = '';
     G.mode = 'hotel';
   }
-  // tela de quando ele te pega: diz o que aconteceu, pra onde você volta e uma dica; você continua quando quiser
-  async function deathScreen(title, where, tip) {
-    const fade = $('sg-fade');
-    fade.className = 'sg-fade white on';
-    fade.innerHTML = '';
+  // ------------------------------------------------------------------ MEDO (o batimento do caseiro = o perigo do momento)
+  G.fear = 0;
+  let beatT = 0;
+  function updateFear(dt) {
+    let target = 0.05;
+    const g = G.grad;
+    if (G.mode === 'maze' || G.mode === 'mazecaught') {
+      const M = G.maze;
+      if (M && M.gState !== 'espera' && M.gState !== 'congelado') { const d = Math.hypot(M.x - M.gx, M.y - M.gy); target = Math.max(0.3, Math.min(0.95, 1 - d / 12)); }
+    } else {
+      if (g && g.state === 'acordando') target = Math.max(target, 0.55);
+      else if (awake()) {
+        if (g.room === G.room) target = Math.max(target, G.hidden ? 0.6 : g.state === 'caca' ? 0.92 : 0.72);
+        else if (roomPath(g.room, G.room).length === 2) target = Math.max(target, 0.35);
+        else target = Math.max(target, 0.15);
+      }
+      if (G.moto && G.moto.room === G.room && G.moto.wait <= 0) target = Math.max(target, 0.3);
+      if (G.flickDark) target = Math.max(target, 0.25);
+      if (G.room === 'banheiro' && G.bath && !G.bath.open) target = Math.max(target, 0.15 + G.bath.fear * 0.85);
+    }
+    G.fear += (target - G.fear) * Math.min(1, dt * (target > G.fear ? 1.6 : 0.35));
+    // batimento que dá pra ouvir quando o medo passa da metade
+    const bpm = 68 + G.fear * 112;
+    beatT -= dt;
+    if (G.fear > 0.45 && beatT <= 0) { beatT = 60 / bpm; tone(62, 40, 0.12, { type: 'sine', vol: 0.08 + G.fear * 0.14 }); tone(55, 36, 0.12, { type: 'sine', vol: 0.06 + G.fear * 0.1, t: 0.16 }); }
+    const el = $('sg-fear');
+    if (el) {
+      const lvl = G.fear < 0.25 ? 'calmo' : G.fear < 0.5 ? 'inquieto' : G.fear < 0.75 ? 'com medo' : 'APAVORADO';
+      const txt = `${lvl} · ${Math.round(bpm)} bpm`;
+      if ($('sg-fear-txt').textContent !== txt) $('sg-fear-txt').textContent = txt;
+      $('sg-fear-bar').style.width = `${Math.round(G.fear * 100)}%`;
+      el.style.setProperty('--beat', `${(60 / bpm).toFixed(2)}s`);
+      el.dataset.lvl = lvl === 'calmo' ? '0' : lvl === 'inquieto' ? '1' : lvl === 'com medo' ? '2' : '3';
+    }
+    $('sg-screen').style.setProperty('--fear', G.fear.toFixed(3));
+  }
+
+  // ------------------------------------------------------------------ BANHEIRO: a porta tranca sozinha e só abre na gazua
+  // Quanto mais você demora, mais o medo sobe: música mais alta, luz piscando, parede sangrando, tela turva.
+  // Medo no máximo = morre de susto.
+  const BATH_LIMIT = 50;
+  function enterBath() {
+    G.bath = { t: 0, fear: 0, open: false, sweet: -70 + Math.random() * 140, pickA: 0, turn: 0, strain: 0, picks: 0, drips: [], flickT: 6 };
+    setTimeout(() => { if (alive && G.room === 'banheiro') { SFX.porta(); SFX.trancada(); caption('A porta bateu atrás de você. A maçaneta não gira.', 3400); } }, 700);
+    setTimeout(() => { if (alive && G.room === 'banheiro' && G.bath && !G.bath.open) caption('Tem um grampo de cabelo em cima da pia. A fechadura é velha.', 3600); }, 4600);
+    startSuspense();
+  }
+  function leaveBath() {
+    stopSuspense(1.5);
+    $('sg-screen').classList.remove('bath');
+  }
+  function updateBath(dt) {
+    if (!G.bath && G.room === 'banheiro' && G.mode === 'hotel') enterBath(); // continuou o jogo trancado no banheiro
+    const B = G.bath;
+    if (!B || B.open || G.room !== 'banheiro') return;
+    B.t += dt;
+    B.fear = Math.min(1, B.t / BATH_LIMIT);
+    $('sg-screen').classList.add('bath');
+    // a música sobe com o medo
+    if (suspense && actx) suspense.out.gain.setTargetAtTime(0.25 + B.fear * 1.1, actx.currentTime, 0.4);
+    // a luz começa a piscar cada vez mais
+    B.flickT -= dt;
+    if (B.fear > 0.25 && B.flickT <= 0) { startFlick(0.4 + B.fear * 1.4); B.flickT = 6 - B.fear * 5; }
+    // a parede sangra: escorridos que nascem no alto e descem
+    if (B.fear > 0.3 && B.drips.length < 10 + B.fear * 26 && Math.random() < dt * (0.6 + B.fear * 3)) B.drips.push({ x: Math.random(), y: 0, v: 0.02 + Math.random() * 0.05, w: 2 + Math.random() * 4 });
+    for (const d of B.drips) d.y = Math.min(1.1, d.y + d.v * dt * (0.5 + B.fear));
+    if (B.t >= BATH_LIMIT) bathDeath();
+  }
+  function drawBathFx(sx, sy) {
+    const B = G.bath;
+    if (!B || G.room !== 'banheiro' || B.open) return;
+    const W = over.width; const H = over.height;
+    octx.save();
+    // a parede sangrando: uma mancha no alto, um fio que afina descendo e a gota pesada na ponta
+    for (const d of B.drips) {
+      const x = d.x * W; const len = d.y * H * 0.92; const w = d.w * sx * 0.35;
+      octx.fillStyle = 'rgba(70,0,0,0.75)';
+      octx.beginPath(); octx.ellipse(x, 0, w * 3.2, w * 2.4 + len * 0.03, 0, 0, Math.PI * 2); octx.fill();
+      const gr = octx.createLinearGradient(0, 0, 0, len); gr.addColorStop(0, 'rgba(80,0,0,0.85)'); gr.addColorStop(1, 'rgba(130,8,8,0.55)');
+      octx.fillStyle = gr;
+      octx.beginPath(); octx.moveTo(x - w, 0); octx.quadraticCurveTo(x - w * 0.2, len * 0.5, x - w * 0.35, len); octx.lineTo(x + w * 0.35, len); octx.quadraticCurveTo(x + w * 0.2, len * 0.5, x + w, 0); octx.fill();
+      octx.fillStyle = 'rgba(140,10,10,0.8)';
+      octx.beginPath(); octx.ellipse(x, len, w * 0.8, w * 1.2, 0, 0, Math.PI * 2); octx.fill();
+    }
+    const v = octx.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, H * 0.8);
+    v.addColorStop(0, 'rgba(60,0,0,0)'); v.addColorStop(1, `rgba(70,0,0,${0.15 + B.fear * 0.6})`);
+    octx.fillStyle = v; octx.fillRect(0, 0, W, H);
+    octx.restore();
+    void sy;
+  }
+  // a gazua: posicione o grampo (mouse ou ←/→) e segure pra girar o miolo; perto do ponto certo ele gira mais
+  function openLockpick() {
+    const B = G.bath;
+    if (!B || B.open) return;
+    const m = modal(`<div class="sg-lock"><div class="sg-talk-name">FECHADURA VELHA</div><canvas id="sg-lockcv" width="320" height="320"></canvas><div class="sg-lock-help">mexa o mouse (ou ← →) pra posicionar o grampo · segure o clique (ou ESPAÇO) pra girar · quanto mais perto do ponto certo, mais o miolo gira · Esc solta</div></div>`, 'lock');
+    G.mode = 'lock';
+    const cv = m.querySelector('#sg-lockcv'); const g = cv.getContext('2d');
+    let holding = false; let last = performance.now(); let tick = 0;
+    const setA = (e) => { const r = cv.getBoundingClientRect(); const k = (e.clientX - r.left) / r.width; B.pickA = Math.max(-90, Math.min(90, (k - 0.5) * 200)); };
+    cv.addEventListener('pointermove', setA);
+    cv.addEventListener('pointerdown', (e) => { setA(e); holding = true; try { cv.setPointerCapture(e.pointerId); } catch {} });
+    cv.addEventListener('pointerup', () => { holding = false; });
+    const kd = (e) => { const k = e.key.toLowerCase(); if (k === ' ') { e.preventDefault(); holding = true; } if (k === 'arrowleft' || k === 'a') B.pickA = Math.max(-90, B.pickA - 4); if (k === 'arrowright' || k === 'd') B.pickA = Math.min(90, B.pickA + 4); if (k === 'escape') close(); };
+    const ku = (e) => { if (e.key === ' ') holding = false; };
+    window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+    function close() { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); if (G.mode === 'lock') { closeModal(); G.mode = 'hotel'; } }
+    const loop = () => {
+      if (!alive || G.mode !== 'lock' || !document.getElementById('sg-lockcv')) { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); return; }
+      const now = performance.now(); const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const tol = 7;
+      const off = Math.abs(B.pickA - B.sweet);
+      const allowed = off <= tol ? 90 : Math.max(0, 90 * (1 - (off - tol) / 45));
+      if (holding) {
+        if (B.turn < allowed) { B.turn = Math.min(allowed, B.turn + 110 * dt); tick += dt; if (tick > 0.08) { tick = 0; SFX.tecla(); } }
+        else if (allowed < 90) {
+          B.strain += dt;
+          if (B.strain > 1.3) { B.strain = 0; B.turn = 0; B.picks += 1; noise(0.08, { f: 4000, type: 'highpass', vol: 0.3 }); caption('O grampo entortou. Tem outro na pia.', 2200); }
+        }
+        if (B.turn >= 89.5) { solved(); return; }
+      } else { B.turn = Math.max(0, B.turn - 180 * dt); B.strain = Math.max(0, B.strain - dt * 2); }
+      // desenho: miolo da fechadura + grampo
+      const W = cv.width; const cx = W / 2; const cy = W / 2;
+      g.clearRect(0, 0, W, W);
+      g.fillStyle = '#2a2622'; g.beginPath(); g.arc(cx, cy, 130, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#8a7a5a'; g.beginPath(); g.arc(cx, cy, 118, 0, Math.PI * 2); g.fill();
+      g.save(); g.translate(cx, cy); g.rotate((B.turn * Math.PI) / 180 + (B.strain > 0 ? (Math.random() - 0.5) * 0.04 : 0));
+      g.fillStyle = '#b8a070'; g.beginPath(); g.arc(0, 0, 80, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#1a1614'; g.beginPath(); g.arc(0, -18, 16, 0, Math.PI * 2); g.fill(); g.fillRect(-7, -18, 14, 46);
+      g.restore();
+      // o grampo entra por baixo do buraco e mexe pros lados
+      g.save(); g.translate(cx, cy + 4); g.rotate((B.pickA * Math.PI) / 180 + Math.PI + (B.strain > 0 ? (Math.random() - 0.5) * 0.06 : 0));
+      g.strokeStyle = '#d8d8dc'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -150); g.stroke();
+      g.restore();
+      g.fillStyle = '#e8dcc0'; g.font = '14px "Special Elite", monospace'; g.textAlign = 'center';
+      g.fillText(B.picks ? `grampos entortados: ${B.picks}` : 'grampo de cabelo', cx, W - 10);
+      requestAnimationFrame(loop);
+    };
+    function solved() {
+      B.open = true;
+      window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
+      noise(0.1, { f: 600, vol: 0.4 }); tone(220, 160, 0.15, { type: 'square', vol: 0.08 });
+      closeModal(); G.mode = 'hotel';
+      leaveBath();
+      caption('Clac. A fechadura cedeu. A porta tá aberta.', 3000);
+    }
+    loop();
+  }
+  async function bathDeath() {
+    if (G.mode === 'dying') return;
+    G.mode = 'dying';
+    const m = $('sg-modal'); m.className = 'sg-modal'; m.innerHTML = '';
+    // o susto: um rosto no espelho, grito e o coração parando
+    const js = document.createElement('div');
+    js.className = 'sg-jump';
+    js.innerHTML = '<canvas width="160" height="120"></canvas>';
+    $('sg-screen').appendChild(js);
+    const g = js.querySelector('canvas').getContext('2d');
+    g.fillStyle = '#0a0606'; g.fillRect(0, 0, 160, 120);
+    g.fillStyle = '#c8bcb0'; g.beginPath(); g.ellipse(80, 62, 40, 52, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#000'; g.beginPath(); g.ellipse(64, 50, 9, 12, 0, 0, Math.PI * 2); g.ellipse(96, 50, 9, 12, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(80, 92, 13, 18, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#6a0000'; g.fillRect(62, 60, 3, 22); g.fillRect(95, 60, 3, 26);
+    stopSuspense(0.05);
+    noise(0.9, { f: 2600, type: 'bandpass', vol: 0.9, q: 0.6 }); tone(900, 300, 0.9, { type: 'sawtooth', vol: 0.3 }); tone(1300, 500, 0.8, { type: 'square', vol: 0.12 });
+    await new Promise((r) => setTimeout(r, 750));
+    js.remove();
+    // infarto: batimento disparado e a linha reta
+    for (let i = 0; i < 6; i++) tone(70, 40, 0.1, { type: 'sine', vol: 0.3, t: i * 0.18 });
+    tone(880, 880, 1.6, { type: 'sine', vol: 0.06, t: 1.2 });
     await new Promise((r) => setTimeout(r, 1300));
+    const back = G.lastSave ? 'Você volta pro último registro na máquina de escrever.' : 'Você ainda não registrou nada: volta pro começo, na recepção.';
+    await deathScreen('Morreu de susto, trancado no banheiro.', back);
     if (!alive) return;
-    fade.innerHTML = `<div class="sg-dead"><h2>${title}</h2><p>${where}</p><p class="tip">${tip}</p><button type="button" class="sg-tmenu" id="sg-dead-go">▸ CONTINUAR</button></div>`;
+    restore();
+    G.fear = 0.2;
+    G.mode = 'hotel';
+    say('morreu de medo dentro de um banheiro. que fim, hein.', { priority: 'action', key: true });
+  }
+
+  // ------------------------------------------------------------------ TELA DE MORTE (estilo "se fudeu")
+  async function deathScreen(cause, where) {
+    const scr = $('sg-screen');
+    scr.classList.add('wasted');
+    noise(1.4, { f: 180, type: 'lowpass', vol: 0.4 }); tone(70, 30, 1.6, { type: 'sine', vol: 0.35 });
+    await new Promise((r) => setTimeout(r, 1500));
+    if (!alive) return;
+    const fade = $('sg-fade');
+    fade.className = 'sg-fade wasted-on on';
+    fade.innerHTML = `<div class="sg-wasted"><div class="sg-wasted-t">SE FUDEU</div><div class="sg-wasted-c">${cause}</div><div class="sg-wasted-w">${where}</div><button type="button" class="sg-tmenu" id="sg-dead-go">▸ continuar</button></div>`;
+    tone(55, 50, 0.6, { type: 'sine', vol: 0.4 }); noise(0.3, { f: 120, type: 'lowpass', vol: 0.5 });
     await new Promise((resolve) => {
       const done = () => { window.removeEventListener('keydown', kd); resolve(); };
       const kd = (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'e') { e.preventDefault(); done(); } };
-      setTimeout(() => { window.addEventListener('keydown', kd); $('sg-dead-go')?.addEventListener('click', done); }, 700);
+      setTimeout(() => { window.addEventListener('keydown', kd); $('sg-dead-go')?.addEventListener('click', done); }, 900);
     });
+    scr.classList.remove('wasted', 'bath');
     fade.className = 'sg-fade';
     fade.innerHTML = '';
   }
@@ -768,17 +1153,22 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   function lockMsg(lock) {
     if (!lock) return null;
     const F = G.flags;
-    if (lock === 'loide_xingado' && F.loide_xingado) return 'trancada. do outro lado, o barulho de chave girando.';
-    if (lock === 'tias_xingadas' && F.tias_xingadas) return 'trancada. lá dentro, duas vozes rindo junto.';
-    if (lock === 'sem_chave_porao' && !F.chave_porao) return 'trancada. a fechadura do porão é das antigas.';
-    if (lock === 'fundos_bar' && !F.chave_fundos) return 'o portão dos fundos tá trancado com cadeado.';
-    if (lock === 'fundos_bar' && !awake()) return 'a neve trancou o portão por fora. ainda não.';
-    if (lock === 'alcapao' && !awake()) return 'o alçapão não cede. a neve tá pesada lá em cima.';
-    if (lock === 'banheiro_trancado' && G.time < G.bathroomLockUntil) return 'a porta do banheiro não abre.';
+    if (lock === 'loide_xingado' && F.loide_xingado) return 'Trancada. Do outro lado, alguém girando a chave.';
+    if (lock === 'tias_xingadas' && F.tias_xingadas) return 'Trancada. Lá dentro, duas risadas iguais.';
+    if (lock === 'sem_chave_porao' && !F.chave_porao) return 'Trancada. Fechadura antiga, de chave grande.';
+    if (lock === 'fundos_bar' && !F.chave_fundos) return 'O portão dos fundos tá preso com um cadeado.';
+    if (lock === 'fundos_bar' && !awake()) return 'A neve acumulou do lado de fora. O portão não cede. Ainda não.';
+    if (lock === 'alcapao' && !awake()) return 'O alçapão não cede. Tem neve demais em cima.';
+    if (lock === 'banheiro_trancado' && G.bath && !G.bath.open) return 'A porta tá trancada. (E na fechadura pra tentar abrir)';
     return null;
   }
   let pushBack = 0;
   function tryExits() {
+    // recém-chegado: a porta de onde veio só vale de novo depois de andar um pouco (nada de voltar sem querer)
+    if (!G.exitArmed) {
+      if (!G.spawnPt || Math.hypot(G.px - G.spawnPt[0], G.pz - G.spawnPt[1]) > 0.7) G.exitArmed = true;
+      else return;
+    }
     for (const e of R().exits) {
       if (!inRect(G.px, G.pz, e.rect)) continue;
       const msg = lockMsg(e.lock);
@@ -798,31 +1188,37 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     }
   }
   function enterRoom(id, spawn, from) {
-    SFX.porta();
+    G.mode = 'door';
+    walkTo = null; lockedDir = null;
     const fade = $('sg-fade');
     fade.className = 'sg-fade black on quick';
-    setTimeout(() => { if (alive) fade.className = 'sg-fade'; }, 260);
-    G.room = id;
-    [G.px, G.pz] = nearestFree(id, spawn[0], spawn[1]);
-    const r = ROOMS[id];
-    G.yaw = Math.atan2(r.w / 2 - G.px, r.d / 2 - G.pz);
-    G.hidden = null; walkTo = null; lockedDir = null;
-    onEnter(id, from);
+    fade.innerHTML = '<div class="sg-door"><i></i></div>';
+    SFX.porta();
+    setTimeout(() => {
+      if (!alive) return;
+      if (from === 'banheiro') leaveBath();
+      G.room = id;
+      [G.px, G.pz] = nearestFree(id, spawn[0], spawn[1]);
+      const r = ROOMS[id];
+      G.yaw = Math.atan2(r.w / 2 - G.px, r.d / 2 - G.pz);
+      G.hidden = null; walkTo = null; lockedDir = null; G.vel = 0;
+      G.spawnPt = [G.px, G.pz]; G.exitArmed = false; G.needRelease = true;
+      onEnter(id, from);
+      fade.className = 'sg-fade'; fade.innerHTML = '';
+      if (G.mode === 'door') G.mode = 'hotel';
+    }, 900);
   }
   function onEnter(id) {
     if (G.moto && G.moto.room === id) startFlick(2);
     if (id === 'corredor' && !G.corridorFirst) {
       G.corridorFirst = 1;
-      call('moto', 'bah, essa motoquinha de novo. escuta o chão, guri. o chão conta.');
+      ring('moto');
       // a motoquinha passa em até 15s (roteirizado)
       setTimeout(() => { if (alive && G.mode !== 'maze') { G.moto.wait = 0; G.moto.idx = MOTO_ROUTE.indexOf('corredor'); nextMotoRoom('corredor', 'lobby'); } }, 6000);
     }
-    if (id === 'banheiro') {
-      G.bathroomLockUntil = G.time + 12 + Math.random() * 12;
-      setTimeout(() => { if (alive && G.room === 'banheiro') { SFX.porta(); caption('a porta bateu sozinha.'); } }, 700);
-    }
-    if (id === 'porao' && awake()) call('fundos', 'guri, sai pelos fundos. não olha o salão.');
-    if (id === 'salao' && G.flags.baile) caption('o salão está aceso. ninguém dançando.', 3000);
+    if (id === 'banheiro') enterBath();
+    if (id === 'porao' && awake()) ring('fundos');
+    if (id === 'salao' && G.flags.baile) caption('As luzes do salão estão acesas. A pista tá vazia, mas a valsa continua.', 3400);
   }
 
   // ------------------------------------------------------------------ INTERAÇÕES
@@ -837,78 +1233,74 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   function interact(s) {
     if (!s) return;
     const F = G.flags;
-    if (G.hidden) { G.hidden = null; caption('você sai do esconderijo.'); return; }
-    if (s.hide) { G.hidden = s; caption('você se esconde. (E pra sair)'); return; }
-    if (s.item === 'fita') { G.taken.add(s.id); G.fitas += 1; caption('uma fita de máquina de escrever. ainda tem tinta.'); SFX.folha(); return; }
-    if (s.item === 'chave_porao') { G.taken.add(s.id); F.chave_porao = true; caption('uma chave de ferro pesada, com uma etiqueta: PORÃO.'); return; }
+    if (G.hidden) { G.hidden = null; caption('Você sai do esconderijo, devagar.'); return; }
+    if (s.hide) { G.hidden = s; caption('Você se esconde e prende a respiração. (E pra sair)'); return; }
+    if (s.item === 'fita') { G.taken.add(s.id); G.fitas += 1; caption('Uma fita de máquina de escrever, ainda na embalagem.'); SFX.folha(); return; }
+    if (s.item === 'chave_porao') { G.taken.add(s.id); F.chave_porao = true; caption('Uma chave de ferro, pesada, presa num cordão. Na etiqueta: PORÃO.'); return; }
     const id = s.id;
-    if (id.startsWith('maquina')) return typewriterSave(id);
-    if (id.startsWith('telefone')) return phoneMenu();
-    if (id === 'pasta') { G.taken.add('pasta'); F.pasta = true; G.folhas.push({ n: 1, err: 3 }, { n: 2, err: 7 }, { n: 3, err: 1 }, { n: 4, err: 10 }, { n: 5, err: 5 }); caption('a pasta do caseiro anterior. dez divisórias de latão, cinco vazias. (Tab abre)', 3600); setTimeout(() => alive && call('primeira', 'central, Iolanda falando. tá me ouvindo, guri? pois então. não dá corda pra essa máquina de escrever.'), 2500); return; }
+    if (id.startsWith('maquina')) return typewriterMenu(id);
+    if (id.startsWith('telefone')) return phoneAnswer();
+    if (id === 'fechadura') return openLockpick();
+    if (id === 'bonecas') return dolls();
+    if (id === 'pasta') { G.taken.add('pasta'); F.pasta = true; G.folhas.push({ n: 1, err: 3 }, { n: 2, err: 7 }, { n: 3, err: 1 }, { n: 4, err: 10 }, { n: 5, err: 5 }); caption('A pasta do caseiro anterior: dez divisórias de latão, só cinco com folha. Na capa, a lápis, um "G". (Tab abre)', 4200); setTimeout(() => alive && ring('primeira'), 5000); return; }
     if (id === 'livro') return guestBook();
     if (id === 'foto') return photoZoom(false);
-    if (id === 'chaves') { caption('o quadro de chaves. todas no lugar. um gancho sem número, vazio.'); return; }
+    if (id === 'chaves') { caption('O quadro de chaves. Todas no lugar. Só um gancho tá vazio, e esse não tem número embaixo.'); return; }
     if (id === 'loide') return talkLoide();
     if (id === 'tias') return talkTias();
     if (id === 'vigia') return talkVigia();
-    if (id === 'porta_sem_numero') { caption('a porta não abre. a moldura do número tá vazia.'); SFX.trancada(); return; }
-    if (id === 'porta_trancada') { caption('trancada.'); SFX.trancada(); return; }
+    if (id === 'porta_sem_numero') { caption('Não abre. Arrancaram a plaquinha do número e só sobrou a moldura de latão.'); SFX.trancada(); return; }
+    if (id === 'porta_trancada') { caption('Trancada.'); SFX.trancada(); return; }
     if (id === 'espelho_banheiro') return mirrorGlimpse();
-    if (id === 'cortina') { caption('você não abre.'); return; }
+    if (id === 'cortina') { caption('A cortina do box tá fechada. Você decide que não precisa saber o que tem atrás.', 3200); return; }
     if (id === 'diario') return diary();
-    if (id === 'caldeira') { caption('a caldeira ronca. o ponteiro tá no vermelho faz tempo.'); return; }
-    if (id === 'portao_bar') { caption(lockMsg('fundos_bar') || 'o portão dos fundos. dá pro jardim.'); return; }
-  }
-  function phoneMenu() {
-    if (G.time < G.lineMuteUntil) { caption('a linha tá muda.'); return; }
-    SFX.chiado();
-    const ramal = G.room;
-    iolanda('central, Iolanda falando.', ramal);
-    talk('CENTRAL — DONA IOLANDA', '"central, Iolanda falando."', ['Pedir socorro', 'Perguntar do hotel', 'Perguntar quem é ela', 'Xingar e bater o fone'], (i) => {
-      const lines = [
-        'a serra tá fechada, guri. até setembro. eu fico na linha.',
-        'teve baile, teve orquestra, e a central recebeu uma ligação daí às onze e cinquenta e nove. ninguém falou nada. só música.',
-        'telefonista, ué. alguém tem que ligar as pessoas.',
-      ];
-      if (i === 3) { G.lineMuteUntil = G.time + 120; closeModal(); caption('você bate o fone no gancho. a linha ficou muda.'); SFX.trancada(); return; }
-      iolanda(lines[i], ramal);
-      $('sg-modal').querySelector('.sg-talk-line').textContent = `"${lines[i]}"`;
-    });
+    if (id === 'caldeira') { caption('A caldeira ronca baixinho. O ponteiro tá no vermelho faz tempo, e ela não explode. Ainda.', 3400); return; }
+    if (id === 'portao_bar') { caption(lockMsg('fundos_bar') || 'O portão dos fundos. Dá pro jardim de inverno.'); return; }
   }
   function talkLoide() {
     const F = G.flags;
-    talk('SEU LÓIDE, O BARMAN', '"o senhor demorou, seu Zé. a casa guardou seu lugar."', ['Aceitar a bebida', 'Recusar', 'Pedir fiado', 'Perguntar do Gradim', 'Provocar ("tu é garçom de defunto?")', 'Xingar'], (i) => {
-      const line = $('sg-modal').querySelector('.sg-talk-line');
-      if (i === 0) { if (!F.bebeu) { F.bebeu = true; F.chave_fundos = true; startWaltz(); musicGain.gain.value = Math.max(musicGain.gain.value, 0.25); } line.textContent = '"à casa." (ele empurra o copo e, junto, uma chave pequena: PORTÃO DOS FUNDOS.)'; }
-      if (i === 1) line.textContent = '"o senhor que sabe."';
-      if (i === 2) { F.fiado = true; line.textContent = '"pode deixar, eu anoto." (ele escreve alguma coisa num caderno e sorri.)'; }
-      if (i === 3) line.textContent = '"trabalhador. trabalhador DEMAIS."';
-      if (i === 4) { F.loide_sumiu = true; closeModal(); startFlick(1); caption('o sorriso dele aumentou. a luz piscou. o bar tá vazio.', 3400); }
-      if (i === 5) { F.loide_xingado = true; closeModal(); startFlick(1); caption('o rosto dele não mudou. só as luzes. o bar e o salão trancaram.', 3600); }
+    const opts = [
+      { l: 'Aceitar uma bebida', r: () => { if (!F.bebeu) { F.bebeu = true; F.chave_fundos = true; startWaltz(); musicGain.gain.value = Math.max(musicGain.gain.value, 0.25); return '"À casa." Ele empurra o copo pelo balcão. Embaixo do copo tem uma chave pequena, com etiqueta: PORTÃO DOS FUNDOS.'; } return '"Mais uma? Por conta da casa, sempre."'; } },
+      { l: 'Recusar', r: () => '"Como o senhor preferir. Tempo a gente tem."' },
+      { l: 'Pedir pra anotar na conta', r: () => { F.fiado = true; return '"Mas é claro. Fica tudo anotado." Ele escreve alguma coisa num caderno de capa preta e sorri pra você.'; } },
+      { l: 'Perguntar do caseiro anterior', r: () => '"O seu Gradim? Trabalhador. Trabalhador demais. Nunca tirou uma folga."' },
+      { l: 'Perguntar quem mais tá no hotel', r: () => '"Só os de sempre, meu senhor. Os de sempre nunca vão embora."' },
+      { l: 'Provocar ("tu é garçom de defunto?")', r: () => { F.loide_sumiu = true; closeModal(); startFlick(1); caption('O sorriso dele cresceu. A luz piscou. O bar tá vazio.', 3400); return null; } },
+      { l: 'Xingar', r: () => { F.loide_xingado = true; closeModal(); startFlick(1); caption('O rosto dele não mudou. Só as luzes. Você ouviu as portas do bar e do salão trancando.', 3800); return null; } },
+    ];
+    talk('SEU LÓIDE, O BARMAN', '"Boa noite, seu Zé. Que bom que o senhor chegou. A casa estava guardando o seu lugar."', opts.map((o) => o.l), (i) => {
+      const r = opts[i].r();
+      if (r) $('sg-modal').querySelector('.sg-talk-line').textContent = r;
     });
   }
   function talkTias() {
     const F = G.flags;
+    F.viuTias = true;
     const eco = F.tias_eco;
-    talk('DALVA E DIRCE', eco ? '"vem jogar com a gente, moço." ... "vem jogar com a gente, moço."' : '"vem jogar com a gente, moço. pra sempre. pra sempre."', ['Jogar uma rodada', 'Perguntar do quarto do 2º andar', 'Provocar ("vocês são duas ou é uma com eco?")', 'Xingar'], (i) => {
-      const line = $('sg-modal').querySelector('.sg-talk-line');
-      if (i === 0) { closeModal(); bingo(); }
-      if (i === 1) line.textContent = '"a gente não sobe lá. a gente desce de lá."';
-      if (i === 2) { F.tias_eco = true; line.textContent = '"..." (uma fala, a outra repete um segundo depois. pra sempre.)'; }
-      if (i === 3) { F.tias_xingadas = true; closeModal(); caption('as duas se viraram ao mesmo tempo. a sala do bingo trancou com você do lado de fora.', 3600); enterRoom('salao', [13.1, 2.4], 'bingo'); }
+    const hello = eco ? '"Vem jogar com a gente, moço." ... ... "Vem jogar com a gente, moço."' : 'DALVA: "Moço! Vem jogar com a gente." DIRCE: "Vem jogar com a gente, moço."';
+    const opts = [
+      { l: 'Jogar uma rodada', r: () => { closeModal(); bingo(); return null; } },
+      { l: 'Perguntar quem são elas', r: () => 'DALVA: "Eu sou a Dalva." DIRCE: "E eu sou a Dirce." DALVA: "A gente veio pro baile." DIRCE: "E ficou."' },
+      { l: 'Perguntar do segundo andar', r: () => 'DALVA: "A gente não sobe lá, moço." DIRCE: "A gente desce de lá."' },
+      { l: 'Provocar ("vocês são duas ou é uma com eco?")', r: () => { F.tias_eco = true; return '(Elas param de falar juntas. Uma fala. A outra repete, um segundo depois.)'; } },
+      { l: 'Xingar', r: () => { F.tias_xingadas = true; closeModal(); caption('As duas viraram a cabeça ao mesmo tempo. Quando você piscou, já estava do lado de fora, com a porta trancada.', 4200); enterRoom('salao', [13.1, 2.4], 'bingo'); return null; } },
+    ];
+    talk('DALVA E DIRCE', hello, opts.map((o) => o.l), (i) => {
+      const r = opts[i].r();
+      if (r) $('sg-modal').querySelector('.sg-talk-line').textContent = r;
     });
     // o número que não tem na cartela (só som + legenda)
     setTimeout(() => {
       if (!alive) return;
       for (const [k, f] of [[0, 392], [1, 330], [2, 494]]) { tone(f, f * 0.98, 0.35, { type: 'triangle', vol: 0.06, t: k * 0.5 }); tone(f * 1.01, f, 0.35, { type: 'triangle', vol: 0.05, t: k * 0.5 + 0.015 }); }
-      caption('[as duas cantam um número que não tem na cartela]', 2600);
+      caption('[as duas cantam, juntas, um número que não existe na cartela]', 2800);
     }, 1500);
   }
   function bingo() {
     let t = 20; let marked = new Set(); const called = [];
     const card = () => Array.from({ length: 9 }, () => 1 + ((Math.random() * 75) | 0));
     let nums = card();
-    const m = modal(`<div class="sg-bingo"><div class="sg-talk-name">BINGO DAS TIAS — <span id="sg-bt">20</span>s</div><div class="sg-bingo-called" id="sg-bc"></div><div class="sg-bingo-card" id="sg-bcard"></div></div>`, 'bingo');
+    const m = modal(`<div class="sg-bingo"><div class="sg-talk-name">BINGO DAS IRMÃS MOURA — <span id="sg-bt">20</span>s</div><div class="sg-bingo-called" id="sg-bc"></div><div class="sg-bingo-card" id="sg-bcard"></div></div>`, 'bingo');
     const draw = () => {
       $('sg-bcard').innerHTML = nums.map((n, i) => `<button type="button" class="sg-bnum ${marked.has(i) ? 'on' : ''}" data-i="${i}">${n}</button>`).join('');
       $('sg-bcard').querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => { marked.add(Number(b.dataset.i)); draw(); }));
@@ -924,40 +1316,56 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
       if (t <= 0) {
         clearInterval(iv);
         G.flags.dedal = true;
-        m.querySelector('.sg-bingo').innerHTML = '<div class="sg-talk-line">"ai, que pena, moço. quase. toma, de lembrança." (um dedal de prata.)</div><button type="button" class="sg-opt" id="sg-bok">ok</button>';
+        m.querySelector('.sg-bingo').innerHTML = '<div class="sg-talk-line">DALVA: "Ai, que pena, moço. Quase." DIRCE: "Quase." A Dalva põe um dedal de prata na sua mão. "Pra próxima rodada."</div><button type="button" class="sg-opt" id="sg-bok">ok</button>';
         $('sg-bok').addEventListener('click', closeModal);
       }
     }, 1000);
   }
   function talkVigia() {
-    if (awake()) { caption('a câmara fria tá aberta. e vazia.'); return; }
+    if (awake()) { caption('A porta da câmara fria tá escancarada. Lá dentro, só gelo e uma cadeira vazia.'); return; }
     SFX.vigia();
-    talk('PELA VIGIA EMBAÇADA', '"eu só vim consertar a caldeira, rapaz. só isso."', ['Perguntar', 'Pedir conselho', 'Mentir ("o gerente mandou te soltar")', 'Provocar ("tu não deu conta do serviço")'], (i) => {
-      const line = $('sg-modal').querySelector('.sg-talk-line');
-      if (i === 0) line.textContent = '"a máquina pede folha. eu dei folha. ela pediu mais. ...a gente sempre foi o caseiro. tu só chegou atrasado."';
-      if (i === 1) line.textContent = '"o labirinto não perdoa quem anda pra frente."';
-      if (i === 2) line.textContent = '(ele ri. a risada fica no vidro.)';
-      if (i === 3) { G.flags.gradim_provocado = true; line.textContent = '(ele abre os olhos.)'; if (G.saves >= 2) setTimeout(() => alive && wakeGradim(), 1500); }
+    const opts = [
+      { l: 'Perguntar quem é ele', r: () => '"Gradim. Caseiro." (Uma pausa comprida.) "A gente sempre foi o caseiro, rapaz. Tu só chegou atrasado."' },
+      { l: 'Perguntar o que aconteceu', r: () => '"A máquina pedia folha. Eu dava folha. Uma por dia. Aí ela começou a pedir mais."' },
+      { l: 'Pedir um conselho', r: () => '"No jardim, não anda pra frente. Quem anda pra frente deixa rastro."' },
+      { l: 'Mentir ("o gerente mandou te soltar")', r: () => '(Ele ri. A risada embaça o vidro por dentro.)' },
+      { l: 'Provocar ("tu não deu conta do serviço")', r: () => { G.flags.gradim_provocado = true; if (G.saves >= 2) setTimeout(() => alive && wakeGradim(), 1500); return '(Ele abre os olhos.)'; } },
+    ];
+    talk('PELA VIGIA EMBAÇADA', '"Rapaz... eu só vim consertar a caldeira. Só isso."', opts.map((o) => o.l), (i) => {
+      $('sg-modal').querySelector('.sg-talk-line').textContent = opts[i].r();
     });
+  }
+  function dolls() {
+    const n = G.dollN || 0;
+    G.dollN = n + 1;
+    if (n === 0) caption('Duas bonecas de pano iguaizinhas, sentadas lado a lado no fim do corredor. Vestidinho azul, laço no cabelo. Parecem esperar alguém.', 4600);
+    else if (n === 1) {
+      [72, 76, 79, 76, 72].forEach((m, i) => tone(440 * Math.pow(2, (m - 69) / 12), 440 * Math.pow(2, (m - 69) / 12), 0.3, { type: 'sine', vol: 0.05, t: i * 0.28 }));
+      caption('Uma delas tem uma cordinha nas costas. Você puxa. "Vem brincar com a gente... pra sempre... pra sem—" A pilha acabou.', 5200);
+    } else if (n === 2) caption('Na etiqueta do pé: "GÊMEAS DE PANO. Vendidas só em par. Não separe as irmãs."', 4200);
+    else if (n === 3) { G.dollsTurned = true; caption('Você vira as duas de cara pra parede. Pronto. Bem melhor assim.', 3600); }
+    else caption(G.dollsTurned ? 'Elas continuam de cara pra parede. Por enquanto.' : 'Elas estão de frente pra você de novo. Você decide não perguntar.', 3600);
   }
   function guestBook() {
     const rows = [
       ['Família Bertolini', 'quarto 12', '27/12/1958'],
       ['Sr. e Sra. Fagundes', 'quarto 21', '28/12/1958'],
       ['Dalva e Dirce Moura', 'quarto 14', '29/12/1958'],
-      ['Orquestra Serrana (7)', 'anexo', '30/12/1958'],
+      ['Orquestra Serrana (7 músicos)', 'anexo', '30/12/1958'],
       ['Gradim', 'quarto do caseiro', '—'],
     ];
     if (G.flags.fiado) rows.push(['J. ......', 'quarto do caseiro', '31/12/1958']);
-    modal(`<div class="sg-sheet book"><div class="sg-sheet-h">LIVRO DE HÓSPEDES</div>${rows.map((r) => `<div class="sg-book-row"><span>${r[0]}</span><span>${r[1]}</span><span>${r[2]}</span></div>`).join('')}<button type="button" class="sg-opt ghost" id="sg-x">fechar</button></div>`, 'paper');
+    modal(`<div class="sg-sheet book"><div class="sg-sheet-h">LIVRO DE HÓSPEDES</div>${rows.map((r) => `<div class="sg-book-row"><span>${r[0]}</span><span>${r[1]}</span><span>${r[2]}</span></div>`).join('')}<div class="sg-hand">(depois de 31/12/1958, as páginas estão em branco.)</div><button type="button" class="sg-opt ghost" id="sg-x">fechar</button></div>`, 'paper');
     $('sg-x').addEventListener('click', closeModal);
   }
   function diary() {
     modal(`<div class="sg-sheet diary"><div class="sg-sheet-h">diário do Gradim</div>
-      <div class="sg-hand">dia 3 — a caldeira tá boa. o salão é que não dorme.</div>
-      <div class="sg-hand">dia 9 — a máquina pediu folha. eu dei folha.</div>
-      <div class="sg-hand">dia 14 — a máquina pediu mais.</div>
-      <div class="sg-hand">dia ?? — tem uma porta no 2º andar que não tem número. no espelho tem.</div>
+      <div class="sg-hand">dia 2 — caldeira boa, lenha pra um mês. o salão faz barulho de noite. deve ser o vento.</div>
+      <div class="sg-hand">dia 5 — achei o livro de hóspedes. o último réveillon foi em 58. depois disso, nada.</div>
+      <div class="sg-hand">dia 9 — bati uma folha na máquina da recepção, só pra testar. no outro dia tinha outra embaixo da minha. a mesma frase.</div>
+      <div class="sg-hand">dia 14 — ela pede folha. eu dou.</div>
+      <div class="sg-hand">dia ?? — a porta do 2º andar não tem número. no espelho do banheiro, tem.</div>
+      <div class="sg-hand">dia ?? — já tá quase na hora do baile.</div>
       <button type="button" class="sg-opt ghost" id="sg-x">fechar</button></div>`, 'paper');
     $('sg-x').addEventListener('click', closeModal);
   }
@@ -965,7 +1373,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     const cv = drawPhoto(withZe);
     const m = modal(`<div class="sg-photo ${withZe ? 'final' : ''}"><canvas width="128" height="64"></canvas>${withZe ? '' : '<button type="button" class="sg-opt ghost" id="sg-x">fechar</button>'}</div>`, 'photo');
     const pc = m.querySelector('canvas'); pc.width = cv.width; pc.height = cv.height; pc.getContext('2d').drawImage(cv, 0, 0);
-    if (!withZe) { $('sg-x').addEventListener('click', closeModal); caption('Baile de Inverno, 31.12.1958. na primeira fila, um espaço vazio.', 3200); }
+    if (!withZe) { $('sg-x').addEventListener('click', closeModal); caption('Baile de Inverno, 31.12.1958. Na primeira fila, um espaço vazio, como se faltasse alguém.', 3600); }
     return m;
   }
   function mirrorGlimpse() {
@@ -976,7 +1384,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     g.fillStyle = '#787c80'; g.fillRect(52, 18, 56, 24);
     g.fillStyle = '#2a1a14'; g.fillRect(66, 56, 8, 5); g.fillRect(86, 56, 8, 5); g.fillRect(70, 74, 20, 3);
     g.fillStyle = '#684228'; g.fillRect(40, 88, 80, 32);
-    setTimeout(() => { if (alive) { closeModal(); caption('no espelho, de relance: um homem cansado de gorro. você.', 3000); } }, 1300);
+    setTimeout(() => { if (alive) { closeModal(); caption('No espelho, por um segundo: um homem cansado, de gorro. Você.', 3200); } }, 1300);
   }
 
   // ------------------------------------------------------------------ ENTRADA DE CONTROLE
@@ -987,6 +1395,10 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     const k = e.key.toLowerCase();
     if (k === 'tab') { e.preventDefault(); if (G.mode === 'hotel') openPasta(); else if (G.mode === 'modal' && $('sg-modal').classList.contains('pasta')) closeModal(); return; }
     if (k === 'escape' && G.mode === 'modal' && !$('sg-modal').classList.contains('typing')) { closeModal(); return; }
+    if (G.mode === 'phone') {
+      if (k === 'escape') { pickTopic('tchau'); return; }
+      if (/^[1-9]$/.test(k)) { const b = document.querySelectorAll('#sg-phone-opts [data-t]')[Number(k) - 1]; if (b) b.click(); return; }
+    }
     if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
     audio();
     keys.add(k);
@@ -1029,6 +1441,8 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     if (keys.has('s') || keys.has('arrowdown')) iy -= 1;
     if (keys.has('d') || keys.has('arrowright')) ix += 1;
     if (keys.has('a') || keys.has('arrowleft')) ix -= 1;
+    // chegou num cômodo segurando a direção: precisa soltar e apertar de novo (igual RE)
+    if (G.needRelease) { if (ix || iy) { ix = 0; iy = 0; } else G.needRelease = false; }
     const sig = `${ix},${iy}`;
     const camKey = `${G.room}|${G.camIdx}`;
     let dir = null;
@@ -1103,6 +1517,12 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     if (G.room === 'bar' && !G.flags.loide_sumiu && !G.flags.loide_xingado && r.npc) drawActor(LOIDE, { ...idlePose(), armL: -0.5, armR: -0.5, elbowL: -0.9, elbowR: -0.9 }, r.npc.p[0], r.npc.p[1], 0, lights);
     if (G.room === 'salao' && G.flags.baile && !G.flags.loide_sumiu && !G.flags.loide_xingado) drawActor(LOIDE, { ...idlePose(), armR: -0.9, elbowR: -0.6 }, 7.5, 3.4, Math.PI * 0.8, lights);
     if (G.room === 'bingo' && !G.flags.tias_xingadas) { drawActor(TIA, {}, 2.3, 2.55, Math.PI / 2, lights); drawActor(TIA, {}, 4.9, 2.55, -Math.PI / 2, lights); }
+    // as duas bonecas no fim do corredor (se você vira elas pra parede, quando você volta elas estão de frente de novo)
+    if (G.room === 'corredor') {
+      if (G.dollsTurned && G.camIdx !== 2) G.dollsTurned = false;
+      const yaw = G.dollsTurned ? 0 : Math.PI;
+      drawActor(DOLL, {}, 1.6, 13.55, yaw, lights, 0.9); drawActor(DOLL, {}, 2.4, 13.55, yaw, lights, 0.9);
+    }
     // motoquinha
     if (G.moto && G.moto.room === G.room && G.moto.wait <= 0) drawActor(MOTO, {}, G.moto.x, G.moto.z, G.moto.yaw, lights);
     // Gradim
@@ -1124,7 +1544,8 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   function drawOverlay(dark) {
     const { sx, sy } = sizeOverlay();
     octx.clearRect(0, 0, over.width, over.height);
-    if (G.mode !== 'hotel' && G.mode !== 'modal') return;
+    if (!['hotel', 'modal', 'lock', 'phone', 'dying'].includes(G.mode)) return;
+    drawBathFx(sx, sy);
     // o espelho do 2º andar: só no pisca, só da câmera do meio
     const r = R();
     if (G.room === 'corredor' && G.camIdx === 1 && dark && r.mirror) {
@@ -1158,7 +1579,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
       if (s) {
         const p = project(curCam, [s.p[0], 1.2, s.p[1]]);
         if (p) {
-          const txt = `E · ${s.label}`;
+          const txt = `E · ${s.id.startsWith('telefone') && G.phone.ring ? 'Atender o telefone' : s.label}`;
           octx.font = `${Math.round(7 * sy)}px "Special Elite", monospace`;
           const tw = octx.measureText(txt).width;
           const x = Math.min(over.width - tw - 8, Math.max(4, p.x * sx - tw / 2)); const y = Math.max(14 * sy, p.y * sy);
@@ -1190,7 +1611,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     let ex = 1; let ey = 1;
     MAZE.forEach((row, y) => { const x = row.indexOf('E'); if (x >= 0) { ex = x; ey = y; } });
     G.maze = { x: ex + 0.5, y: ey + 0.5, face: [0, 1], prints: [], gx: ex + 0.5, gy: ey + 0.5, gState: 'espera', gT: 6, gIdx: 0, gPh: 0, distAcc: 0, jump: 0, gateT: 0, open: false, start: [ex + 0.5, ey + 0.5], t: 0 };
-    caption('o jardim de inverno. cerca viva até onde a lanterna alcança.', 3200);
+    caption('O jardim de inverno. Cerca viva até onde a vista alcança.', 3400);
   }
   function mazeTap(p, dbl) {
     const M = G.maze; if (!M) return;
@@ -1215,8 +1636,8 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   function mazeUse() {
     const M = G.maze; if (!M) return;
     if (cellAt(M.x + 1, M.y) === 'G' || cellAt(M.x, M.y) === 'G' || Math.hypot(M.x - 20.5, M.y - 19.5) < 1.6) {
-      if (M.gState !== 'congelado') { caption('o portão não abre. tem alguém vindo.'); SFX.trancada(); return; }
-      if (!M.open) { M.open = true; caption('o portão cedeu.'); SFX.porta(); setTimeout(() => alive && startEnd(), 1600); }
+      if (M.gState !== 'congelado') { caption('O portão não abre. E tem alguém vindo.'); SFX.trancada(); return; }
+      if (!M.open) { M.open = true; caption('O portão cedeu.'); SFX.porta(); setTimeout(() => alive && startEnd(), 1600); }
     }
   }
   function deadEndDepth(cx, cy) {
@@ -1232,7 +1653,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     const M = G.maze;
     SFX.pego();
     G.mode = 'mazecaught';
-    deathScreen('ELE SEGUIU SUAS PEGADAS.', 'Você volta pra entrada do labirinto.', 'ele anda em cima das tuas pegadas, uma por uma, até onde elas acabam. a pedra não marca pegada.').then(() => {
+    deathScreen('Ele seguiu as suas pegadas na neve.', 'Você volta pra entrada do labirinto. Ele anda em cima das suas pegadas, uma por uma, até onde elas acabam.').then(() => {
       if (!alive) return;
       Object.assign(M, { x: M.start[0], y: M.start[1], prints: [], gx: M.start[0], gy: M.start[1], gState: 'espera', gT: 6, gIdx: 0, sniff: null });
       G.mode = 'maze';
@@ -1278,7 +1699,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     // a neve cobre pegada velha (~90s)
     M.prints = M.prints.filter((p) => M.t - p.t < 90);
     // o Gradim segue a lista de pegadas, ponto por ponto
-    if (M.gState === 'espera') { M.gT -= dt; if (M.gT <= 0) { M.gState = 'trilha'; M.gIdx = 0; caption('passos pesados na neve, atrás de você.', 2600); } }
+    if (M.gState === 'espera') { M.gT -= dt; if (M.gT <= 0) { M.gState = 'trilha'; M.gIdx = 0; caption('Passos pesados na neve, atrás de você.', 2800); } }
     else if (M.gState === 'trilha' || M.gState === 'fareja') {
       const sp = (M.gState === 'trilha' ? 2.55 : 2.2) * dt;
       M.gPh += dt * 8;
@@ -1299,7 +1720,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
               const far = Math.hypot(M.x - M.gx, M.y - M.gy) > 2.5;
               if (far && deadEndDepth(Math.floor(cur.x), Math.floor(cur.y)) >= 3) {
                 M.gState = 'congelado'; M.frozenT = 0;
-                caption('os passos pararam. ele sentou no fim da trilha.', 3200);
+                caption('Os passos pararam. Ele sentou no fim da trilha, e a neve começou a cobrir.', 3600);
                 SFX.vigia();
               } else M.gState = 'fareja';
             }
@@ -1721,11 +2142,11 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     if (!alive) return;
     $('sg-logfeed').classList.add('sg-in');
     if (resumed) {
-      caption('você continua de onde parou.', 2600);
-      setOperatorRemark('voltou pro hotel? ...cê gosta de sofrer, né.', { priority: 'urgent' });
+      caption('Você continua de onde parou.', 2600);
+      say('voltou pro hotel? ...cê gosta de sofrer, né.', { priority: 'urgent' });
     } else {
-      setOperatorRemark(['pera.', 'por que tá tudo tremendo.', '...isso é jogo de PLAYSTATION 1?', 'alguém enfiou um jogo de locadora no meu servidor??', 'hotel na serra. nevando. no brasil.', 'e cê vai entrar sozinho, de noite, num hotel vazio, com um molho de chave na mão.', 'ótimo. maravilha. ninguém nunca morreu fazendo exatamente isso.'], { priority: 'urgent' });
-      setTimeout(() => alive && caption('a recepção. a pasta do caseiro anterior tá no balcão.', 3600), 2600);
+      say(['pera.', 'por que tá tudo tremendo.', '...isso é jogo de PLAYSTATION 1?', 'alguém enfiou um jogo de locadora no meu servidor??', 'hotel na serra. nevando. no brasil.', 'e cê vai entrar sozinho, de noite, num hotel vazio, com um molho de chave na mão.', 'ótimo. maravilha. ninguém nunca morreu fazendo exatamente isso.'], { priority: 'urgent' });
+      setTimeout(() => alive && caption('A recepção. Em cima do balcão, a pasta do caseiro anterior.', 3600), 2600);
     }
   }
   async function startEnd() {
@@ -1746,7 +2167,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     m.querySelector('.sg-photo').classList.add('zoom');
     await new Promise((r) => setTimeout(r, 4200));
     await new Promise((r) => setTimeout(r, 2000));
-    setOperatorRemark(['...', 'tá.', 'ele tava na foto o tempo todo.', 'eu não vou mais em hotel. nunca mais na vida.', 'nem em motel.'], { priority: 'action', key: true });
+    say(['...', 'tá.', 'ele tava na foto o tempo todo.', 'eu não vou mais em hotel. nunca mais na vida.', 'nem em motel.'], { priority: 'action', key: true });
     const box = document.createElement('div');
     box.className = 'sg-endbox';
     box.innerHTML = `<div class="sg-end-txt">Baile de Inverno — Hotel Serra Gelada — 31.12.1958.<br>Na primeira fila, sorrindo, de gorro: o caseiro.</div>
@@ -1768,11 +2189,13 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   function step(dt) {
     if (!curCam) curCam = getBg(G.room, pickCam()).cam;
     if (G.mode === 'intro') { if (G.introScene) G.introScene((performance.now() - (G.introT0 || 0)) / 1000); return; }
-    if (G.mode === 'hotel') {
+    if (G.mode === 'hotel' || G.mode === 'lock') {
       G.time += dt;
-      updatePlayer(dt);
+      if (G.mode === 'hotel') updatePlayer(dt);
       updateMoto(dt);
       updateGradim(dt);
+      updatePhone(dt);
+      updateBath(dt);
       if (!document.hidden && (keys.size || G.moving || walkTo)) G.lastActive = G.time;
       if (!document.hidden && G.time - (G.lastActive ?? -99) < 20) G.activeTime = (G.activeTime || 0) + dt;
       if (!awake() && G.flags.pasta && (G.activeTime || 0) >= 540) wakeGradim();
@@ -1781,10 +2204,14 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
         musicGain.gain.value += (near - musicGain.gain.value) * Math.min(1, dt * 2);
       }
       renderHotel(dt);
+      updateFear(dt);
+    } else if (G.mode === 'phone' || G.mode === 'dying' || G.mode === 'door') {
+      if (G.mode !== 'door') renderHotel(dt);
+      updateFear(dt);
     } else if (G.mode === 'modal' || G.mode === 'endview') {
       if (G.mode === 'endview') { renderHotel(dt); return; }
       if (G.prevMode === 'hotel') renderHotel(dt);
-    } else if (G.mode === 'maze') { updateMaze(dt); renderMaze(dt); }
+    } else if (G.mode === 'maze') { updateMaze(dt); renderMaze(dt); updateFear(dt); }
     else if (G.mode === 'mazecaught') renderMaze(dt);
     else if (G.mode === 'caught') renderHotel(dt);
     renderSide();

@@ -1039,3 +1039,300 @@ body.story-mode-3sg .operator-tag {
     opacity: 1;
   }
 }
+
+/* ------------------------------------------------------------------ telefone: tocando / atendido / ela entrando na linha */
+.sg-phone-opts {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+.sg-switch.live .sg-phone-opts:not(:empty) {
+  display: flex;
+}
+/* mesa embaixo da tela: as opções sobem por cima da tela do jogo (que fica parada no telefone), sem empurrar nada */
+.sg-main:not(.side) .sg-switch {
+  position: relative;
+}
+.sg-main:not(.side) .sg-phone-opts {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 4px);
+  z-index: 12;
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding: 8px;
+  background: rgba(26, 14, 6, 0.95);
+  border: 2px solid #6a4a28;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
+}
+.sg-popt {
+  font: inherit;
+  font-size: clamp(11px, 1.7dvh, 14px);
+  text-align: left;
+  color: #f0dcae;
+  background: #2a180a;
+  border: 1px solid #6a4a28;
+  padding: 4px 8px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.sg-popt b {
+  color: #c8a040;
+  margin-right: 4px;
+}
+.sg-popt:hover,
+.sg-popt:focus-visible {
+  background: #4a2c12;
+  border-color: #c8a040;
+  outline: none;
+}
+.sg-popt.ghost {
+  color: #a08060;
+}
+.sg-popt.seen {
+  color: #9a8466;
+  border-style: dashed;
+}
+.sg-popt small {
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+.sg-switch.ringing {
+  animation: sgRing 0.18s linear infinite alternate;
+}
+.sg-switch.ringing .sg-line {
+  color: #ffd070;
+  text-align: center;
+}
+@keyframes sgRing {
+  from { box-shadow: 0 0 0 2px rgba(255, 190, 70, 0.15), 0 20px 50px rgba(0, 0, 0, 0.7); translate: -1px 0; }
+  to { box-shadow: 0 0 22px 3px rgba(255, 190, 70, 0.55), 0 20px 50px rgba(0, 0, 0, 0.7); translate: 1px 0; }
+}
+.sg-main.side .sg-switch.ringing {
+  animation-name: sgRingSide;
+}
+@keyframes sgRingSide {
+  from { box-shadow: 0 0 0 2px rgba(255, 190, 70, 0.15); }
+  to { box-shadow: 0 0 22px 3px rgba(255, 190, 70, 0.55); }
+}
+.sg-switch.live .sg-line,
+.sg-switch.urgent .sg-line {
+  border-color: #c8a040;
+  cursor: pointer;
+}
+.sg-switch.urgent .sg-line {
+  color: #ffb0a0;
+  border-color: #c04020;
+}
+
+/* ------------------------------------------------------------------ medo (batimento do caseiro) */
+.sg-fear {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: #c8b8a0;
+  font-size: clamp(10px, 1.5dvh, 13px);
+  white-space: nowrap;
+}
+.sg-fear-heart {
+  color: #c04040;
+  display: inline-block;
+  animation: sgBeat var(--beat, 0.9s) ease-in-out infinite;
+}
+@keyframes sgBeat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.35); }
+  30% { transform: scale(1.05); }
+  45% { transform: scale(1.25); }
+}
+.sg-fear i {
+  display: block;
+  width: clamp(40px, 6vw, 90px);
+  height: 6px;
+  background: #1a1010;
+  border: 1px solid #4a3030;
+}
+.sg-fear b {
+  display: block;
+  height: 100%;
+  width: 5%;
+  background: #6a9a6a;
+  transition: width 0.3s, background 0.6s;
+}
+.sg-fear[data-lvl='1'] b { background: #c8a040; }
+.sg-fear[data-lvl='2'] b { background: #d06030; }
+.sg-fear[data-lvl='3'] b { background: #e02020; }
+.sg-fear[data-lvl='3'] { color: #ff8070; }
+.sg-fear[data-lvl='3'] .sg-fear-txt { animation: sgShake 0.12s linear infinite; }
+@keyframes sgShake {
+  0% { translate: -1px 0; }
+  50% { translate: 1px 1px; }
+  100% { translate: 0 -1px; }
+}
+
+/* ------------------------------------------------------------------ banheiro: a tela turva com o medo */
+.sg-screen.bath #sg-canvas {
+  filter: blur(calc(var(--fear, 0) * 2.4px)) saturate(calc(1 - var(--fear, 0) * 0.5)) contrast(calc(1 + var(--fear, 0) * 0.3));
+}
+.sg-screen.bath #sg-canvas,
+.sg-screen.bath #sg-over {
+  animation: sgBathWobble calc(4s - var(--fear, 0) * 3s) ease-in-out infinite;
+}
+@keyframes sgBathWobble {
+  0%, 100% { transform: none; }
+  50% { transform: scale(calc(1 + var(--fear, 0) * 0.025)) rotate(calc(var(--fear, 0) * 0.6deg)); }
+}
+
+/* a gazua */
+.sg-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.sg-lock canvas {
+  width: min(52dvh, 70vw, 320px);
+  height: auto;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: none;
+}
+.sg-lock canvas:active {
+  cursor: grabbing;
+}
+.sg-lock-help {
+  max-width: 34em;
+  text-align: center;
+  font-size: clamp(11px, 1.6dvh, 13px);
+  color: #b8a888;
+  line-height: 1.35;
+}
+
+/* o susto */
+.sg-jump {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: sgJump 0.75s steps(6) both;
+}
+.sg-jump canvas {
+  height: 100%;
+  image-rendering: pixelated;
+  animation: sgJumpFace 0.75s cubic-bezier(0.2, 2.4, 0.4, 1) both;
+}
+@keyframes sgJump {
+  0% { filter: invert(0); }
+  20% { filter: invert(1); }
+  40% { filter: invert(0) contrast(2); }
+  100% { filter: none; }
+}
+@keyframes sgJumpFace {
+  0% { transform: scale(0.3) rotate(-8deg); }
+  30% { transform: scale(1.4) rotate(4deg); }
+  100% { transform: scale(1.6) rotate(0); }
+}
+
+/* tela de morte */
+.sg-screen.wasted #sg-canvas,
+.sg-screen.wasted #sg-over {
+  filter: grayscale(1) contrast(1.2) brightness(0.8);
+  transform: scale(1.08);
+  transition: filter 1.3s ease, transform 1.5s ease;
+}
+.sg-fade.wasted-on {
+  pointer-events: auto;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sg-wasted {
+  width: 100%;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.82) 18%, rgba(0, 0, 0, 0.82) 82%, transparent);
+  padding: clamp(14px, 4dvh, 34px) 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  animation: sgRise 0.6s ease both;
+}
+.sg-wasted-t {
+  font-family: 'Anton', 'Impact', sans-serif;
+  font-size: clamp(38px, 11dvh, 96px);
+  line-height: 1;
+  letter-spacing: 2px;
+  color: #c81a1a;
+  -webkit-text-stroke: 2px #000;
+  text-shadow: 3px 3px 0 #000;
+  animation: sgWastedIn 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes sgWastedIn {
+  from { transform: scale(2.2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.sg-wasted-c {
+  color: #f0e6d0;
+  font-size: clamp(14px, 2.4dvh, 20px);
+}
+.sg-wasted-w {
+  color: #a89880;
+  font-size: clamp(11px, 1.8dvh, 15px);
+  max-width: 42em;
+  line-height: 1.35;
+}
+
+/* passagem de porta (igual aos jogos de câmera fixa) */
+.sg-door {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(60px, 14dvh, 130px);
+  aspect-ratio: 1 / 2;
+  translate: -50% -50%;
+  perspective: 400px;
+  border: 2px solid #3a2a1a;
+  background: #000;
+}
+.sg-door i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #4a3220, #2e1e10);
+  border: 2px solid #1a0e06;
+  transform-origin: left center;
+  animation: sgDoorOpen 0.85s ease-in both;
+}
+.sg-door i::after {
+  content: '';
+  position: absolute;
+  right: 12%;
+  top: 52%;
+  width: 8%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #a08040;
+}
+@keyframes sgDoorOpen {
+  0% { transform: rotateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: rotateY(-100deg); opacity: 0.2; }
+}
+
+/* máquina de escrever: botões embaixo da folha */
+.sg-type-bar {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.sg-main.side .sg-popt {
+  padding: 3px 6px;
+  font-size: clamp(10px, 1.55dvh, 13px);
+}
