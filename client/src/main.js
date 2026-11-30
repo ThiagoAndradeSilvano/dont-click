@@ -2195,7 +2195,27 @@ async function runCaughtCountingEasterEgg(crashClickCount) {
   ]);
 }
 
+// O quadro do log só aparece quando ele tá falando: vazio = escondido (CSS), e depois que ele termina
+// a frase fica um tempo pra ler e o quadro apaga sozinho até a próxima fala.
+let logIdleTimer = null;
+function logFeedOf(el) {
+  return el?.closest?.('.operator-feed') || null;
+}
+function wakeLogFeed(el) {
+  clearTimeout(logIdleTimer);
+  logFeedOf(el)?.classList.remove('log-idle');
+}
+function sleepLogFeedLater(el, len = 40) {
+  clearTimeout(logIdleTimer);
+  const feed = logFeedOf(el);
+  if (!feed) return;
+  logIdleTimer = setTimeout(() => {
+    if (feed.isConnected) feed.classList.add('log-idle');
+  }, Math.min(16000, 7000 + len * 70));
+}
+
 async function humanTypeSequence(container, steps) {
+  wakeLogFeed(container);
   const span = document.createElement('span');
   const cursor = document.createElement('span');
   cursor.className = 'typing-cursor';
@@ -2240,6 +2260,7 @@ async function humanTypeSequence(container, steps) {
   }
 
   cursor.remove();
+  sleepLogFeedLater(container, span.textContent.length);
 }
 
 async function runAwakeningSequence(_totalClicks, _ownedUpgrades, _minutesPlayed, reloadBtn) {
@@ -2454,6 +2475,7 @@ async function processRemarkQueue() {
     const myId = ++remarkTypingId;
 
     el.innerHTML = '';
+    wakeLogFeed(el);
     const cursor = document.createElement('span');
     cursor.className = 'typing-cursor';
     el.appendChild(cursor);
@@ -2511,6 +2533,7 @@ async function processRemarkQueue() {
       setTimeout(() => {
         if (myId === remarkTypingId) cursor.remove();
       }, 900);
+      sleepLogFeedLater(el, span.textContent.length);
     }
   }
 

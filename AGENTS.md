@@ -58,7 +58,7 @@ O coração do jogo inteiro é **o cara que fala pela tag `log` (e `[log]:` no c
    - Dentro dos Contos (`client/src/stories/*`), deixe o chat próprio do jogo (interfone/pergaminho) terminar de digitar primeiro, espere ~`650ms` e só então dispare a reação ácida do `log` no topo!
 
 ### 2.3. Mecânica Técnica Completa do `log` no Código (`client/src/main.js`)
-1. **Elemento HTML do Topo:** `<div class="operator-feed"><span class="operator-tag">log</span><span id="operator-msg"></span></div>`.
+1. **Elemento HTML do Topo:** `<div class="operator-feed"><span class="operator-tag">log</span><span id="operator-msg"></span></div>`. **O quadro só aparece quando ele fala:** vazio = escondido (`.operator-feed:has(#operator-msg:empty)`), e depois da última frase ele fica 7–16s pra leitura e apaga sozinho (`.log-idle`, via `wakeLogFeed`/`sleepLogFeedLater` na fila e no `humanTypeSequence`). Nada de caixa preta vazia flutuando na abertura dos livros.
 2. **Fila Inteligente + Regra "SÓ O PRINCIPAL" (`setOperatorRemark(textOrArray, { delayBefore, priority, force, key, voiceUrl, steps, fitToAudio, pace, lineHoldMs })` — `pace > 1` digita mais devagar e `lineHoldMs` segura cada frase (cenas de leitura, ex.: conto 3 usa `pace: 1.7, lineHoldMs: 2100`)):**
    - `'urgent'` (ou `force: true`): Limpa fila e corta na hora (entrada de capítulo, incêndio, desabamento).
    - `'action'` **com `key: true`** (ou com `voiceUrl`): fala principal, entra na fila. Use só pra batida de história ou resposta que o jogador PRECISA (senha/enigma errado, pista nova).

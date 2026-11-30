@@ -2914,3 +2914,12 @@ body:not(.clicker-mode) .survey-popup {
 @media (prefers-reduced-motion: reduce) {
   .hijack-thud { animation: none; }
 }
+
+/* o quadro do log some quando ele não tá falando nada (vazio, ou um tempo depois da última frase) */
+.operator-feed:has(#operator-msg:empty),
+.operator-feed.log-idle {
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.6s ease, visibility 0s linear 0.6s !important;
+}
