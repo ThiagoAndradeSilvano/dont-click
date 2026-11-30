@@ -1,7 +1,7 @@
 # Ato do Santuário — plano de desenvolvimento
 
 > Fechado com o dono em 30/11/2026.
-> **Etapa 1 (fundação) PRONTA em 30/11/2026.** Os 12 minijogos ainda não existem: cada máquina mostra "MÁQUINA DESLIGADA" (no DEV tem "vencer" pra testar o ciclo). Próximo: etapa 2 (Estátua I).
+> **Etapa 1 (fundação) e etapa 2 (Estátua I) PRONTAS em 30/11/2026.** Os jogos das estátuas II a VI ainda não existem: a máquina mostra "MÁQUINA DESLIGADA" (no DEV tem "vencer" pra testar o ciclo). Próximo: etapa 3 (Estátua II).
 
 ## 1. O que é
 
@@ -40,7 +40,7 @@ Depois da Estante Final (`cave_escaped`), o chão da passagem secreta desce até
 
 ### Estátua I — "O Recado" (6 anos) · tem que dar **1966**
 **Fliperama — Tênis de Bar (pegada Pong).**
-- Duas raquetes. Ganha quem faz 7 pontos.
+- Duas raquetes. Ganha quem faz 5 pontos (feito: `client/src/santuario/games/tenis.js`, TV de fósforo verde com linhas de CRT; mouse, dedo, W/S ou setas; a máquina erra mais quanto mais longa a troca; um jogador médio fecha em ~2 a 3 min).
 - Ao vencer, a máquina morre com "QUEBRADA". Abrindo, tem uma caixa de leite entupida de fichas.
 - Bilhete do técnico: *"o tênis nem era nosso: a gente viu numa caixa que ligava na TV."*
 - Na história real, o fliperama de bar copiou o tênis de um console de TV.
@@ -50,6 +50,7 @@ Depois da Estante Final (`cave_escaped`), o chão da passagem secreta desce até
 - Enquanto conta, ouve **quatro crianças correndo, cada uma com um som** (as 4 notas do brinquedo de memória de cores).
 - Depois procura no quintal, guiado pelo som e pelas risadinhas, com **áudio estéreo**. São 4 crianças em 90s.
 - Cada criança achada veste uma cor. A ordem em que elas correram forma a sequência de cores de um brinquedo de memória.
+- Feito: `client/src/santuario/games/esconde.js`. Quintal da vó no fim de tarde com 10 esconderijos (lençol no varal, mangueira, banheiro de fora, casinha do cachorro, moita, tanque, tambor, carro velho, engradados, lenha), crianças sorteadas a cada partida, risadinha em estéreo (mais alta com o ponteiro perto) e o esconderijo mexendo; olhar no lugar errado tira 3s; acabou o tempo = "um, dois, três, salve todos!".
 
 **Placa:** *"A máquina do bar copiou o tênis de uma caixa que ligava na TV. O homem da caixa, anos depois, ensinou as crianças a repetir cores no escuro. Em que ano ele escreveu, esperando um ônibus, as quatro páginas que começaram tudo?"*
 

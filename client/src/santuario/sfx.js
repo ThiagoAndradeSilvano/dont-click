@@ -75,3 +75,44 @@ export function stopAmbience(fade = 1) {
   a.out.gain.setTargetAtTime(0.0001, ctx.currentTime, fade / 3);
   setTimeout(() => { try { a.s.stop(); } catch {} }, fade * 1000 + 200);
 }
+
+// tom com posição no estéreo (pan -1 esquerda … 1 direita): passos e risadinhas que vêm de um lado
+export function ptone(f0, f1, dur, { type = 'sine', vol = 0.1, t = 0, pan = 0 } = {}) {
+  const c = audio(); if (!c) return;
+  const o = c.createOscillator(); const g = c.createGain(); const p = c.createStereoPanner ? c.createStereoPanner() : null;
+  const t0 = c.currentTime + t;
+  o.type = type; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g);
+  if (p) { p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); p.connect(master); } else g.connect(master);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+export function pnoise(dur, { f = 800, type = 'bandpass', vol = 0.15, t = 0, q = 1, pan = 0 } = {}) {
+  const c = audio(); if (!c) return;
+  const len = Math.max(1, Math.floor(c.sampleRate * dur));
+  const b = c.createBuffer(1, len, c.sampleRate); const d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(); s.buffer = b;
+  const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = c.createGain(); const t0 = c.currentTime + t;
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  const p = c.createStereoPanner ? c.createStereoPanner() : null;
+  s.connect(fl); fl.connect(g);
+  if (p) { p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); p.connect(master); } else g.connect(master);
+  s.start(t0);
+}
+// risadinha de criança abafada ("hi-hi-hi"), vinda de um lado
+export function giggle(pan = 0, vol = 0.05) {
+  const base = 900 + Math.random() * 250;
+  for (let i = 0; i < 3 + ((Math.random() * 2) | 0); i++) {
+    ptone(base * (1 - i * 0.06), base * (0.86 - i * 0.06), 0.09, { type: 'triangle', vol, t: i * 0.13, pan });
+    pnoise(0.07, { f: 3200, vol: vol * 0.6, t: i * 0.13, pan, q: 2 });
+  }
+}
+// passos correndo de um lado pro outro (pan vai de a até b)
+export function runSteps(fromPan, toPan, n = 7, vol = 0.1) {
+  for (let i = 0; i < n; i++) {
+    const k = i / (n - 1);
+    pnoise(0.06, { f: 500 + Math.random() * 200, type: 'lowpass', vol: vol * (1 - k * 0.6), t: i * 0.14, pan: fromPan + (toPan - fromPan) * k });
+  }
+}
