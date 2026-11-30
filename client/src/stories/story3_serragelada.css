@@ -65,7 +65,14 @@ body.story-mode-3sg .operator-tag {
   transform: translateY(-12px);
 }
 .sg-switch.sg-fadeable {
+  transform: translateY(20px);
+}
+.sg-main.side .sg-switch.sg-fadeable {
   transform: translateX(30px);
+}
+.sg-main.side .sg-switch.sg-fadeable.sg-in,
+.sg-main .sg-switch.sg-fadeable.sg-in {
+  transform: none;
 }
 .sg-hudbar.sg-fadeable {
   transform: translateY(-10px);
@@ -79,10 +86,14 @@ body.story-mode-3sg .operator-tag {
   flex: 1 1 0;
   min-height: 0;
   display: flex;
-  gap: 10px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
 }
 .sg-wrap {
   flex: 1 1 0;
+  align-self: stretch;
   min-width: 0;
   min-height: 0;
   container-type: size;
@@ -856,12 +867,13 @@ body.story-mode-3sg .operator-tag {
 
 /* ------------------------------------------------------------------ mesa telefônica de 1958 (lateral) */
 .sg-switch {
-  flex: 0 0 clamp(190px, 21vw, 300px);
+  flex: 0 0 auto;
+  width: min(100%, var(--sg-screen-w, 100%));
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-self: center;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 6px 10px;
   max-height: 100%;
   background: linear-gradient(#3a2414, #20130a);
   border: 2px solid #120a04;
@@ -953,35 +965,39 @@ body.story-mode-3sg .operator-tag {
 }
 
 /* telas mais estreitas: a mesa telefônica desce pra baixo da tela */
-@media (max-aspect-ratio: 3/2) {
-  .sg-main {
-    flex-direction: column;
-    gap: 6px;
-  }
-  .sg-switch {
-    flex: 0 0 auto;
-    align-self: stretch;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto;
-    gap: 6px 10px;
-    padding: 6px 8px;
-  }
-  .sg-switch-head {
-    grid-row: 1 / 3;
-  }
-  .sg-pins {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 10px;
-    padding: 3px 6px;
-  }
-  .sg-line {
-    min-height: 2.6em;
-  }
-  .sg-switch.sg-fadeable {
-    transform: translateY(20px);
-  }
+.sg-main:not(.side) .sg-switch {
+  padding: 6px 8px;
+}
+.sg-main:not(.side) .sg-switch-head {
+  grid-row: 1 / 3;
+}
+.sg-main:not(.side) .sg-pins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  padding: 3px 6px;
+}
+.sg-main:not(.side) .sg-line {
+  min-height: 2.6em;
+}
+/* tela larga: a tela fica no meio da página e a mesa telefônica no espaço livre da direita */
+.sg-main.side.narrow .sg-pins {
+  grid-template-columns: 1fr;
+}
+.sg-main.side.narrow .sg-switch-head {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.sg-main.side .sg-switch {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  right: var(--sg-sw-right, 0px);
+  width: var(--sg-sw-w, 240px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
 }
 @media (max-width: 640px) {
   .sg-switch-title {

@@ -90,6 +90,27 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     </div>`;
 
   const $ = (id) => document.getElementById(id);
+  // a tela fica sempre no meio da página; a mesa telefônica vai pro espaço livre da direita se couber, senão desce
+  const mainEl = app.querySelector('.sg-main');
+  const layoutSwitch = () => {
+    const w = mainEl.clientWidth; const h = mainEl.clientHeight;
+    const screenFull = Math.min(w, h * 4 / 3);
+    const gap = (w - screenFull) / 2;
+    const side = gap >= 170;
+    mainEl.classList.toggle('side', side);
+    if (side) {
+      const sw = Math.min(300, gap - 18);
+      mainEl.classList.toggle('narrow', sw < 210);
+      mainEl.style.setProperty('--sg-sw-w', `${sw}px`);
+      mainEl.style.setProperty('--sg-sw-right', `${Math.max(0, (gap - sw) / 2 - 4)}px`);
+    }
+    const scr = app.querySelector('.sg-screen');
+    if (scr) mainEl.style.setProperty('--sg-screen-w', `${scr.offsetWidth}px`);
+  };
+  const ro = new ResizeObserver(() => layoutSwitch());
+  ro.observe(mainEl);
+  ro.observe(app.querySelector('.sg-screen'));
+  requestAnimationFrame(layoutSwitch);
   const canvas = $('sg-canvas');
   const ctx = canvas.getContext('2d');
   const img = ctx.createImageData(RW, RH);
@@ -1769,6 +1790,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   }
   function dispose() {
     alive = false;
+    ro.disconnect();
     clearTimeout(waltzT);
     clearInterval(saveTimer);
     stopSuspense(0.3);
