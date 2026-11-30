@@ -2565,6 +2565,42 @@ const HIDDEN_TAB_LINES = {
   escaped: 'não some agora',
 };
 
+// O que o jogador tava fazendo quando saiu da aba: a fala da volta e o título da aba seguem isso.
+let lastUserInputAt = Date.now();
+function getTabSituation() {
+  const zone = getLivingStageKey();
+  const storyKey = (getStageHint().match(/story-mode-(\w+)/) || [])[1] || null;
+  const q = (sel) => document.querySelector(sel);
+  const idleMs = Date.now() - lastUserInputAt;
+  let sit;
+  if (isOverheatedLocal) sit = 'fogo';
+  else if (q('#book-reader-modal') || q('#final-shelf-modal') || q('.cave-padlock-modal') || q('#temp-input') || zone === 'subsolo') sit = 'enigma';
+  else if (q('.si') || q('.bk2') || q('.csb-intro') || q('#sg-intro.on') || q('.cave-note-modal') || q('.sg-modal.on.pasta') || q('.tc-modal.on.cover')) sit = 'lendo';
+  else if (idleMs > 60000) sit = 'parado';
+  else if (zone === 'story') sit = 'jogando';
+  else if (zone === 'cave' || zone === 'escaped') sit = 'explorando';
+  else sit = 'clicando';
+  return { zone, sit, storyKey, idleS: Math.round(idleMs / 1000) };
+}
+const STORY_TAB_AWAY = {
+  1: 'a fila da fronteira tá crescendo',
+  2: 'a princesa postou 3 stories sem vc',
+  '3sg': 'o hotel ficou escuro sem vc',
+  '4ap': 'o vovô ficou parado no tiroteio',
+  '5t': 'quem tá segurando a porta?',
+  '6tc': 'a perua tá sem motorista',
+};
+function hiddenTitleFor(st) {
+  if (st.sit === 'fogo') return '🔥 VOLTA, TÁ PEGANDO FOGO 🔥';
+  if (st.sit === 'enigma') return st.zone === 'subsolo' ? 'foi traduzir morse né?' : 'foi pesquisar a resposta né?';
+  if (st.sit === 'lendo') return 'a história ficou parada aqui';
+  if (st.sit === 'parado') return 'dormiu?';
+  if (st.sit === 'jogando') return STORY_TAB_AWAY[st.storyKey] || 'o livro ficou aberto, volta';
+  if (st.zone === 'escaped') return 'não some agora';
+  if (st.sit === 'explorando') return 'volta pra caverna';
+  return 'vai, fecha logo então';
+}
+
 let tabFlashTimer = null;
 let tabFlashBase = null;
 
@@ -2597,11 +2633,16 @@ const BEHAVIOR_VOICE = {
 };
 
 let lastBehaviorRemarkAt = 0;
-async function sendBehaviorRemark(type, { force = false } = {}) {
+async function sendBehaviorRemark(type, { force = false, ctx = null } = {}) {
   if (!force && Date.now() - lastBehaviorRemarkAt < 6000) return;
   lastBehaviorRemarkAt = Date.now();
-  const res = await apiPost('/api/behavior', { type, stageHint: getStageHint() });
-  if (!res?.remark || !getLivingStageKey() || isOverheatedLocal) return;
+  if (type === 'tab_return' && !ctx) ctx = { ...getTabSituation(), awayS: 0 };
+  const res = await apiPost('/api/behavior', { type, stageHint: getStageHint(), ctx });
+  if (!res?.remark || !getLivingStageKey()) return;
+  if (isOverheatedLocal && ctx?.sit !== 'fogo') return;
+  // no hotel, o log só aparece depois da abertura
+  const feed3 = document.getElementById('sg-logfeed');
+  if (feed3 && !feed3.classList.contains('sg-in')) return;
   // Só dispara clipe de voz a cada 4ª ocorrência (e respeitando cooldown de 95s) pra nunca virar spam!
   if (res.count % 4 === 0 && BEHAVIOR_VOICE[type]?.()) return;
   const inStory = getStageHint().includes('story-mode-');
@@ -2661,6 +2702,13 @@ function setupPsychologicalTraps() {
   let lastMoveResetAt = 0;
   let hiddenBaseTitle = null;
   let hiddenAt = 0;
+  let hiddenTitle = null;
+  let leftSituation = null;
+  const markInput = () => { lastUserInputAt = Date.now(); };
+  document.addEventListener('pointerdown', markInput, true);
+  document.addEventListener('keydown', markInput, true);
+  let lastMoveMark = 0;
+  document.addEventListener('mousemove', () => { const n = Date.now(); if (n - lastMoveMark > 1000) { lastMoveMark = n; markInput(); } }, true);
 
   document.addEventListener('visibilitychange', () => {
     const key = getLivingStageKey() || (getMuteStageKey() === 'mute_clicker' ? 'mute_clicker' : null);
@@ -2671,18 +2719,21 @@ function setupPsychologicalTraps() {
       hiddenAt = Date.now();
       cancelTabFlash();
       hiddenBaseTitle = document.title;
-      document.title = HIDDEN_TAB_LINES[key];
+      leftSituation = getLivingStageKey() ? getTabSituation() : null;
+      hiddenTitle = leftSituation ? hiddenTitleFor(leftSituation) : HIDDEN_TAB_LINES[key];
+      document.title = hiddenTitle;
       return;
     }
 
-    if (hiddenBaseTitle && document.title === HIDDEN_TAB_LINES[key]) document.title = hiddenBaseTitle;
+    if (hiddenBaseTitle && document.title === hiddenTitle) document.title = hiddenBaseTitle;
     hiddenBaseTitle = null;
     if (key === 'mute_clicker') {
       showUselessAchievement('🏅 Conquista: Voltou para a Aba Certa');
       return;
     }
     // Só vale comentário se o cara sumiu de verdade (alt-tab rápido não é assunto)
-    if (Date.now() - hiddenAt >= 20000) sendBehaviorRemark('tab_return', { force: true });
+    const awayMs = Date.now() - hiddenAt;
+    if (awayMs >= 20000) sendBehaviorRemark('tab_return', { force: true, ctx: { ...(leftSituation || getTabSituation()), awayS: Math.round(awayMs / 1000) } });
   });
 
   document.addEventListener('keydown', (e) => {

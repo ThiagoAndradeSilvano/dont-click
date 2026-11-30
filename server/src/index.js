@@ -1306,6 +1306,78 @@ const BEHAVIOR_POOLS = {
   },
 };
 
+// Volta pra aba: a fala depende do que o jogador tava fazendo quando saiu (o front manda `ctx.sit`).
+// "foi pesquisar" só quando tinha enigma aberto de verdade.
+const TAB_RETURN = {
+  fogo: [
+    'VOLTOU?! TÁ TUDO PEGANDO FOGO E VC FOI PASSEAR?!',
+    'ah, que ótimo, voltou pro INCÊNDIO. com calma, né. sem pressa nenhuma.',
+  ],
+  enigma: [
+    'foi no google pesquisar a resposta né? achou alguma coisa ou só propaganda de curso?',
+    'voltou. e aí, o google resolveu pra vc? kkkkk',
+    'pesquisou, pesquisou e voltou com cara de quem não achou nada.',
+  ],
+  enigma_long: [
+    'demorou hein. leu a wikipédia inteira?',
+    'sumiu esse tempo todo pesquisando? tá fazendo tcc sobre isso?',
+  ],
+  lendo: [
+    'saiu no meio da história? tava chato ler, né.',
+    'voltou. a historinha continua aí, ninguém virou a página por vc.',
+    'nem terminou de ler e já foi fazer outra coisa. atenção de peixinho.',
+  ],
+  parado: [
+    'vc ficou parado um tempão e depois sumiu. dormiu na frente do pc?',
+    'voltou do cochilo? o jogo não se joga sozinho não.',
+    'ficou parado, sumiu e voltou. tá tudo bem aí?',
+  ],
+  sumiu: [
+    'sumiu um tempão e voltou como se nada. tá bom.',
+    'achei que tinha desistido de vez. quase comemorei.',
+  ],
+  clicando: [
+    'voltou pq? achei que tinha ido embora de vez.',
+    'ah, voltou. que pena.',
+    'saiu e voltou. o botão continua aí, infelizmente.',
+  ],
+  explorando: [
+    'saiu pra respirar? a mina continua escura do mesmo jeito.',
+    'voltou. as pedras não saíram do lugar, pode ficar tranquilo.',
+    'foi tomar água? traz uma pra mim também.',
+  ],
+  escaped: [
+    'não some agora não. a gente tá quase lá.',
+  ],
+  jogando: {
+    1: ['largou a cabine e foi pra onde, inspetor? a fila tá dando a volta no muro.', 'voltou pro posto? os carimbos sentiram sua falta. eu não.'],
+    2: ['a princesa postou três stories enquanto vc tava fora.', 'voltou pro reino de papelão? o cavalo continua de greve, relaxa.'],
+    '3sg': ['deixou o caseiro sozinho no hotel escuro? que gentil.', 'voltou pro hotel. tomara que nada tenha andado sozinho enquanto isso.'],
+    '4ap': ['o vovô ficou parado no meio do tiroteio te esperando.', 'voltou? os capangas tavam até tomando café.'],
+    '5t': ['deixou a porta do bar sem ninguém segurando? bonito.', 'voltou pro boteco? a tia cida ficou fritando pastel sozinha.'],
+    '6tc': ['largou a perua andando sozinha na estrada? normal.', 'voltou pro volante? o dudu perguntou se tá chegando umas quarenta vezes.'],
+    default: ['largou o jogo rodando e foi fazer o quê?', 'voltou? pensei que tinha desistido no meio.'],
+  },
+};
+function pickTabReturn(player, ctx) {
+  const sit = String(ctx?.sit || '');
+  const awayS = Number(ctx?.awayS) || 0;
+  let key = sit;
+  let list = null;
+  if (sit === 'enigma' && awayS >= 180) key = 'enigma_long';
+  else if (sit !== 'fogo' && sit !== 'enigma' && awayS >= 600) key = 'sumiu';
+  if (key === 'jogando') {
+    const sk = String(ctx?.storyKey || '');
+    list = TAB_RETURN.jogando[sk] || TAB_RETURN.jogando.default;
+    key = `jogando_${sk || 'x'}`;
+  } else list = TAB_RETURN[key];
+  if (!Array.isArray(list) || !list.length) return null;
+  const counts = player.behaviorCounts;
+  const n = (counts[`tab_${key}`] || 0) + 1;
+  counts[`tab_${key}`] = n;
+  return list[(n - 1) % list.length];
+}
+
 function behaviorZone(player, stageHint) {
   if (String(stageHint || '').includes('story-mode-')) return 'story';
   if (player.stage === 'cave_2d' || player.stage === 'cave_escaped') return 'cave';
@@ -1329,6 +1401,12 @@ app.post('/api/behavior', (req, res) => {
   if (!player.flags.includes(`bh_${type}`)) player.flags.push(`bh_${type}`);
   saveDb(db);
 
+  const ctx = req.body?.ctx;
+  if (type === 'tab_return' && ctx && ctx.sit) {
+    const remark = pickTabReturn(player, ctx);
+    saveDb(db);
+    return res.json({ ok: true, remark, count });
+  }
   const list = pool.all || pool[behaviorZone(player, stageHint)] || pool.clicker;
   const remark = Array.isArray(list) && list.length > 0 ? list[(count - 1) % list.length] : null;
   res.json({ ok: true, remark, count });
