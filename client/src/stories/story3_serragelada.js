@@ -552,20 +552,40 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   function wakeGradim() {
     if (awake() || G.mode === 'maze' || G.mode === 'end') return;
     SFX.camara();
-    G.grad.state = 'patrulha';
-    G.grad.room = 'cozinha'; G.grad.x = 7.9; G.grad.z = 1.9;
-    if (G.room === 'cozinha') caption('a porta da câmara fria abriu.', 3200);
-    else caption('lá embaixo, uma porta pesada abriu.', 3200);
+    G.grad.state = 'acordando'; G.grad.wakeT = 10;
+    G.grad.room = 'cozinha'; G.grad.x = 8.45; G.grad.z = 1.9; G.grad.yaw = -Math.PI / 2;
+    startFlick(1.2);
+    if (G.room === 'cozinha') caption('a porta da câmara fria abriu. tem alguém saindo de lá. SAI DAÍ.', 4200);
+    else caption('lá embaixo, uma porta pesada abriu. alguém acordou.', 4200);
+    // a Iolanda avisa mesmo com a linha muda: é sério
+    SFX.telefone();
+    setTimeout(() => alive && iolanda('guri... a câmara fria abriu. tem gente andando no hotel. se ele te vir, corre ou se esconde: balcão do bar, cortina do salão, armário do quarto.', PHONE_ROOMS[G.room] ? G.room : 'lobby'), 1400);
     G.flags.acordou = true;
     setTimeout(() => alive && setOperatorRemark(['mano.', 'MANO.', 'tem um cara de MACHADO andando aí.', 'quem botou um cara de machado no meu servidor?!', 'não fica parado, porra. CORRE.'], { priority: 'action', key: true }), 650);
   }
   function gradSpeed(chase) { return (chase ? 1.75 : 1.25) * (1 + (G.grad.speedMul || 0)); }
   function gradGoto(room) { G.grad.target = room; }
+  function placeGradimFar(grace) {
+    const g = G.grad;
+    let far = 'cozinha'; let best = -1;
+    for (const id of Object.keys(ROOMS)) { if (id === 'banheiro') continue; const l = roomPath(id, G.room).length; if (l > best) { best = l; far = id; } }
+    g.room = far; const r = ROOMS[far]; [g.x, g.z] = nearestFree(far, r.w / 2, r.d / 2);
+    g.state = 'patrulha'; g.followExit = null; g.goingVia = null; g.target = null; g.grace = grace;
+  }
   function updateGradim(dt) {
     const g = G.grad;
     if (!g || g.state === 'dormindo') return;
+    // acabou de acordar: fica parado na porta da câmara fria e depois sai arrastando o pé
+    if (g.state === 'acordando') {
+      g.wakeT -= dt;
+      if (g.wakeT < 5) { const k = 0.35 * dt; const x0 = g.x; g.x = Math.max(7.3, g.x - k); g.ph += ((x0 - g.x) / 0.75) * Math.PI; g.moveAmt = x0 !== g.x ? 0.6 : 0; }
+      if (g.wakeT <= 0) { g.state = 'patrulha'; g.grace = G.room === 'cozinha' ? 4 : 12; }
+      return;
+    }
+    g.grace = Math.max(0, (g.grace || 0) - dt);
     const sameRoom = g.room === G.room;
-    const seesPlayer = sameRoom && !G.hidden;
+    const seesPlayer = sameRoom && !G.hidden && g.grace <= 0;
+    if (seesPlayer && !G.flags.dicaFuga) { G.flags.dicaFuga = true; caption('ele te viu. CORRE (Shift) ou se esconde (E): balcão do bar, cortina do salão, armário do quarto.', 5200); }
     let tx = null; let tz = null; let chase = false;
     if (seesPlayer) {
       g.state = 'caca'; chase = true; tx = G.px; tz = G.pz; g.search = 0; g.followExit = null;
@@ -604,7 +624,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     g.moveAmt = (g.moveAmt || 0) + ((gm > 0.0005 ? 1 : 0) - (g.moveAmt || 0)) * Math.min(1, dt * 8);
     // chegou na porta: troca de cômodo
     const via = g.followExit || (g.state === 'patrulha' ? g.goingVia : null);
-    if (via && inRect(g.x, g.z, via.rect, 0.15) && ROOMS[via.to]) {
+    if (via && inRect(g.x, g.z, via.rect, 0.15) && ROOMS[via.to] && !(g.grace > 0 && via.to === G.room && !g.followExit)) {
       const delay = g.followExit ? 1.2 : 0;
       g.changeT = (g.changeT || 0) + dt;
       if (g.changeT >= delay) {
@@ -615,7 +635,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
         if (g.room === G.room) { SFX.porta(); if (G.hidden) { g.state = 'procura'; g.search = 4; } }
       }
     }
-    if (sameRoom && !G.hidden && Math.hypot(G.px - g.x, G.pz - g.z) < 0.55) caught();
+    if (sameRoom && !G.hidden && g.grace <= 0 && Math.hypot(G.px - g.x, G.pz - g.z) < 0.55) caught();
     // passos (ouvir!)
     g.stepT -= dt;
     if (g.stepT <= 0) {
@@ -686,17 +706,29 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     if (G.mode !== 'hotel') return;
     G.mode = 'caught';
     SFX.pego();
-    const fade = $('sg-fade');
-    fade.className = 'sg-fade white on';
-    fade.innerHTML = '<div class="sg-fade-txt" id="sg-fade-txt"></div>';
-    await new Promise((r) => setTimeout(r, 1400));
-    const t = 'a casa guardou seu lugar.';
-    for (const ch of t) { if (!alive) return; $('sg-fade-txt').textContent += ch; SFX.tecla(); await new Promise((r) => setTimeout(r, 70)); }
-    await new Promise((r) => setTimeout(r, 1800));
+    const back = G.lastSave ? 'Você volta pro último registro que fez na máquina de escrever.' : 'Você ainda não registrou nada na máquina de escrever, então volta pra recepção.';
+    await deathScreen('O GRADIM TE PEGOU.', back, 'quando ouvir os passos pesados: corre (Shift) ou se esconde (E) no balcão do bar, na cortina do salão ou no armário do quarto. registrar na máquina guarda teu progresso.');
+    if (!alive) return;
     restore();
     fade.className = 'sg-fade';
     fade.innerHTML = '';
     G.mode = 'hotel';
+  }
+  // tela de quando ele te pega: diz o que aconteceu, pra onde você volta e uma dica; você continua quando quiser
+  async function deathScreen(title, where, tip) {
+    const fade = $('sg-fade');
+    fade.className = 'sg-fade white on';
+    fade.innerHTML = '';
+    await new Promise((r) => setTimeout(r, 1300));
+    if (!alive) return;
+    fade.innerHTML = `<div class="sg-dead"><h2>${title}</h2><p>${where}</p><p class="tip">${tip}</p><button type="button" class="sg-tmenu" id="sg-dead-go">▸ CONTINUAR</button></div>`;
+    await new Promise((resolve) => {
+      const done = () => { window.removeEventListener('keydown', kd); resolve(); };
+      const kd = (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'e') { e.preventDefault(); done(); } };
+      setTimeout(() => { window.addEventListener('keydown', kd); $('sg-dead-go')?.addEventListener('click', done); }, 700);
+    });
+    fade.className = 'sg-fade';
+    fade.innerHTML = '';
   }
   function restore() {
     const s = G.lastSave || G.actStart;
@@ -706,9 +738,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     G.hidden = null;
     if (awake()) {
       // ele volta pra longe: o cômodo mais distante do jogador
-      let far = 'cozinha'; let best = -1;
-      for (const id of Object.keys(ROOMS)) { if (id === 'banheiro') continue; const l = roomPath(id, G.room).length; if (l > best) { best = l; far = id; } }
-      G.grad.room = far; const r = ROOMS[far]; [G.grad.x, G.grad.z] = nearestFree(far, r.w / 2, r.d / 2); G.grad.state = 'patrulha'; G.grad.followExit = null;
+      placeGradimFar(15);
     }
   }
 
@@ -1180,13 +1210,11 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     const M = G.maze;
     SFX.pego();
     G.mode = 'mazecaught';
-    const fade = $('sg-fade'); fade.className = 'sg-fade white on'; fade.innerHTML = '<div class="sg-fade-txt">a casa guardou seu lugar.</div>';
-    setTimeout(() => {
+    deathScreen('ELE SEGUIU SUAS PEGADAS.', 'Você volta pra entrada do labirinto.', 'ele anda em cima das tuas pegadas, uma por uma, até onde elas acabam. a pedra não marca pegada.').then(() => {
       if (!alive) return;
-      fade.className = 'sg-fade'; fade.innerHTML = '';
       Object.assign(M, { x: M.start[0], y: M.start[1], prints: [], gx: M.start[0], gy: M.start[1], gState: 'espera', gT: 6, gIdx: 0, sniff: null });
       G.mode = 'maze';
-    }, 3200);
+    });
   }
   function updateMaze(dt) {
     const M = G.maze;
@@ -1380,7 +1408,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         v: 1, where: G.mode === 'maze' || G.mode === 'mazecaught' ? 'maze' : 'hotel',
         room: G.room, px: G.px, pz: G.pz, yaw: G.yaw, fitas: G.fitas, saves: G.saves, folhas: G.folhas, taken: [...G.taken],
-        flags: G.flags, time: G.time, calls: [...G.calls], lineMuteUntil: G.lineMuteUntil, corridorFirst: G.corridorFirst, mirrorSeen: G.mirrorSeen,
+        flags: G.flags, time: G.time, activeTime: G.activeTime || 0, calls: [...G.calls], lineMuteUntil: G.lineMuteUntil, corridorFirst: G.corridorFirst, mirrorSeen: G.mirrorSeen,
         lastSave: serSnap(G.lastSave), actStart: serSnap(G.actStart),
         grad: { state: g.state, room: g.room, x: g.x, z: g.z, speedMul: g.speedMul, routeIdx: g.routeIdx },
         motoIdx: G.moto?.idx || 0,
@@ -1393,7 +1421,10 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     Object.assign(G, { room: s.room, px: s.px, pz: s.pz, yaw: s.yaw, fitas: s.fitas, saves: s.saves, folhas: s.folhas || [], taken: new Set(s.taken || []), flags: s.flags || {}, time: s.time || 0, lineMuteUntil: s.lineMuteUntil || 0, corridorFirst: s.corridorFirst || 0, mirrorSeen: s.mirrorSeen || 0 });
     G.calls = new Set(s.calls || []);
     G.lastSave = deSnap(s.lastSave); G.actStart = deSnap(s.actStart) || snapshot();
+    G.activeTime = s.activeTime ?? Math.min(s.time || 0, 300);
     if (s.grad?.state) Object.assign(G.grad, s.grad);
+    if (G.grad.state === 'acordando') { G.grad.state = 'patrulha'; }
+    if (G.grad.state !== 'dormindo') placeGradimFar(20);
     if (G.moto) { G.moto.idx = s.motoIdx || 0; G.moto.wait = 4; }
     bgCache.clear();
     return s.where;
@@ -1720,7 +1751,9 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
       updatePlayer(dt);
       updateMoto(dt);
       updateGradim(dt);
-      if (!awake() && G.time >= 540) wakeGradim();
+      if (!document.hidden && (keys.size || G.moving || walkTo)) G.lastActive = G.time;
+      if (!document.hidden && G.time - (G.lastActive ?? -99) < 20) G.activeTime = (G.activeTime || 0) + dt;
+      if (!awake() && G.flags.pasta && (G.activeTime || 0) >= 540) wakeGradim();
       if (musicGain && G.flags.baile && actx) {
         const near = G.room === 'salao' ? 0.9 : roomPath('salao', G.room).length === 2 ? 0.3 : G.flags.bebeu ? 0.15 : 0;
         musicGain.gain.value += (near - musicGain.gain.value) * Math.min(1, dt * 2);
