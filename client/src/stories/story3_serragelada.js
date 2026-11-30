@@ -53,23 +53,22 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
 
   app.innerHTML = `
     <div class="sg-shell">
-      <div class="operator-feed story-main-log">
+      <div class="operator-feed story-main-log sg-fadeable" id="sg-logfeed">
         <span class="operator-tag">log</span>
         <span id="operator-msg"></span>
       </div>
-      <div class="sg-top">
-        <button type="button" class="story-back-btn" id="sg-back">← Voltar para a Caverna</button>
-        <div class="sg-title">HOTEL SERRA GELADA</div>
-        <div class="sg-hud"><span id="sg-fitas">🎞️ 0</span><span id="sg-folhas">📄 —</span><button type="button" class="sg-hud-btn" id="sg-pasta-btn">PASTA (Tab)</button></div>
-      </div>
       <div class="sg-main">
-        <div class="sg-side left" id="sg-side-pasta"></div>
         <div class="sg-wrap" id="sg-wrap">
           <div class="sg-screen" id="sg-screen">
             <canvas id="sg-canvas" width="${RW}" height="${RH}"></canvas>
             <canvas id="sg-over"></canvas>
+            <div class="sg-hudbar sg-fadeable" id="sg-hudbar">
+              <button type="button" class="sg-menu-btn" id="sg-back">◂ CAVERNA</button>
+              <div class="sg-hud"><span id="sg-fitas">FITAS 0</span><span id="sg-folhas">FOLHAS —</span><button type="button" class="sg-menu-btn" id="sg-pasta-btn">PASTA <small>Tab</small></button></div>
+            </div>
             <div class="sg-caption" id="sg-caption"></div>
             <div class="sg-fade" id="sg-fade"></div>
+            <div class="sg-intro" id="sg-intro"></div>
             <div class="sg-modal" id="sg-modal"></div>
             <div class="sg-touch" id="sg-touch">
               <button type="button" class="sg-tb" id="sg-t-use">✋</button>
@@ -79,13 +78,13 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
             </div>
           </div>
         </div>
-        <div class="sg-side right"><div class="sg-snow"></div></div>
-      </div>
-      <div class="sg-switch">
-        <div class="sg-iolanda-photo"><span>IOLANDA</span></div>
-        <div class="sg-switch-body">
+        <div class="sg-switch sg-fadeable" id="sg-switch">
+          <div class="sg-switch-head">
+            <div class="sg-iolanda-photo" id="sg-iolanda-photo"><span>IOLANDA</span></div>
+            <div class="sg-switch-title">CENTRAL DE CAXIAS<small>mesa telefônica · 1958</small></div>
+          </div>
           <div class="sg-pins" id="sg-pins">${Object.entries(PHONE_ROOMS).map(([k, l]) => `<div class="sg-pin" data-ramal="${k}"><i></i><span>${l}</span></div>`).join('')}</div>
-          <div class="sg-line" id="sg-line"><span class="sg-line-tag">CENTRAL DE CAXIAS</span><span id="sg-line-txt">— linha muda —</span></div>
+          <div class="sg-line" id="sg-line"><span id="sg-line-txt">— linha muda —</span></div>
         </div>
       </div>
     </div>`;
@@ -107,10 +106,24 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     trico: solid(186, 160, 120), saia: solid(90, 84, 92), vermelho: solid(190, 30, 30), amarelo: solid(230, 190, 40),
     lamina: solid(170, 176, 184), cabo: solid(110, 74, 40), sombra: solid(0, 0, 0),
   };
+  // imagens do dono (opcionais): foto de 1958 com/sem o caseiro, retrato da Iolanda, texturas 64x64
+  const EXT = {};
+  const loadImg = (key, src, onload) => { const im = new Image(); im.onload = () => { EXT[key] = im; if (onload) onload(im); }; im.src = src; };
+  loadImg('foto_sem', '/story3/foto_sem.png', () => { T.foto = texFromCanvas(drawPhoto(false)); bgCache?.clear(); });
+  loadImg('foto_com', '/story3/foto_com.png');
+  loadImg('iolanda', '/story3/iolanda.png', (im) => { const el = document.getElementById('sg-iolanda-photo'); if (el) { el.style.backgroundImage = `url(${im.src})`; el.querySelector('span')?.remove(); } });
+  ['taco', 'carpete', 'papel', 'lambri', 'madeira', 'reboco', 'teto', 'azulejoVerde', 'azulejoBranco', 'ladrilho', 'pedra', 'porta', 'portaFria', 'caldeira', 'chaves', 'bingo', 'cortina', 'veludo'].forEach((n) => {
+    loadImg(`tex_${n}`, `/story3/tex/${n}.png`, (im) => {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 64, 64);
+      T[n] = texFromCanvas(c); bgCache?.clear();
+    });
+  });
   function drawPhoto(withZe) {
     const cv = document.createElement('canvas');
     cv.width = 128; cv.height = 64;
     const g = cv.getContext('2d');
+    const ext = EXT[withZe ? 'foto_com' : 'foto_sem'];
+    if (ext) { cv.width = 256; cv.height = 128; g.fillStyle = '#e8e2d2'; g.fillRect(0, 0, 256, 128); g.drawImage(ext, 6, 6, 244, 104); g.fillStyle = '#2a2620'; g.font = '10px serif'; g.fillText('Baile de Inverno — 31.12.1958', 60, 122); return cv; }
     g.fillStyle = '#e8e2d2'; g.fillRect(0, 0, 128, 64);
     g.fillStyle = '#3a3630'; g.fillRect(4, 4, 120, 48);
     // 3 fileiras de gente de festa
@@ -273,33 +286,52 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   }
   const frame = createTarget();
 
-  // ------------------------------------------------------------------ BONECOS
-  const ZE = [
-    { box: [[-0.17, 0, -0.09], [-0.03, 0.82, 0.09]], pivot: [0, 0.82, 0], rot: 'legL', tex: C.calca },
-    { box: [[0.03, 0, -0.09], [0.17, 0.82, 0.09]], pivot: [0, 0.82, 0], rot: 'legR', tex: C.calca },
-    { box: [[-0.23, 0.8, -0.14], [0.23, 1.44, 0.14]], tex: C.casaco },
-    { box: [[-0.33, 0.84, -0.07], [-0.23, 1.42, 0.07]], pivot: [0, 1.38, 0], rot: 'armL', tex: C.casaco },
-    { box: [[0.23, 0.84, -0.07], [0.33, 1.42, 0.07]], pivot: [0, 1.38, 0], rot: 'armR', tex: C.casaco },
-    { box: [[-0.12, 1.44, -0.12], [0.12, 1.68, 0.12]], tex: C.pele },
-    { box: [[-0.13, 1.6, -0.13], [0.13, 1.78, 0.13]], tex: C.gorro },
-  ];
-  const GRADIM = [
-    { box: [[-0.19, 0, -0.1], [-0.03, 0.9, 0.1]], pivot: [0, 0.9, 0], rot: 'legL', tex: C.macacao },
-    { box: [[0.03, 0, -0.1], [0.19, 0.9, 0.1]], pivot: [0, 0.9, 0], rot: 'legR', tex: C.macacao },
-    { box: [[-0.26, 0.88, -0.15], [0.26, 1.56, 0.15]], tex: C.macacao },
-    { box: [[-0.37, 0.92, -0.08], [-0.26, 1.54, 0.08]], pivot: [0, 1.5, 0], rot: 'armL', tex: C.macacao },
-    { box: [[0.26, 0.92, -0.08], [0.37, 1.54, 0.08]], pivot: [0, 1.5, 0], rot: 'armR', tex: C.macacao },
-    { box: [[0.29, 0.55, -0.03], [0.34, 1.0, 0.03]], pivot: [0, 1.5, 0], rot: 'armR', tex: C.cabo },
-    { box: [[0.28, 0.55, 0.03], [0.35, 0.74, 0.26]], pivot: [0, 1.5, 0], rot: 'armR', tex: C.lamina },
-    { box: [[-0.13, 1.56, -0.13], [0.13, 1.84, 0.13]], tex: C.pele },
-  ];
-  const LOIDE = [
-    { box: [[-0.16, 0, -0.09], [0.16, 0.85, 0.09]], tex: C.preto },
-    { box: [[-0.22, 0.85, -0.13], [0.22, 1.45, 0.13]], tex: C.branco },
-    { box: [[-0.06, 1.36, 0.13], [0.06, 1.42, 0.15]], tex: C.preto },
-    { box: [[-0.11, 1.45, -0.11], [0.11, 1.69, 0.11]], tex: C.pele },
-    { box: [[-0.12, 1.62, -0.12], [0.12, 1.73, 0.12]], tex: C.preto },
-  ];
+  // ------------------------------------------------------------------ BONECOS (coxa e canela separadas: o joelho dobra no passo)
+  function human(t, extra = []) {
+    const L = (x0, x1) => x0; void L;
+    const leg = (s) => {
+      const x0 = s < 0 ? -0.165 : 0.035; const x1 = s < 0 ? -0.035 : 0.165;
+      const hip = [[s < 0 ? 'legL' : 'legR', [0, 0.86, 0]]];
+      const knee = [[s < 0 ? 'kneeL' : 'kneeR', [0, 0.47, 0]], ...hip];
+      return [
+        { box: [[x0, 0.45, -0.085], [x1, 0.9, 0.085]], rots: hip, tex: t.leg },
+        { box: [[x0 + 0.005, 0.06, -0.08], [x1 - 0.005, 0.48, 0.08]], rots: knee, tex: t.leg },
+        { box: [[x0 - 0.005, 0, -0.09], [x1 + 0.005, 0.07, 0.17]], rots: knee, tex: t.shoe || C.preto },
+      ];
+    };
+    const arm = (s) => {
+      const xa = s < 0 ? -0.33 : 0.23; const xb = s < 0 ? -0.23 : 0.33;
+      const sh = [[s < 0 ? 'armL' : 'armR', [0, 1.38, 0]]];
+      const el = [[s < 0 ? 'elbowL' : 'elbowR', [0, 1.13, 0]], ...sh];
+      return [
+        { box: [[xa, 1.12, -0.07], [xb, 1.42, 0.07]], rots: sh, tex: t.arm, upper: true },
+        { box: [[xa + 0.005, 0.86, -0.065], [xb - 0.005, 1.14, 0.065]], rots: el, tex: t.arm, upper: true },
+        { box: [[xa + 0.01, 0.78, -0.05], [xb - 0.01, 0.87, 0.05]], rots: el, tex: t.hand || C.pele, upper: true },
+      ];
+    };
+    return [
+      ...leg(-1), ...leg(1),
+      { box: [[-0.19, 0.8, -0.12], [0.19, 0.93, 0.12]], tex: t.leg },
+      { box: [[-0.23, 0.9, -0.14], [0.23, 1.44, 0.14]], tex: t.torso, upper: true },
+      ...arm(-1), ...arm(1),
+      { box: [[-0.12, 1.44, -0.12], [0.12, 1.68, 0.12]], tex: C.pele, upper: true },
+      { box: [[-0.075, 1.555, 0.12], [-0.035, 1.585, 0.126]], tex: C.preto, upper: true },
+      { box: [[0.035, 1.555, 0.12], [0.075, 1.585, 0.126]], tex: C.preto, upper: true },
+      ...(t.hat ? [{ box: [[-0.13, 1.6, -0.13], [0.13, t.hatTop || 1.78, 0.13]], tex: t.hat, upper: true }] : []),
+      ...extra.map((e) => ({ upper: true, ...e })),
+    ];
+  }
+  const ZE = human({ leg: C.calca, torso: C.casaco, arm: C.casaco, hat: C.gorro }, [
+    { box: [[-0.24, 1.36, -0.15], [0.24, 1.46, 0.15]], tex: C.gorro }, // cachecol
+  ]);
+  const elR = [['elbowR', [0, 1.13, 0]], ['armR', [0, 1.38, 0]]];
+  const GRADIM = human({ leg: C.macacao, torso: C.macacao, arm: C.macacao, hat: C.cabeloBranco, hatTop: 1.66 }, [
+    { box: [[0.255, 0.42, -0.025], [0.305, 0.98, 0.025]], rots: elR, tex: C.cabo },
+    { box: [[0.25, 0.42, 0.025], [0.31, 0.6, 0.24]], rots: elR, tex: C.lamina },
+  ]);
+  const LOIDE = human({ leg: C.preto, torso: C.branco, arm: C.branco, hat: C.preto, hatTop: 1.7 }, [
+    { box: [[-0.06, 1.36, 0.14], [0.06, 1.42, 0.16]], tex: C.preto },
+  ]);
   const TIA = [
     { box: [[-0.2, 0, -0.18], [0.2, 0.75, 0.18]], tex: C.saia },
     { box: [[-0.21, 0.75, -0.13], [0.21, 1.3, 0.13]], tex: C.trico },
@@ -326,7 +358,19 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     renderScene(frame, sh, curCam, { shadow: true, noDepthWrite: true });
     renderScene(frame, sc, curCam, { fog: FOG });
   }
-  const walkPose = (ph, k = 1) => ({ legL: Math.sin(ph) * 0.6 * k, legR: -Math.sin(ph) * 0.6 * k, armL: -Math.sin(ph) * 0.45 * k, armR: Math.sin(ph) * 0.45 * k });
+  // ciclo de caminhada: perna que avança dobra o joelho, braço oposto, corpo sobe no meio do passo
+  function walkPose(ph, amt = 1, run = false) {
+    if (amt <= 0.01) return idlePose();
+    const k = run ? 1.35 : 1; const s = Math.sin(ph); const c = Math.cos(ph);
+    return {
+      legL: -s * 0.5 * k * amt, legR: s * 0.5 * k * amt,
+      kneeL: (0.06 + Math.max(0, c) * 0.85 * k) * amt, kneeR: (0.06 + Math.max(0, -c) * 0.85 * k) * amt,
+      armL: s * 0.42 * k * amt, armR: -s * 0.42 * k * amt,
+      elbowL: -(0.15 + Math.max(0, -s) * 0.45 * k) * amt, elbowR: -(0.15 + Math.max(0, s) * 0.45 * k) * amt,
+      bob: (Math.abs(c) * 0.035 - 0.012) * k * amt, lean: (run ? 0.16 : 0.04) * amt,
+    };
+  }
+  function idlePose() { const b = Math.sin(performance.now() / 700) * 0.006; return { bob: b, elbowL: -0.12, elbowR: -0.12, kneeL: 0.03, kneeR: 0.03, armL: 0.04, armR: 0.04 }; }
 
   // ------------------------------------------------------------------ COLISÃO
   const RAD = 0.22;
@@ -455,14 +499,10 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     </div>`;
   }
   function renderSide() {
-    const el = $('sg-side-pasta');
-    const slots = Array.from({ length: 10 }, (_, i) => i + 1).map((n) => `<div class="sg-mini ${G.folhas.find((f) => f.n === n) ? 'on' : ''}">${String(n).padStart(2, '0')}</div>`).join('');
-    const html = G.flags.pasta ? `<div class="sg-side-h">PASTA</div>${slots}` : '';
-    if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
-    $('sg-fitas').textContent = `🎞️ ${G.fitas}`;
-    $('sg-folhas').textContent = G.flags.pasta ? `📄 ${Math.min(10, G.folhas.filter((f) => f.n <= 10).length)}/10` : '📄 —';
+    const ft = `FITAS ${G.fitas}`; const fl = G.flags.pasta ? `FOLHAS ${String(Math.min(10, G.folhas.filter((f) => f.n <= 10).length)).padStart(2, '0')}/10` : 'FOLHAS —';
+    if ($('sg-fitas').textContent !== ft) $('sg-fitas').textContent = ft;
+    if ($('sg-folhas').textContent !== fl) $('sg-folhas').textContent = fl;
   }
-  $('sg-side-pasta').addEventListener('click', () => { if (G.mode === 'hotel') openPasta(); });
   $('sg-pasta-btn').addEventListener('click', () => { if (G.mode === 'hotel') openPasta(); else if (G.mode === 'modal' && $('sg-modal').classList.contains('pasta')) closeModal(); });
 
   // ------------------------------------------------------------------ SALVAR (a máquina de escrever)
@@ -491,6 +531,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     await new Promise((r) => setTimeout(r, 900));
     closeModal();
     G.lastSave = snapshot();
+    persist();
     caption(n === 11 ? 'a máquina datilografou uma linha só.' : `FOLHA ${String(n).padStart(2, '0')} foi pra pasta.`);
     void which;
     afterSave();
@@ -516,7 +557,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     if (G.room === 'cozinha') caption('a porta da câmara fria abriu.', 3200);
     else caption('lá embaixo, uma porta pesada abriu.', 3200);
     G.flags.acordou = true;
-    setTimeout(() => alive && setOperatorRemark(['mano.', 'MANO.', 'por que tem um cara de machado.', 'quem botou um cara de machado aí.'], { priority: 'action', key: true }), 650);
+    setTimeout(() => alive && setOperatorRemark(['mano.', 'MANO.', 'tem um cara de MACHADO andando aí.', 'quem botou um cara de machado no meu servidor?!', 'não fica parado, porra. CORRE.'], { priority: 'action', key: true }), 650);
   }
   function gradSpeed(chase) { return (chase ? 1.75 : 1.25) * (1 + (G.grad.speedMul || 0)); }
   function gradGoto(room) { G.grad.target = room; }
@@ -551,11 +592,16 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     if (tx === null) return;
     const dx = tx - g.x; const dz = tz - g.z; const d = Math.hypot(dx, dz);
     const sp = gradSpeed(chase) * dt;
+    const gx0 = g.x; const gz0 = g.z;
     if (d > 0.05) {
       const ok = moveIn(g.room, g, (dx / d) * sp, (dz / d) * sp);
       if (!ok) { g.x += (dx / d) * sp; g.z += (dz / d) * sp; } // atravessa quina (ele conhece o hotel)
-      g.yaw = Math.atan2(dx, dz); g.ph += dt * 8;
+      const want = Math.atan2(dx, dz); let dy = want - g.yaw; dy = ((dy + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      g.yaw += dy * Math.min(1, dt * 10);
     }
+    const gm = Math.hypot(g.x - gx0, g.z - gz0);
+    g.ph += (gm / (chase ? 0.95 : 0.75)) * Math.PI;
+    g.moveAmt = (g.moveAmt || 0) + ((gm > 0.0005 ? 1 : 0) - (g.moveAmt || 0)) * Math.min(1, dt * 8);
     // chegou na porta: troca de cômodo
     const via = g.followExit || (g.state === 'patrulha' ? g.goingVia : null);
     if (via && inRect(g.x, g.z, via.rect, 0.15) && ROOMS[via.to]) {
@@ -866,7 +912,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   function photoZoom(withZe) {
     const cv = drawPhoto(withZe);
     const m = modal(`<div class="sg-photo ${withZe ? 'final' : ''}"><canvas width="128" height="64"></canvas>${withZe ? '' : '<button type="button" class="sg-opt ghost" id="sg-x">fechar</button>'}</div>`, 'photo');
-    m.querySelector('canvas').getContext('2d').drawImage(cv, 0, 0);
+    const pc = m.querySelector('canvas'); pc.width = cv.width; pc.height = cv.height; pc.getContext('2d').drawImage(cv, 0, 0);
     if (!withZe) { $('sg-x').addEventListener('click', closeModal); caption('Baile de Inverno, 31.12.1958. na primeira fila, um espaço vazio.', 3200); }
     return m;
   }
@@ -953,16 +999,34 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     } else lockedDir = null;
     lastSig = sig; lastCamKey = camKey;
     G.running = keys.has('shift') || (!!walkTo && G.runTap);
+    // aceleração suave (sem "patinar" no começo nem parar seco)
+    const target = dir ? (G.running ? 3.0 : 1.8) : 0;
+    G.vel = (G.vel || 0) + (target - (G.vel || 0)) * Math.min(1, dt * (target > (G.vel || 0) ? 9 : 14));
+    if (dir) G.lastDir = dir;
+    const md = G.lastDir;
+    let moved = 0;
+    if (md && G.vel > 0.02) {
+      const sp = G.vel * dt;
+      const ox = G.px; const oz = G.pz;
+      moveIn(G.room, { get x() { return G.px; }, set x(v) { G.px = v; }, get z() { return G.pz; }, set z(v) { G.pz = v; } }, md[0] * sp, md[1] * sp);
+      moved = Math.hypot(G.px - ox, G.pz - oz);
+      // de cara na parede (ou raspando nela devagar): para de andar em vez de ficar marchando no lugar
+      if (moved < sp * 0.4) { G.px = ox; G.pz = oz; moved = 0; G.vel *= 0.3; if (walkTo) walkTo = null; }
+    }
     if (dir) {
-      const sp = (G.running ? 3.0 : 1.8) * dt;
-      const ok = moveIn(G.room, { get x() { return G.px; }, set x(v) { G.px = v; }, get z() { return G.pz; }, set z(v) { G.pz = v; } }, dir[0] * sp, dir[1] * sp);
-      if (!ok && walkTo) walkTo = null;
-      G.yaw = Math.atan2(dir[0], dir[1]);
-      G.phase += dt * (G.running ? 12 : 8);
-      G.moving = true;
-      G.stepT = (G.stepT || 0) - dt;
-      if (G.stepT <= 0) { G.stepT = G.running ? 0.28 : 0.42; SFX.passo(); }
-    } else G.moving = false;
+      // vira suave pro lado que vai
+      const want = Math.atan2(dir[0], dir[1]);
+      let d = want - G.yaw; d = ((d + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      G.yaw += d * Math.min(1, dt * 14);
+    }
+    // a perna acompanha a distância de verdade (um passo = 0,7 m), então o pé não escorrega
+    G.phase += (moved / (G.running ? 0.95 : 0.7)) * Math.PI;
+    G.moveAmt = (G.moveAmt || 0) + ((moved > 0.0005 ? 1 : 0) - (G.moveAmt || 0)) * Math.min(1, dt * 10);
+    G.moving = moved > 0.0005;
+    if (G.moving) {
+      const stepNow = Math.floor(G.phase / Math.PI);
+      if (stepNow !== G.lastStep) { G.lastStep = stepNow; SFX.passo(); }
+    }
     pushBack -= dt;
     tryExits();
   }
@@ -984,16 +1048,16 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     const lights = roomLights(G.room, dark);
     // NPCs
     const r = R();
-    if (G.room === 'bar' && !G.flags.loide_sumiu && !G.flags.loide_xingado && r.npc) drawActor(LOIDE, {}, r.npc.p[0], r.npc.p[1], 0, lights);
-    if (G.room === 'salao' && G.flags.baile && !G.flags.loide_sumiu && !G.flags.loide_xingado) drawActor(LOIDE, {}, 7.5, 3.4, Math.PI * 0.8, lights);
+    if (G.room === 'bar' && !G.flags.loide_sumiu && !G.flags.loide_xingado && r.npc) drawActor(LOIDE, { ...idlePose(), armL: -0.5, armR: -0.5, elbowL: -0.9, elbowR: -0.9 }, r.npc.p[0], r.npc.p[1], 0, lights);
+    if (G.room === 'salao' && G.flags.baile && !G.flags.loide_sumiu && !G.flags.loide_xingado) drawActor(LOIDE, { ...idlePose(), armR: -0.9, elbowR: -0.6 }, 7.5, 3.4, Math.PI * 0.8, lights);
     if (G.room === 'bingo' && !G.flags.tias_xingadas) { drawActor(TIA, {}, 2.3, 2.55, Math.PI / 2, lights); drawActor(TIA, {}, 4.9, 2.55, -Math.PI / 2, lights); }
     // motoquinha
     if (G.moto && G.moto.room === G.room && G.moto.wait <= 0) drawActor(MOTO, {}, G.moto.x, G.moto.z, G.moto.yaw, lights);
     // Gradim
     const g = G.grad;
-    if (g && g.state !== 'dormindo' && g.room === G.room) drawActor(GRADIM, walkPose(g.ph, 0.8), g.x, g.z, g.yaw, lights, 1, [0.82, 0.9, 1.08]);
+    if (g && g.state !== 'dormindo' && g.room === G.room) drawActor(GRADIM, walkPose(g.ph, g.moveAmt || 0, g.state === 'caca'), g.x, g.z, g.yaw, lights, 1.05, [0.82, 0.9, 1.08]);
     // o caseiro (você)
-    if (!G.hidden) drawActor(ZE, G.moving ? walkPose(G.phase, G.running ? 1.2 : 1) : {}, G.px, G.pz, G.yaw, lights);
+    if (!G.hidden) drawActor(ZE, walkPose(G.phase, G.moveAmt || 0, G.running), G.px, G.pz, G.yaw, lights);
     present(frame, img);
     ctx.putImageData(img, 0, 0);
     drawOverlay(dark);
@@ -1305,62 +1369,311 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     }
   }
 
-  // ------------------------------------------------------------------ ABERTURA E FINAL
-  async function intro() {
-    G.mode = 'intro';
-    const scenes = [
-      { draw: drawFacade, text: 'Serra gaúcha. Inverno. A estrada vai fechar.', ms: 3400 },
-      { draw: drawMirrorCar, text: '(no retrovisor da Rural, o rosto do caseiro novo)', ms: 3000 },
-      { draw: drawFacade, text: 'SEU ULMAR: "o caseiro anterior teve um probleminha. nada de mais."', ms: 3600 },
-      { draw: drawFacade, text: 'SEU ULMAR: "caldeira ligada, porta fechada, e não mexe no salão. o salão cuida de si."', ms: 4000 },
-      { draw: drawFacade, text: 'SEU ULMAR: "telefone não pega, mas a central às vezes liga. atende, que é educação."', ms: 4000, taillights: true },
-    ];
-    const skip = document.createElement('button');
-    skip.className = 'sg-skip'; skip.textContent = 'pular ›';
-    $('sg-screen').appendChild(skip);
-    let skipped = false;
-    skip.addEventListener('click', () => { skipped = true; });
-    setTimeout(() => alive && setOperatorRemark(['hotel de serra.', 'NEVE.', 'no brasil.', 'tá. isso eu também não fiz.', 'não fiz e pronto.'], { priority: 'urgent' }), 1800);
-    for (const sc of scenes) {
-      if (skipped || !alive) break;
-      caption(sc.text, sc.ms);
-      const t0 = performance.now();
-      while (performance.now() - t0 < sc.ms && !skipped && alive) {
-        sc.draw((performance.now() - t0) / 1000, sc.taillights);
-        await new Promise((r) => requestAnimationFrame(r));
-      }
-    }
-    skip.remove();
-    if (!alive) return;
-    G.mode = 'hotel';
-    G.actStart = snapshot();
-    caption('a recepção. a pasta do caseiro anterior tá no balcão.', 3200);
+  // ------------------------------------------------------------------ SAVE (voltar pra caverna não perde nada)
+  const SAVE_KEY = 'naoclique_livro3_save_v1';
+  const serSnap = (s) => (s ? { ...s, taken: [...s.taken], flags: { ...s.flags } } : null);
+  const deSnap = (s) => (s ? { ...s, taken: new Set(s.taken || []), flags: { ...(s.flags || {}) } } : null);
+  function persist() {
+    if (!G.started || G.mode === 'end' || G.mode === 'endview') return;
+    try {
+      const g = G.grad || {};
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        v: 1, where: G.mode === 'maze' || G.mode === 'mazecaught' ? 'maze' : 'hotel',
+        room: G.room, px: G.px, pz: G.pz, yaw: G.yaw, fitas: G.fitas, saves: G.saves, folhas: G.folhas, taken: [...G.taken],
+        flags: G.flags, time: G.time, calls: [...G.calls], lineMuteUntil: G.lineMuteUntil, corridorFirst: G.corridorFirst, mirrorSeen: G.mirrorSeen,
+        lastSave: serSnap(G.lastSave), actStart: serSnap(G.actStart),
+        grad: { state: g.state, room: g.room, x: g.x, z: g.z, speedMul: g.speedMul, routeIdx: g.routeIdx },
+        motoIdx: G.moto?.idx || 0,
+      }));
+    } catch {}
   }
-  function drawFacade(t, tail) {
+  function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return s && s.v === 1 ? s : null; } catch { return null; } }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch {} }
+  function applySave(s) {
+    Object.assign(G, { room: s.room, px: s.px, pz: s.pz, yaw: s.yaw, fitas: s.fitas, saves: s.saves, folhas: s.folhas || [], taken: new Set(s.taken || []), flags: s.flags || {}, time: s.time || 0, lineMuteUntil: s.lineMuteUntil || 0, corridorFirst: s.corridorFirst || 0, mirrorSeen: s.mirrorSeen || 0 });
+    G.calls = new Set(s.calls || []);
+    G.lastSave = deSnap(s.lastSave); G.actStart = deSnap(s.actStart) || snapshot();
+    if (s.grad?.state) Object.assign(G.grad, s.grad);
+    if (G.moto) { G.moto.idx = s.motoIdx || 0; G.moto.wait = 4; }
+    bgCache.clear();
+    return s.where;
+  }
+  const saveTimer = setInterval(() => { if (alive && G.mode === 'hotel') persist(); }, 10000);
+  const onUnload = () => persist();
+  window.addEventListener('beforeunload', onUnload);
+
+  // ------------------------------------------------------------------ MÚSICA DE SUSPENSE (abertura e regulamento)
+  let suspense = null;
+  function startSuspense() {
+    const c = audio(); if (!c || suspense) return;
+    const out = c.createGain(); out.gain.setValueAtTime(0, c.currentTime); out.gain.linearRampToValueAtTime(0.55, c.currentTime + 3); out.connect(master);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240; lp.connect(out);
+    const srcs = [[55, 'sawtooth', 0.07], [55.7, 'sawtooth', 0.07], [82.4, 'triangle', 0.05], [41.2, 'sine', 0.12]].map(([f, type, v]) => { const o = c.createOscillator(); o.type = type; o.frequency.value = f; const g = c.createGain(); g.gain.value = v; o.connect(g); g.connect(lp); o.start(); return o; });
+    const lfo = c.createOscillator(); lfo.frequency.value = 0.06; const lg = c.createGain(); lg.gain.value = 140; lfo.connect(lg); lg.connect(lp.frequency); lfo.start(); srcs.push(lfo);
+    const dl = c.createDelay(); dl.delayTime.value = 0.46; const fb = c.createGain(); fb.gain.value = 0.5; dl.connect(fb); fb.connect(dl); dl.connect(out);
+    const notes = [69, 72, 76, 75, 71, 69, 64, 75, 74, 70];
+    let i = 0;
+    suspense = { out, srcs, t: null };
+    const tick = () => {
+      if (!alive || !suspense) return;
+      const n = notes[i % notes.length]; i += 1;
+      const f = 440 * Math.pow(2, (n - 69) / 12);
+      tone(f, f, 2.2, { type: 'sine', vol: 0.07, bus: out }); tone(f, f, 2.2, { type: 'sine', vol: 0.05, bus: dl });
+      tone(f / 2, f / 2, 2.6, { type: 'triangle', vol: 0.03, bus: out });
+      if (i % 5 === 0) tone(f * 4, f * 4, 1.2, { type: 'sine', vol: 0.012, t: 0.4, bus: dl }); // caixinha de música lá longe
+      suspense.t = setTimeout(tick, 1700 + Math.random() * 1500);
+    };
+    tick();
+  }
+  function stopSuspense(fade = 2.5) {
+    if (!suspense || !actx) return;
+    const s = suspense; suspense = null; clearTimeout(s.t);
+    s.out.gain.cancelScheduledValues(actx.currentTime);
+    s.out.gain.setValueAtTime(s.out.gain.value, actx.currentTime);
+    s.out.gain.linearRampToValueAtTime(0, actx.currentTime + fade);
+    setTimeout(() => s.srcs.forEach((o) => { try { o.stop(); } catch {} }), fade * 1000 + 300);
+  }
+
+  // ------------------------------------------------------------------ CENAS DA ABERTURA (desenho do código; se o dono mandar a imagem, ela entra por baixo da neve)
+  const INTRO_IMG = {};
+  ['fachada', 'retrovisor', 'ulmar', 'partida', 'porta'].forEach((n) => { const im = new Image(); im.onload = () => { INTRO_IMG[n] = im; }; im.src = `/story3/intro/${n}.webp`; });
+  function sceneOut(snowK = 1) {
     const g = mg;
-    g.fillStyle = '#1a2230'; g.fillRect(0, 0, RW, RH);
-    g.fillStyle = '#2a3440'; g.fillRect(0, 150, RW, 90);
-    // hotel
-    g.fillStyle = '#10161d'; g.fillRect(60, 60, 200, 100);
-    g.beginPath(); g.moveTo(50, 62); g.lineTo(160, 22); g.lineTo(270, 62); g.fill();
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) { const lit = r === 2 && c === 3; g.fillStyle = lit ? '#e8b060' : '#1e2630'; g.fillRect(74 + c * 23, 74 + r * 28, 10, 14); }
-    g.fillStyle = '#d9dee2'; g.fillRect(0, 158, RW, 82);
-    if (tail) { const k = Math.min(1, t / 3.5); g.fillStyle = '#c02020'; g.fillRect(150 + k * 120, 200 - k * 30, 4, 3); g.fillRect(166 + k * 120, 200 - k * 30, 4, 3); }
     g.fillStyle = 'rgba(255,255,255,0.85)';
-    for (const f of snowFlakes) { f.y += f.s * 2.2; f.x -= f.s * 1.5; if (f.y > RH) { f.y = -2; f.x = Math.random() * RW + 60; } g.fillRect(f.x, f.y, 2, 2); }
+    for (const f of snowFlakes) { f.y += f.s * 1.6 * snowK; f.x -= f.s * 1.1 * snowK; if (f.y > RH) { f.y = -2; f.x = Math.random() * RW + 60; } if (f.x < -4) f.x += RW + 40; g.fillRect(f.x, f.y, f.s > 1 ? 2 : 1, f.s > 1 ? 2 : 1); }
     const d = g.getImageData(0, 0, RW, RH).data; frame.color.set(d); present(frame, img); ctx.putImageData(img, 0, 0);
     octx.clearRect(0, 0, over.width, over.height);
   }
-  function drawMirrorCar() {
+  function drawImgScene(name) { const im = INTRO_IMG[name]; if (!im) return false; const k = Math.max(RW / im.width, RH / im.height); mg.drawImage(im, (RW - im.width * k) / 2, (RH - im.height * k) / 2, im.width * k, im.height * k); return true; }
+  function drawFacade(t, tail) {
     const g = mg;
-    g.fillStyle = '#0c0e12'; g.fillRect(0, 0, RW, RH);
-    g.fillStyle = '#3a3e44'; g.fillRect(90, 60, 140, 60);
-    g.fillStyle = '#5a7480'; g.fillRect(96, 66, 128, 48);
-    g.fillStyle = '#ce9e7e'; g.fillRect(140, 76, 40, 38);
-    g.fillStyle = '#787c80'; g.fillRect(136, 66, 48, 16);
-    g.fillStyle = '#2a1a14'; g.fillRect(150, 90, 6, 4); g.fillRect(164, 90, 6, 4); g.fillRect(152, 104, 16, 2);
-    g.fillStyle = 'rgba(255,255,255,0.7)'; for (const f of snowFlakes) { f.y += f.s * 3; if (f.y > RH) f.y = -2; g.fillRect(f.x, f.y, 1, 2); }
-    const d = g.getImageData(0, 0, RW, RH).data; frame.color.set(d); present(frame, img); ctx.putImageData(img, 0, 0);
+    if (!drawImgScene(tail ? 'partida' : 'fachada')) {
+      const sky = g.createLinearGradient(0, 0, 0, 160); sky.addColorStop(0, '#0e141e'); sky.addColorStop(1, '#2a3440'); g.fillStyle = sky; g.fillRect(0, 0, RW, RH);
+      g.fillStyle = '#18202a'; g.beginPath(); g.moveTo(0, 120); g.lineTo(70, 70); g.lineTo(140, 110); g.lineTo(220, 60); g.lineTo(320, 120); g.lineTo(320, 160); g.lineTo(0, 160); g.fill();
+      g.fillStyle = '#10161d'; g.fillRect(60, 64, 200, 96);
+      g.beginPath(); g.moveTo(48, 66); g.lineTo(160, 24); g.lineTo(272, 66); g.fill();
+      g.fillStyle = '#d9dee2'; g.beginPath(); g.moveTo(48, 66); g.lineTo(160, 24); g.lineTo(272, 66); g.lineTo(262, 66); g.lineTo(160, 30); g.lineTo(58, 66); g.fill();
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) { const lit = r === 2 && c === 3; g.fillStyle = lit ? (Math.sin(t * 7) > -0.95 ? '#e8b060' : '#6a5030') : '#1e2630'; g.fillRect(74 + c * 23, 76 + r * 26, 10, 14); }
+      g.fillStyle = '#d9dee2'; g.fillRect(0, 158, RW, 82);
+      g.fillStyle = '#b8c0c8'; g.fillRect(150, 160, 20, 80);
+    }
+    if (tail) { const k = Math.min(1, t / 4); g.fillStyle = '#e02020'; g.fillRect(150 + k * 110, 210 - k * 44, 5, 3); g.fillRect(170 + k * 110, 210 - k * 44, 5, 3); g.fillStyle = 'rgba(255,40,40,0.15)'; g.beginPath(); g.arc(162 + k * 110, 212 - k * 44, 14 - k * 8, 0, Math.PI * 2); g.fill(); }
+    sceneOut();
+  }
+  function drawMirrorCar(t) {
+    const g = mg;
+    if (!drawImgScene('retrovisor')) {
+      g.fillStyle = '#0c0e12'; g.fillRect(0, 0, RW, RH);
+      g.fillStyle = 'rgba(200,210,220,0.06)'; for (let i = 0; i < 6; i++) g.fillRect(0, 150 + i * 14, RW, 2);
+      g.fillStyle = '#2a2e34'; g.fillRect(84, 58, 152, 70); g.fillStyle = '#4a5460'; g.fillRect(88, 62, 144, 62);
+      const sway = Math.sin(t * 1.3) * 2;
+      g.fillStyle = '#5a7480'; g.fillRect(92, 66, 136, 54);
+      g.fillStyle = '#ce9e7e'; g.fillRect(140 + sway, 78, 40, 42);
+      g.fillStyle = '#787c80'; g.fillRect(136 + sway, 68, 48, 16);
+      g.fillStyle = '#2a1a14'; g.fillRect(150 + sway, 94, 6, 3); g.fillRect(164 + sway, 94, 6, 3); g.fillRect(152 + sway, 108, 16, 2);
+      g.fillStyle = '#684228'; g.fillRect(132 + sway, 116, 56, 6);
+      g.fillStyle = '#1a1a1a'; g.fillRect(156, 128, 8, 30);
+    }
+    sceneOut(0.6);
+  }
+  function drawUlmar(t) {
+    const g = mg;
+    if (!drawImgScene('ulmar')) {
+      g.fillStyle = '#0e1218'; g.fillRect(0, 0, RW, RH);
+      g.fillStyle = '#5a5040'; g.fillRect(20, 60, 280, 150);
+      g.fillStyle = '#d8d0b8'; g.fillRect(20, 150, 280, 8);
+      g.fillStyle = '#1a2230'; g.fillRect(60, 74, 200, 74);
+      g.fillStyle = '#2a2420'; g.fillRect(126, 100, 70, 48);
+      g.fillStyle = '#b88a6a'; g.fillRect(140, 82, 40, 34);
+      g.fillStyle = '#20180f'; g.fillRect(132, 74, 56, 12); g.fillRect(126, 84, 68, 4);
+      g.fillStyle = '#3a2a1a'; g.fillRect(148, 106, 24, 4);
+      g.fillStyle = '#1a1a1a'; g.fillRect(148, 96, 5, 3); g.fillRect(166, 96, 5, 3);
+      const fog = (Math.sin(t * 1.6) + 1) / 2; g.fillStyle = `rgba(230,235,240,${0.15 + fog * 0.2})`; g.beginPath(); g.ellipse(196 + fog * 20, 112, 14 + fog * 10, 6, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#e8b060'; g.fillRect(250, 120, 6, 4);
+    }
+    sceneOut(0.8);
+  }
+  function drawDoor(t) {
+    const g = mg;
+    if (!drawImgScene('porta')) {
+      g.fillStyle = '#120c08'; g.fillRect(0, 0, RW, RH);
+      g.fillStyle = '#2a1a10'; g.fillRect(0, 0, RW, 150);
+      for (let x = 0; x < RW; x += 24) { g.fillStyle = '#20140c'; g.fillRect(x, 0, 2, 150); }
+      g.fillStyle = '#3a2416'; g.fillRect(40, 150, 240, 12);
+      g.fillStyle = '#e8e2d2'; g.fillRect(40, 146, 240, 5);
+      g.fillStyle = '#f4f0e6'; g.beginPath(); g.ellipse(160, 147, 16, 4, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#c8c0b0'; g.fillRect(138, 144, 2, 6); g.fillRect(182, 144, 2, 6);
+      const fl = 0.8 + Math.sin(t * 9) * 0.1 + Math.random() * 0.08;
+      g.fillStyle = '#e8e0c8'; g.fillRect(158, 124, 4, 18); g.fillStyle = `rgba(255,190,90,${fl})`; g.beginPath(); g.ellipse(160, 120, 2.5, 5, 0, 0, Math.PI * 2); g.fill();
+      const lg = g.createRadialGradient(160, 125, 4, 160, 125, 110); lg.addColorStop(0, `rgba(232,176,96,${0.35 * fl})`); lg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = lg; g.fillRect(0, 0, RW, RH);
+      g.fillStyle = '#2a1a10'; g.fillRect(150, 162, 20, 40); g.fillRect(146, 132, 28, 6);
+    }
+    sceneOut(0);
+  }
+
+  // ------------------------------------------------------------------ ABERTURA: título → história (você passa) → regulamento → jogo
+  const introEl = () => $('sg-intro');
+  const isAdvKey = (e) => ['enter', ' ', 'e'].includes(e.key.toLowerCase());
+  function waitAdvance(el) {
+    return new Promise((resolve) => {
+      const done = () => { window.removeEventListener('keydown', onK); el.removeEventListener('click', onC); resolve(); };
+      const onK = (e) => { if (isAdvKey(e)) { e.preventDefault(); done(); } };
+      const onC = () => done();
+      setTimeout(() => { window.addEventListener('keydown', onK); el.addEventListener('click', onC); }, 250);
+    });
+  }
+  async function typeText(el, text, speed = 26) {
+    let skip = false;
+    const lay = introEl();
+    const sk = () => { skip = true; };
+    const kd = (e) => { if (isAdvKey(e)) { e.preventDefault(); skip = true; } };
+    lay.addEventListener('click', sk);
+    window.addEventListener('keydown', kd);
+    el.textContent = '';
+    for (let i = 0; i < text.length; i++) {
+      if (!alive) break;
+      if (skip) { el.textContent = text; break; }
+      el.textContent += text[i];
+      if (text[i] !== ' ' && i % 2 === 0) SFX.tecla();
+      await new Promise((r) => setTimeout(r, speed));
+    }
+    lay.removeEventListener('click', sk);
+    window.removeEventListener('keydown', kd);
+  }
+  const titleLetters = (t) => [...t].map((ch, i) => `<span style="--i:${i}">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+  async function intro() {
+    G.mode = 'intro';
+    G.introScene = (t) => drawFacade(t, false); G.introT0 = performance.now();
+    audio();
+    startSuspense();
+    const save = loadSave();
+    const lay = introEl();
+    lay.className = 'sg-intro on';
+    lay.innerHTML = `
+      <div class="sg-title-screen">
+        <div class="sg-title-pre">uma história de inverno</div>
+        <h1 class="sg-title-main"><span class="l1">${titleLetters('HOTEL')}</span><span class="l2">${titleLetters('SERRA GELADA')}</span></h1>
+        <div class="sg-title-sub">— 1958 —</div>
+        <div class="sg-title-menu">${save
+          ? '<button type="button" class="sg-tmenu" data-m="cont">▸ CONTINUAR</button><button type="button" class="sg-tmenu" data-m="novo">NOVO JOGO</button>'
+          : '<button type="button" class="sg-tmenu blink" data-m="novo">▸ CLIQUE OU APERTE ENTER</button>'}</div>
+        <button type="button" class="sg-title-back">◂ voltar pra caverna</button>
+      </div>`;
+    lay.querySelector('.sg-title-back').addEventListener('click', (e) => { e.stopPropagation(); dispose(); returnToCave(caveState); });
+    const choice = await new Promise((resolve) => {
+      let kd = null;
+      const pick = (m) => { if (kd) window.removeEventListener('keydown', kd); audio(); resolve(m); };
+      lay.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); pick(b.dataset.m); }));
+      kd = (e) => { if (e.key === 'Enter') pick(save ? 'cont' : 'novo'); };
+      setTimeout(() => window.addEventListener('keydown', kd), 900);
+    });
+    if (!alive) return;
+    lay.querySelector('.sg-title-screen').classList.add('out');
+    await new Promise((r) => setTimeout(r, 700));
+    if (choice === 'cont' && save) {
+      const where = applySave(save);
+      stopSuspense(2);
+      beginPlay(true, where);
+      return;
+    }
+    clearSave();
+    await storyPages();
+    if (!alive) return;
+    await regulamento();
+    if (!alive) return;
+    stopSuspense(3);
+    beginPlay(false);
+  }
+  async function storyPages() {
+    const lay = introEl();
+    const pages = [
+      { scene: (t) => drawFacade(t, false), kicker: 'SERRA GAÚCHA · JULHO', text: 'A previsão diz nevasca. A estrada da serra fecha amanhã cedo e só abre de novo em setembro.' },
+      { scene: drawMirrorCar, kicker: 'VOCÊ', text: 'Zé. Caseiro. Aceitou o único emprego que ninguém mais quis: cuidar sozinho, o inverno inteiro, de um hotel fechado.' },
+      { scene: drawUlmar, kicker: 'SEU ULMAR, O GERENTE', text: '"o caseiro anterior teve um probleminha. nada de mais."', voice: true },
+      { scene: drawUlmar, kicker: 'SEU ULMAR, O GERENTE', text: '"caldeira ligada, porta fechada, e não mexe no salão. o salão cuida de si."', voice: true },
+      { scene: drawUlmar, kicker: 'SEU ULMAR, O GERENTE', text: '"telefone não pega. mas a central às vezes liga. atende, que é educação."', voice: true },
+      { scene: (t) => drawFacade(t, true), kicker: '', text: 'A Rural sumiu na curva. Em dois minutos a neve apagou a marca do pneu.' },
+      { scene: drawDoor, kicker: 'HOTEL SERRA GELADA', text: 'Lá dentro, tudo vazio. Mesmo assim, alguém tinha posto a mesa do jantar. Pra um.' },
+    ];
+    for (let i = 0; i < pages.length; i++) {
+      if (!alive) return;
+      const p = pages[i];
+      G.introScene = p.scene; G.introT0 = performance.now();
+      lay.innerHTML = `<div class="sg-story"><div class="sg-story-box ${p.voice ? 'voice' : ''}"><div class="sg-story-kicker">${p.kicker}</div><div class="sg-story-text" id="sg-story-text"></div><div class="sg-story-next">${i + 1}/${pages.length} · clique ou ENTER ▸</div></div><button type="button" class="sg-story-skip" id="sg-story-skip">pular história ▸▸</button></div>`;
+      let skipAll = false;
+      $('sg-story-skip').addEventListener('click', () => { skipAll = true; });
+      await typeText($('sg-story-text'), p.text);
+      if (skipAll) break;
+      await waitAdvance(lay);
+      if (skipAll) break;
+    }
+  }
+  async function regulamento() {
+    const lay = introEl();
+    G.introScene = drawDoor; G.introT0 = performance.now();
+    const itens = [
+      ['ANDAR', 'W A S D ou as setas. A direção segue a câmera. SHIFT corre. Clicar no chão também anda.'],
+      ['USAR', 'Chegue perto e aperte E (ou clique na coisa).'],
+      ['REGISTRAR O SERVIÇO', 'Na máquina de escrever. Cada registro gasta uma fita. É assim que o progresso fica guardado. Há fitas pelo hotel.'],
+      ['A PASTA', 'TAB abre a pasta do caseiro. As folhas ficam nela. O anterior deixou cinco.'],
+      ['O TELEFONE', 'A Central de Caxias liga quando quer. Atenda.'],
+      ['ESCUTAR O CHÃO', 'O que anda de rodinha faz barulho no taco. No carpete, não faz.'],
+      ['ESCONDER-SE', 'Se alguma coisa vier atrás: balcão do bar, cortina do salão, armário do quarto.'],
+      ['O SALÃO', 'Não mexa no salão.'],
+    ];
+    lay.innerHTML = `<div class="sg-reg"><div class="sg-reg-sheet"><div class="sg-reg-h">REGULAMENTO DO CASEIRO<small>pregado atrás do balcão da recepção</small></div><ol class="sg-reg-list" id="sg-reg-list"></ol><div class="sg-reg-hand" id="sg-reg-hand"></div><div class="sg-reg-foot" id="sg-reg-foot">clique ou ENTER ▸</div></div></div>`;
+    const list = $('sg-reg-list');
+    for (const [h, t] of itens) {
+      if (!alive) return;
+      const li = document.createElement('li');
+      li.innerHTML = `<b>${h}.</b> <span></span>`;
+      list.appendChild(li);
+      requestAnimationFrame(() => li.classList.add('in'));
+      await typeText(li.querySelector('span'), t, 14);
+      await waitAdvance(lay);
+    }
+    const hand = $('sg-reg-hand');
+    hand.textContent = 'a máquina pede folha. não dá corda pra ela. — G.';
+    hand.classList.add('in');
+    noise(0.6, { f: 2600, type: 'bandpass', vol: 0.12 });
+    $('sg-reg-foot').innerHTML = '<button type="button" class="sg-tmenu" id="sg-assina">✍ ASSINAR E ENTRAR</button>';
+    await new Promise((r) => {
+      const kd = (e) => { if (e.key === 'Enter') { window.removeEventListener('keydown', kd); r(); } };
+      setTimeout(() => window.addEventListener('keydown', kd), 400);
+      $('sg-assina').addEventListener('click', (e) => { e.stopPropagation(); window.removeEventListener('keydown', kd); r(); });
+    });
+    hand.insertAdjacentHTML('afterend', '<div class="sg-reg-sign">Zé</div>');
+    await new Promise((r) => setTimeout(r, 900));
+  }
+  // entra no jogo em etapas: a tela, depois a barra, a mesa telefônica e por último o log
+  async function beginPlay(resumed, where) {
+    const lay = introEl();
+    lay.classList.add('out');
+    const fade = $('sg-fade'); fade.className = 'sg-fade black on';
+    await new Promise((r) => setTimeout(r, 700));
+    if (!alive) return;
+    lay.className = 'sg-intro'; lay.innerHTML = '';
+    G.introScene = null;
+    G.started = true;
+    if (!resumed) G.actStart = snapshot();
+    G.mode = 'hotel';
+    if (G.flags.baile) startWaltz();
+    fade.className = 'sg-fade';
+    if (where === 'maze') startMaze();
+    await new Promise((r) => setTimeout(r, 1100));
+    $('sg-hudbar').classList.add('sg-in');
+    await new Promise((r) => setTimeout(r, 700));
+    $('sg-switch').classList.add('sg-in');
+    await new Promise((r) => setTimeout(r, 900));
+    if (!alive) return;
+    $('sg-logfeed').classList.add('sg-in');
+    if (resumed) {
+      caption('você continua de onde parou.', 2600);
+      setOperatorRemark('voltou pro hotel? ...cê gosta de sofrer, né.', { priority: 'urgent' });
+    } else {
+      setOperatorRemark(['pera.', 'por que tá tudo tremendo.', '...isso é jogo de PLAYSTATION 1?', 'alguém enfiou um jogo de locadora no meu servidor??', 'hotel na serra. nevando. no brasil.', 'e cê vai entrar sozinho, de noite, num hotel vazio, com um molho de chave na mão.', 'ótimo. maravilha. ninguém nunca morreu fazendo exatamente isso.'], { priority: 'urgent' });
+      setTimeout(() => alive && caption('a recepção. a pasta do caseiro anterior tá no balcão.', 3600), 2600);
+    }
   }
   async function startEnd() {
     G.mode = 'end';
@@ -1380,13 +1693,14 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     m.querySelector('.sg-photo').classList.add('zoom');
     await new Promise((r) => setTimeout(r, 4200));
     await new Promise((r) => setTimeout(r, 2000));
-    setOperatorRemark(['tá.', 'eu não vou mais em hotel. nunca.', 'nem em motel.'], { priority: 'action', key: true });
+    setOperatorRemark(['...', 'tá.', 'ele tava na foto o tempo todo.', 'eu não vou mais em hotel. nunca mais na vida.', 'nem em motel.'], { priority: 'action', key: true });
     const box = document.createElement('div');
     box.className = 'sg-endbox';
     box.innerHTML = `<div class="sg-end-txt">Baile de Inverno — Hotel Serra Gelada — 31.12.1958.<br>Na primeira fila, sorrindo, de gorro: o caseiro.</div>
       <div class="sg-end-txt small">${G.flags.folhas_10 ? 'a pasta tá completa. dez folhas, a mesma frase, nenhuma igual.' : 'a pasta ficou pela metade.'}</div>
       <button type="button" class="sg-opt" id="sg-end-book">📕 FECHAR O LIVRO</button>`;
     m.appendChild(box);
+    clearSave();
     $('sg-end-book').addEventListener('click', async () => { dispose(); await finishStory(); });
   }
 
@@ -1400,6 +1714,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   }
   function step(dt) {
     if (!curCam) curCam = getBg(G.room, pickCam()).cam;
+    if (G.mode === 'intro') { if (G.introScene) G.introScene((performance.now() - (G.introT0 || 0)) / 1000); return; }
     if (G.mode === 'hotel') {
       G.time += dt;
       updatePlayer(dt);
@@ -1422,12 +1737,15 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   function dispose() {
     alive = false;
     clearTimeout(waltzT);
+    clearInterval(saveTimer);
+    stopSuspense(0.3);
+    window.removeEventListener('beforeunload', onUnload);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('blur', onBlur);
     try { actx?.close(); } catch {}
   }
-  $('sg-back').addEventListener('click', () => { dispose(); returnToCave(caveState); });
+  $('sg-back').addEventListener('click', () => { persist(); dispose(); returnToCave(caveState); });
 
   if (import.meta.env.DEV) {
     window.__s3 = {

@@ -32,11 +32,21 @@
 - Quase-acertos no servidor: `217`, `712`.
 - Rota secreta **`/timberline`** (só depois de resolver o livro): ficha de reserva do Timberline Lodge, "quarto 217: disponível. quarto 237: não consta. (à mão) o homem da câmera foi educado." e o `log` surta com outro hotel.
 
+## Abertura e tela
+- **Título animado** (as letras caem congelando, piscam e assentam) com a fachada na nevasca. Com save: CONTINUAR / NOVO JOGO.
+- **História em 7 páginas que você passa** (clique ou ENTER; 'pular história' no canto), com música de suspense sintetizada (zumbido grave, piano desafinado, caixinha de música com eco).
+- **Regulamento do Caseiro** (o passo a passo): uma folha pregada que aparece item por item (andar, usar, registrar na máquina, pasta, telefone, escutar o chão, esconder-se, não mexer no salão), um bilhete à mão do Gradim e 'ASSINAR E ENTRAR'.
+- **Entrada em etapas:** primeiro só a tela do jogo, depois a barra (◂ CAVERNA, FITAS, FOLHAS, PASTA), depois a mesa telefônica desliza e por último o `log` fala.
+- **Tela maior:** a tela 4:3 ocupa a altura toda; a mesa telefônica fica na lateral (embaixo em tela estreita/celular). O chat do `log`, os botões e a barra têm a cara do hotel.
+- **Save:** voltar pra caverna, recarregar a página ou registrar na máquina guarda tudo no navegador (`naoclique_livro3_save_v1`); ao reabrir o livro aparece CONTINUAR. Zerar o livro apaga o save.
+- **Andar:** aceleração e virada suaves; o passo acompanha a distância andada (coxa, canela e joelho que dobra, braço oposto, corpo que sobe no meio do passo); de cara na parede ele para em vez de ficar marchando.
+
 ## O `log`
-- Entrada: "hotel de serra. NEVE. no brasil. tá. isso eu também não fiz. não fiz e pronto."
+- Entrada: "pera. por que tá tudo tremendo. ...isso é jogo de PLAYSTATION 1? alguém enfiou um jogo de locadora no meu servidor?? hotel na serra. nevando. no brasil. e cê vai entrar sozinho, de noite, num hotel vazio, com um molho de chave na mão. ótimo. maravilha. ninguém nunca morreu fazendo exatamente isso."
+- Continuando um save: "voltou pro hotel? ...cê gosta de sofrer, né."
 - Baile acende (miúdo, só texto): "quem ligou a vitrola. eu não liguei vitrola nenhuma."
-- Gradim levanta: "mano. MANO. por que tem um cara de machado. quem botou um cara de machado aí."
-- Fim: "tá. eu não vou mais em hotel. nunca. nem em motel."
+- Gradim levanta: "mano. MANO. tem um cara de MACHADO andando aí. quem botou um cara de machado no meu servidor?! não fica parado, porra. CORRE."
+- Fim: "... tá. ele tava na foto o tempo todo. eu não vou mais em hotel. nunca mais na vida. nem em motel."
 - Nunca fala de espelho, folha, número, máquina ou salvar.
 
 ## Arquivos
@@ -47,30 +57,66 @@
 - `server/src/index.js`: `BOOK_NEAR_MISS.book_3` e a rota `/timberline`
 - DEV: `__s3.goto('corredor', x, z)`, `__s3.give()` (pasta, 7 fitas, chave do porão), `__s3.save()`, `__s3.wake()`, `__s3.flick()`, `__s3.maze()`, `__s3.end()`, `__s3.step(seg)`, `__s3.tp(x, z)`.
 
-## O que o dono pode gerar (opcional: o hotel inteiro já é renderizado no código)
-Hoje cada cômodo é geometria low-poly montada no código e "pré-renderizada" pelo motor. Se quiser ir além:
+## O que o dono pode gerar (opcional: tudo já roda feito no código)
+Salvando com o nome e a pasta certos, o jogo troca sozinho (e passa pelo filtro de PS1: tudo fica com o mesmo pixel e o mesmo granulado).
 
-### Texturas (o maior ganho com menos trabalho) — `client/public/story3/tex/<nome>.png`, 64×64, sem emenda
-Prompt-base: `seamless tileable texture 64x64, 1990s PlayStation 1 game texture, low resolution, slightly noisy, no text`
-- `carpete` (hexágonos próprios laranja #C46A2A, vinho #8C2F1B e marrom #3A1E14 — **não** o carpete do filme), `taco` (parquet espinha de peixe), `papel` (papel de parede verde-escuro com friso dourado), `lambri`, `azulejoVerde`, `azulejoBranco`, `ladrilho` (xadrez), `pedra`, `porta`, `portaFria` (porta de câmara fria com vigia redonda), `caldeira`, `chaves` (quadro de chaves), `bingo` (painel de números), `cerca` (cerca viva com neve).
-- (Me avisa quando mandar: eu ligo o carregamento por cima das procedurais, igual no Livro IV.)
+### GPT — imagens
+Prompt-base (colar no começo de todas as cenas):
+`pre-rendered 3D CG, 1998 PlayStation 1 survival horror, cold blue winter night, Brazilian mountain hotel from 1958, wood and stone, 4:3, slightly soft, realistic, no text, no logos`
 
-### A foto de 1958 (vale muito a pena) — `client/public/story3/foto_sem.png` e `foto_com.png` (1024×512)
-`black and white 1958 group photo, hotel ballroom new year party, formal clothes, three rows, first row smiling, film grain` — gerar **com** o caseiro na 1ª fila (homem de meia-idade, gorro de lã cinza, casaco marrom, sorrindo, de gravata) e a versão **sem** ele por inpainting (espaço vazio no mesmo lugar).
+**Abertura (as 5 cenas que você passa clicando)** — `client/public/story3/intro/<nome>.webp`, 4:3 (ex.: 1024×768)
+1. `fachada.webp` — `exterior of a three-story stone and timber mountain hotel at night in a heavy snowstorm, dark windows, a single warm lit window on the ground floor, snow-covered road in front`
+2. `retrovisor.webp` — `rear-view mirror of an old 1960s Brazilian utility car at night, reflecting the tired face of a middle-aged caretaker with a grey wool cap and brown wool coat, snow outside`
+3. `ulmar.webp` — `a hotel manager in a fedora hat with a mustache talking through the open window of an old beige 1960s utility car, engine running, breath fog, snow falling, night`
+4. `partida.webp` — `the same mountain hotel in the snowstorm, two red tail lights of a car disappearing around the curve, fresh tire marks in the snow`
+5. `porta.webp` — `inside an empty grand hotel dining room, one long table set for dinner for only one person, a single candle lit, dark wood walls, eerie`
 
-### Retrato da Iolanda — `client/public/story3/iolanda.png` (300×400)
-`faded 3x4 photo, 1950s Brazilian telephone operator, headset, sepia, worn paper`
+**A foto de 1958** — `client/public/story3/foto_sem.png` e `foto_com.png` (1024×512)
+`black and white 1958 group photo, hotel ballroom new year's eve party, three rows of people in formal clothes, first row smiling, film grain, aged photo`
+- Gere a `foto_com` primeiro, com o caseiro na 1ª fila no centro: homem de meia-idade, gorro de lã cinza, sorrindo, de gravata.
+- A `foto_sem` é a mesma imagem com o caseiro apagado (inpainting: um espaço vazio no lugar dele).
 
-### Vozes do `log` (ElevenLabs v3) — `client/public/voices/`
-- `story3_entrada.mp3`: `[flat] hotel de serra. [short pause] [incredulous] NEVE. [short pause] no brasil. [sighs] [annoyed] tá. isso eu também não fiz. [short pause] não fiz e pronto.`
-- `story3_gradim.mp3`: `[startled] mano. [short pause] MANO. [panicked] por que tem um cara de machado. [shouting] quem botou um cara de machado aí.`
-- `story3_fim.mp3`: `[long pause] [quietly] tá. [short pause] eu não vou mais em hotel. nunca. [short pause] [muttering] nem em motel.`
+**Retrato da telefonista** — `client/public/story3/iolanda.png` (300×400)
+`faded 3x4 portrait photo, 1950s Brazilian telephone operator woman in her 60s, headset, sepia, worn paper edges`
 
-### Vozes opcionais dos personagens
-- Dona Iolanda (60 e poucos, gaúcha, "guri", "bah", voz de linha interurbana com chiado), Seu Ulmar (3 falas da abertura), Seu Lóide (educado demais), as tias (gravar uma vez, o jogo duplica com atraso de 15ms), Gradim (calmo, grave). Falas no `story3_serragelada.js`.
+**Texturas (o maior ganho visual)** — `client/public/story3/tex/<nome>.png`, 64×64, emenda sem corte
+Prompt: `seamless tileable texture, 64x64, 1990s PlayStation 1 game texture, low resolution, slightly noisy, no text`
+- `carpete` (hexágonos laranja, vinho e marrom — desenho próprio, NÃO o carpete do filme)
+- `taco` (parquet espinha de peixe)
+- `papel` (papel de parede verde-escuro com friso dourado)
+- `lambri` (madeira escura de meia parede)
+- `madeira`, `reboco`, `teto`
+- `azulejoVerde` (banheiro anos 50), `azulejoBranco` (cozinha), `ladrilho` (xadrez preto e branco)
+- `pedra` (parede do porão)
+- `porta` (porta de madeira almofadada), `portaFria` (porta de câmara fria com vigia redonda)
+- `caldeira` (metal enferrujado vermelho), `chaves` (quadro de chaves de hotel), `bingo` (painel de números)
+- `cortina` (veludo vinho), `veludo`
 
-### Sons opcionais (hoje sintetizados)
-Motoquinha em 3 pisos, buzina de pera, telefone de baquelite, máquina de escrever (tecla, sino, puxar folha), vento, neve pisada, porta da câmara fria, valsa original de vitrola em loop.
+### ElevenLabs — vozes do `log` (v3: tags em inglês, fala em português) — `client/public/voices/`
+1. `story3_entrada.mp3` (quando o jogo começa)
+   `[confused] pera. [short pause] por que tá tudo tremendo. [long pause] [incredulous] ...isso é jogo de PLAYSTATION 1? [short pause] alguém enfiou um jogo de locadora no meu servidor?? [sighs] hotel na serra. nevando. no brasil. [short pause] [sarcastic] e cê vai entrar sozinho, de noite, num hotel vazio, com um molho de chave na mão. [short pause] ótimo. maravilha. [flat] ninguém nunca morreu fazendo exatamente isso.`
+2. `story3_gradim.mp3` (o Gradim levanta)
+   `[startled] mano. [short pause] [panicked] MANO. [shouting] tem um cara de MACHADO andando aí. [short pause] quem botou um cara de machado no meu servidor?! [shouting] não fica parado, porra. CORRE.`
+3. `story3_fim.mp3` (a foto do final)
+   `[long pause] [quietly] ... [short pause] tá. [short pause] [whispering] ele tava na foto o tempo todo. [long pause] [flat] eu não vou mais em hotel. nunca mais na vida. [short pause] [muttering] nem em motel.`
+4. `story3_volta.mp3` (quando você continua um save)
+   `[annoyed] voltou pro hotel? [short pause] [sarcastic] ...cê gosta de sofrer, né.`
+5. `story3_baile.mp3` (opcional, o salão acende sozinho)
+   `[uneasy] quem ligou a vitrola. [short pause] eu não liguei vitrola nenhuma.`
+
+### ElevenLabs — vozes dos personagens (opcional)
+- **Seu Ulmar** (homem de 60, apressado, gaúcho, desconversando) — `story3/voz/ulmar_1..3.mp3`: as 3 falas da abertura.
+- **Dona Iolanda** (telefonista de 60 e poucos, gaúcha, "guri", "bah", voz de ligação interurbana) — `story3/voz/iolanda_*.mp3`: "central, Iolanda falando. tá me ouvindo, guri? pois então. não dá corda pra essa máquina de escrever." · "bah, essa motoquinha de novo. escuta o chão, guri. o chão conta." · "tem gente dançando aí? eu tô ouvindo orquestra pela linha. aí não tem orquestra." · "guri, sai pelos fundos. não olha o salão." · "a serra tá fechada, guri. até setembro. eu fico na linha." · "telefonista, ué. alguém tem que ligar as pessoas."
+- **Seu Lóide** (barman educado demais, sorriso na voz) — "o senhor demorou, seu Zé. a casa guardou seu lugar." · "à casa." · "o senhor que sabe." · "trabalhador. trabalhador DEMAIS."
+- **As tias Dalva e Dirce** (duas senhoras de 70, gravar UMA voz só, o jogo duplica) — "vem jogar com a gente, moço. pra sempre. pra sempre." · "dois... um... sete. ai, Dirce, esse número não tem na cartela." · "a gente não sobe lá. a gente desce de lá."
+- **Seu Gradim** (calmo, grave, abafado pelo vidro) — "eu só vim consertar a caldeira, rapaz. só isso." · "a máquina pede folha. eu dei folha. ela pediu mais." · "o labirinto não perdoa quem anda pra frente."
+
+### ElevenLabs — música e efeitos (opcional; hoje tudo é sintetizado no código)
+- **Música de suspense da abertura** (`story3/musica/abertura.mp3`, ~60s em loop): `slow suspenseful horror ambient, low cello drone, sparse detuned piano notes in a minor key, distant music box, winter wind, 1990s survival horror soundtrack, no vocals`
+- **Valsa da vitrola do salão** (`story3/musica/valsa.mp3`, ~30s em loop): `1950s ballroom waltz played on an old gramophone, crackle, distant, slightly out of tune, no vocals`
+- **Efeitos** (`story3/sfx/<nome>.mp3`): `motoquinha_taco` (rodinha de plástico no taco), `motoquinha_ladrilho`, `buzina_pera` (buzina de pera de borracha), `telefone` (telefone de baquelite tocando), `maquina_tecla`, `maquina_sino`, `maquina_folha`, `vento`, `neve_passo`, `camara_fria` (porta pesada de câmara fria abrindo), `passo_pesado`, `machado_arrastando`.
+
+(Quando você mandar os mp3, eu meço e sincronizo letra por letra igual às outras falas do `log`.)
 
 ## O que dá pra melhorar depois
 - Ferramenta "Calibrar câmera III" no DEV pra trocar o hotel 3D por fundos pré-renderizados de IA (com máscara de frente).

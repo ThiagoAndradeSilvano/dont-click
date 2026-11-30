@@ -335,15 +335,21 @@ export function present(target, imageData) {
 // parte = { box:[min,max] em coordenadas locais, pivot:[x,y,z], tex, rot:'legL'|... }
 function rotX(p, piv, a) { const s = Math.sin(a); const c = Math.cos(a); const y = p[1] - piv[1]; const z = p[2] - piv[2]; return [p[0], piv[1] + y * c - z * s, piv[2] + y * s + z * c]; }
 function rotY(p, a) { const s = Math.sin(a); const c = Math.cos(a); return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c]; }
+// part.rots = [[chaveDaPose, pivô], ...] do filho pro pai (ex.: joelho e depois quadril), pra perna dobrar de verdade
 export function buildActor(parts, pose, pos, yaw, scale = 1) {
   const sc = createScene();
+  const bob = pose.bob || 0; const lean = pose.lean || 0;
   for (const part of parts) {
     const local = createScene();
     addBox(local, part.box[0], part.box[1], part.tex, { skip: part.skip || ['bottom'], sub: [1, 1], stretch: true, tint: part.tint });
-    const ang = part.rot ? pose[part.rot] || 0 : 0;
+    const rots = part.rots || (part.rot ? [[part.rot, part.pivot]] : []);
+    const upper = part.upper;
     for (const t of local.tris) {
       t.p = t.p.map((p) => {
-        let q = ang ? rotX(p, part.pivot, ang) : p;
+        let q = p;
+        for (const [key, piv] of rots) { const a = pose[key] || 0; if (a) q = rotX(q, piv, a); }
+        if (upper && lean) q = rotX(q, [0, 0.85, 0], lean); // tronco inclina pra frente quando corre
+        q = [q[0], q[1] + (part.foot ? 0 : bob), q[2]];
         q = rotY([q[0] * scale, q[1] * scale, q[2] * scale], yaw);
         return [q[0] + pos[0], q[1] + pos[1], q[2] + pos[2]];
       });
