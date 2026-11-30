@@ -1,7 +1,7 @@
 # Ato do Santuário — plano de desenvolvimento
 
 > Fechado com o dono em 30/11/2026.
-> **Ainda não tem código.** Este documento é o plano.
+> **Etapa 1 (fundação) PRONTA em 30/11/2026.** Os 12 minijogos ainda não existem: cada máquina mostra "MÁQUINA DESLIGADA" (no DEV tem "vencer" pra testar o ciclo). Próximo: etapa 2 (Estátua I).
 
 ## 1. O que é
 
@@ -283,7 +283,32 @@ A etapa 2 é a mais importante: ela prova o ciclo inteiro (jogar → pista → c
 
 ---
 
-## 6. O que vou pedir pro dono (quando chegar a hora)
+## 6. O que o dono pode gerar
+
+### Já entra sozinho no jogo (etapa 1)
+**Estátuas:**
+- Arquivo: `client/public/santuario/estatua_N.png` (N = 1 a 6).
+- Formato: fundo transparente, proporção 100:220 (por exemplo 400×880), estátua em pé no pedestal, encostada embaixo.
+- **Prompt-base:** `weathered grey stone statue of the same person at age {6|9|12|15|18|25}, standing on a square stone pedestal, holding {toy} against the chest, the face is completely smooth and blank (no eyes, no nose, no mouth), cracks and moss, dramatic top light, dark background removed, transparent background, game art, highly detailed`
+- O `{toy}` de cada uma:
+  - 1: duas raquetes pequenas e uma bolinha;
+  - 2: uma pipa;
+  - 3: um punhado de varetas;
+  - 4: uma pedrinha de amarelinha;
+  - 5: três bolinhas de gude;
+  - 6: uma lousinha com um jogo da velha.
+- Importante: é a mesma pessoa crescendo (mesmo cabelo, mesmo jeito de ficar em pé), cada vez mais alta e com a cabeça proporcionalmente menor.
+
+### ElevenLabs — vozes do `log` no santuário (eu ligo quando chegarem, igual às dos contos)
+- `sant_entrada.mp3`: `[uneasy] ...pera. [short pause] isso aqui não tá no meu mapa. [long pause] seis estátuas. sem cara. [short pause] [disturbed] quem faz estátua sem cara, mano? [long pause] [quietly] ...anda logo. eu não gosto daqui.`
+- `sant_resolvida_1.mp3`: `[mocking] o moleque de seis anos te deu trabalho. [short pause] que vergonha.`
+- `sant_resolvida_2.mp3`: `[distracted] ...eu tinha uma pipa dessa. [short pause] [quickly] todo mundo tinha. esquece.`
+- `sant_resolvida_3.mp3`: `[puzzled] essa conta aí eu fazia de cabeça. [short pause] sei lá por quê.`
+- `sant_resolvida_4.mp3`: `[annoyed] quinze anos. a pior idade de todas. [short pause] pula essa.`
+- `sant_resolvida_5.mp3`: `[uncomfortable] ...para de olhar pra mim assim, estátua.`
+- `sant_resolvida_6.mp3`: `[long pause] [quietly] ...essa eu não quero olhar. [short pause] vamo embora daqui.`
+
+## 7. O que vou pedir pro dono depois
 - **GPT:**
   - o salão do santuário;
   - as 6 estátuas (mesma pessoa, 6 idades, sem rosto);

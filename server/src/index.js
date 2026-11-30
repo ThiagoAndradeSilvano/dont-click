@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { registerSantuarioRoutes, publicSanctuary, devSetSanctuary, pickReturnVisit } from './santuario.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '..', 'data');
@@ -240,6 +241,7 @@ function normalizePlayer(player) {
     'subsolo_2d',
     'cave_2d',
     'cave_escaped',
+    'santuario',
   ];
   if (!validStages.includes(player.stage)) player.stage = 'button';
   if (typeof player.troteStep !== 'number' || player.troteStep < 0 || player.troteStep >= TROTE_STEPS.length) player.troteStep = 0;
@@ -354,6 +356,7 @@ function resolvePlayer(req, res, clientMeta = {}) {
   }
 
   const player = normalizePlayer(db.players[playerId]);
+  const prevSeenAt = player.lastSeenAt || null; // último sinal de vida antes deste pedido (pra volta do jogador)
   player.lastSeenAt = now;
   player.fpHash = fpHash;
 
@@ -363,7 +366,7 @@ function resolvePlayer(req, res, clientMeta = {}) {
     maxAge: 1000 * 60 * 60 * 24 * 365,
   });
 
-  return { db, player };
+  return { db, player, prevSeenAt };
 }
 
 function computeTotalCps(player) {
@@ -456,6 +459,7 @@ function buildClientPayload(player) {
     lampBroken: player.lampBroken,
     subsoloSolved: player.subsoloSolved,
     caveState: player.caveState,
+    sanctuary: player.stage === 'santuario' ? publicSanctuary(player) : null,
     minutesPlayed: getMinutesInClicker(player),
     shop: buildShopState(player),
     buttonLabel: 'Botão',
@@ -489,7 +493,7 @@ const TROTE_STEPS = [
 // 3) Reload -> 'shape_test' (Bloquinhos) -> 'post_shapes_crash'
 // 4) Reload -> 'mundane_clicker'
 app.post('/api/session', (req, res) => {
-  const { db, player } = resolvePlayer(req, res, req.body);
+  const { db, player, prevSeenAt } = resolvePlayer(req, res, req.body);
   player.visits += 1;
   player.sessionClicks = 0;
   player.sessionClickTimestamps = [];
@@ -508,8 +512,11 @@ app.post('/api/session', (req, res) => {
     if (!player.clickerStartedAt) player.clickerStartedAt = new Date().toISOString();
   }
 
+  // fechou o site e voltou depois: o `log` comenta quanto tempo ficou fora e onde tinha parado
+  const returnRemark = pickReturnVisit(player, prevSeenAt, req.body?.timezone);
+
   saveDb(db);
-  return res.json(buildClientPayload(player));
+  return res.json({ ...buildClientPayload(player), returnRemark });
 });
 
 // Avança uma etapa do trote. O cliente diz qual etapa terminou; se não for a atual, nada muda
@@ -1211,7 +1218,7 @@ app.post('/api/cave/solve-shelf', (req, res) => {
 // Cada lista escala com a repetição (deboche leve -> irritação) e nunca entrega resposta de enigma.
 // No subsolo ele está no andar de cima: não enxerga o porão, só ouve/percebe.
 // ============================================================================
-const BEHAVIOR_ACTIVE_STAGES = ['awakened_clicker', 'subsolo_2d', 'cave_2d', 'cave_escaped'];
+const BEHAVIOR_ACTIVE_STAGES = ['awakened_clicker', 'subsolo_2d', 'cave_2d', 'cave_escaped', 'santuario'];
 
 const BEHAVIOR_POOLS = {
   select_all: {
@@ -1349,6 +1356,11 @@ const TAB_RETURN = {
   escaped: [
     'não some agora não. a gente tá quase lá.',
   ],
+  santuario: [
+    'saiu e deixou as estátuas sozinhas. elas nem piscaram.',
+    'voltou. ninguém se mexeu aqui embaixo. eu acho.',
+    'foi pesquisar ou foi fugir das estátuas? tanto faz.',
+  ],
   jogando: {
     1: ['largou a cabine e foi pra onde, inspetor? a fila tá dando a volta no muro.', 'voltou pro posto? os carimbos sentiram sua falta. eu não.'],
     2: ['a princesa postou três stories enquanto vc tava fora.', 'voltou pro reino de papelão? o cavalo continua de greve, relaxa.'],
@@ -1356,6 +1368,7 @@ const TAB_RETURN = {
     '4ap': ['o vovô ficou parado no meio do tiroteio te esperando.', 'voltou? os capangas tavam até tomando café.'],
     '5t': ['deixou a porta do bar sem ninguém segurando? bonito.', 'voltou pro boteco? a tia cida ficou fritando pastel sozinha.'],
     '6tc': ['largou a perua andando sozinha na estrada? normal.', 'voltou pro volante? o dudu perguntou se tá chegando umas quarenta vezes.'],
+    sant: ['largou o jogo da estátua no meio? ela ficou esperando, parada. óbvio, é uma estátua.', 'voltou pro jogo? a estátua não saiu do lugar. spoiler: ela nunca sai.'],
     default: ['largou o jogo rodando e foi fazer o quê?', 'voltou? pensei que tinha desistido no meio.'],
   },
 };
@@ -1380,7 +1393,7 @@ function pickTabReturn(player, ctx) {
 
 function behaviorZone(player, stageHint) {
   if (String(stageHint || '').includes('story-mode-')) return 'story';
-  if (player.stage === 'cave_2d' || player.stage === 'cave_escaped') return 'cave';
+  if (player.stage === 'cave_2d' || player.stage === 'cave_escaped' || player.stage === 'santuario') return 'cave';
   if (player.stage === 'subsolo_2d') return 'subsolo';
   return 'clicker';
 }
@@ -1412,6 +1425,16 @@ app.post('/api/behavior', (req, res) => {
   res.json({ ok: true, remark, count });
 });
 
+registerSantuarioRoutes(app, { resolvePlayer, saveDb });
+
+// Sinal de vida (a cada minuto, com a aba visível): mantém o `lastSeenAt` certo pra volta do jogador
+// não confundir "ficou 10 min pensando na placa e deu F5" com "fechou o site e voltou".
+app.post('/api/ping', (req, res) => {
+  const { db } = resolvePlayer(req, res, req.body);
+  saveDb(db);
+  res.json({ ok: true });
+});
+
 // ============================================================================
 // ROTAS SECRETAS POR CAMINHO DA URL (naoclique.net/tesla, /basile...)
 // O conteúdo fica 100% aqui no servidor; o front só desenha o que receber.
@@ -1432,6 +1455,7 @@ const STAGE_ORDER = [
   'subsolo_2d',
   'cave_2d',
   'cave_escaped',
+  'santuario',
 ];
 
 function routeProgress(player) {
@@ -1905,6 +1929,17 @@ if (process.env.NODE_ENV !== 'production') {
       cleanBase();
       player.stage = 'cave_escaped';
       player.subsoloSolved = true;
+    } else if (action === 'goto_santuario') {
+      cleanBase();
+      player.subsoloSolved = true;
+      player.stage = 'santuario';
+      devSetSanctuary(player, req.body?.statue || 1, req.body?.step || 'g1');
+    } else if (action === 'sim_return') {
+      // finge que o jogador sumiu por X ms (a próxima /api/session vê a ausência)
+      const ms = Math.max(0, Number(req.body?.awayMs) || 0);
+      player.lastSeenAt = new Date(Date.now() - ms).toISOString();
+      saveDb(db);
+      return res.json({ ok: true, stage: player.stage });
     } else if (action === 'add_points_big') {
       if (player.stage === 'mundane_clicker' || player.stage === 'awakened_clicker') {
         player.points = Math.round((player.points + 500000) * 10) / 10;

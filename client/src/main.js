@@ -1,6 +1,7 @@
 import './stories.css';
 import { BOOKS_META, openBookReaderModal, openFinalShelfModal, launchStory, stopActiveStory } from './stories/storyRegistry.js';
 import { createTroteScope, TROTE_RUNNERS } from './trote.js';
+import { renderSantuarioScreen, stopSantuario } from './santuario/santuario.js';
 import {
   mountClutter,
   syncClutter,
@@ -289,6 +290,7 @@ function isLogPresentOnScreen() {
     currentStage === 'subsolo_2d' ||
     currentStage === 'cave_2d' ||
     currentStage === 'cave_escaped' ||
+    currentStage === 'santuario' ||
     isStory
   );
 }
@@ -428,7 +430,7 @@ function playOperatorVoiceClip(voiceUrl, { onBlocked = null } = {}) {
   try {
     const ctx = ensureAudio();
     const isStoryMode = document.body?.className?.includes('story-mode-');
-    const inCave = currentStage === 'cave_2d' || currentStage === 'cave_escaped' || isStoryMode;
+    const inCave = currentStage === 'cave_2d' || currentStage === 'cave_escaped' || currentStage === 'santuario' || isStoryMode;
 
     const audio = new Audio(voiceUrl);
     audio.preload = 'auto';
@@ -486,7 +488,7 @@ function playOperatorTypeKey(ch = 'a') {
   try {
     const ctx = ensureAudio();
     const isStoryMode = document.body?.className?.includes('story-mode-');
-    const inCave = currentStage === 'cave_2d' || currentStage === 'cave_escaped' || isStoryMode;
+    const inCave = currentStage === 'cave_2d' || currentStage === 'cave_escaped' || currentStage === 'santuario' || isStoryMode;
 
     const osc = ctx.createOscillator();
     const lp = ctx.createBiquadFilter();
@@ -2555,6 +2557,7 @@ function getLivingStageKey() {
   if (getStageHint().includes('story-mode-')) return 'story';
   if (currentStage === 'cave_2d') return 'cave';
   if (currentStage === 'cave_escaped') return 'escaped';
+  if (currentStage === 'santuario') return 'santuario';
   if (currentStage === 'subsolo_2d') return 'subsolo';
   if (currentStage === 'awakened_clicker') return 'clicker';
   return null;
@@ -2576,6 +2579,7 @@ const LIVING_TAB_LINES = {
   cave: ['tem alguém mais aqui', 'eco... eco...', 'quem fez essa mina?', 'não olha pros olhos'],
   story: ['que lugar é esse', '...', 'quem escreveu isso?', 'lê logo isso'],
   escaped: ['saímos?', 'ainda não acabou'],
+  santuario: ['naoclique // santuário', 'seis estátuas', 'sem cara', 'não olha pra elas'],
 };
 
 // Título enquanto o jogador está em OUTRA aba
@@ -2598,10 +2602,12 @@ function getTabSituation() {
   const idleMs = Date.now() - lastUserInputAt;
   let sit;
   if (isOverheatedLocal) sit = 'fogo';
-  else if (q('#book-reader-modal') || q('#final-shelf-modal') || q('.cave-padlock-modal') || q('#temp-input') || zone === 'subsolo') sit = 'enigma';
+  else if (q('#book-reader-modal') || q('#final-shelf-modal') || q('.cave-padlock-modal') || q('#temp-input') || q('.sn-plaque.on') || zone === 'subsolo') sit = 'enigma';
+  else if (q('.sn-battle.on')) return { zone, sit: 'jogando', storyKey: 'sant', idleS: Math.round(idleMs / 1000) };
   else if (q('.si') || q('.bk2') || q('.csb-intro') || q('#sg-intro.on') || q('.cave-note-modal') || q('.sg-modal.on.pasta') || q('.tc-modal.on.cover')) sit = 'lendo';
   else if (idleMs > 60000) sit = 'parado';
   else if (zone === 'story') sit = 'jogando';
+  else if (zone === 'santuario') sit = 'santuario';
   else if (zone === 'cave' || zone === 'escaped') sit = 'explorando';
   else sit = 'clicando';
   return { zone, sit, storyKey, idleS: Math.round(idleMs / 1000) };
@@ -2613,6 +2619,7 @@ const STORY_TAB_AWAY = {
   '4ap': 'o vovô ficou parado no tiroteio',
   '5t': 'quem tá segurando a porta?',
   '6tc': 'a perua tá sem motorista',
+  sant: 'a estátua tá te esperando',
 };
 function hiddenTitleFor(st) {
   if (st.sit === 'fogo') return '🔥 VOLTA, TÁ PEGANDO FOGO 🔥';
@@ -2621,6 +2628,7 @@ function hiddenTitleFor(st) {
   if (st.sit === 'parado') return 'dormiu?';
   if (st.sit === 'jogando') return STORY_TAB_AWAY[st.storyKey] || 'o livro ficou aberto, volta';
   if (st.zone === 'escaped') return 'não some agora';
+  if (st.sit === 'santuario') return 'as estátuas tão olhando';
   if (st.sit === 'explorando') return 'volta pra caverna';
   return 'vai, fecha logo então';
 }
@@ -5401,29 +5409,39 @@ async function playCaveIntroReaction() {
 function renderCaveEscapedScreen() {
   clearTimers();
   currentStage = 'cave_escaped';
-  document.body.className = 'subsolo-mode awakened-cursors';
+  document.body.className = 'santuario-mode awakened-cursors';
   resetFaviconAndTitle('naoclique.net // pós-caverna');
 
   const app = document.getElementById('app');
   app.style.visibility = 'visible';
-
   app.innerHTML = `
-    <div class="subsolo-shell" style="text-align:center; padding:40px 20px;">
-      <div class="operator-feed" style="text-align:left;">
-        <span class="operator-tag">log</span>
-        <span id="operator-msg"></span>
+    <div class="sn-descent">
+      <div class="operator-feed sn-log"><span class="operator-tag">log</span><span id="operator-msg"></span></div>
+      <div class="sn-descent-stage">
+        <div class="sn-stairs"></div>
+        <p>Atrás da estante, o corredor de luz termina numa escada de pedra que desce. Lá de baixo vem um ar frio e um cheiro de vela apagada.</p>
+        <button type="button" class="sn-opt sel" id="sn-descer">descer</button>
       </div>
-      <div style="margin-top:48px; border:2px dashed #ffb128; padding:40px; background:#141415; font-family:'CavePixles', monospace;">
-        <h2 style="color:#78f148; margin:0 0 14px;">🧨 SAÍDA DA CAVERNA DETONADA!</h2>
-        <p style="color:#d4d4d8; font-size:14px;">Vocês atravessaram a fumaça da explosão — pronto para desenharmos o próximo capítulo!</p>
-      </div>
-    </div>
-  `;
-
+    </div>`;
   setOperatorRemark(
     'sobreviveu por pura sorte. mas me diz uma coisa... como caralhos existia uma mina inteira compilada abaixo da camada zero do meu sistema?',
     { delayBefore: 400, priority: 'urgent' }
   );
+  let going = false;
+  document.getElementById('sn-descer')?.addEventListener('click', async () => {
+    if (going) return;
+    going = true;
+    const r = await apiPost('/api/santuario/enter');
+    if (!r?.ok) { going = false; return; }
+    renderSantuario(r.sanctuary, r.first);
+  });
+}
+
+// O Santuário (depois da mina): docs/ATO_SANTUARIO_PLANO.md
+function renderSantuario(sanctuary, first = false) {
+  clearTimers();
+  currentStage = 'santuario';
+  renderSantuarioScreen({ app: document.getElementById('app'), apiPost, setOperatorRemark, sanctuary, first });
 }
 
 // ============================================================================
@@ -5488,6 +5506,30 @@ const DEV_TREE = [
       ['cave_ready_0', '5.2 Caverna livre (portal do Livro I)'],
       ['goto_cave_shelf_ready', '5.3 Estante final (6 livros resolvidos)'],
       ['goto_cave_escaped', '5.4 Pós-caverna (fuga)'],
+    ],
+  },
+  {
+    cap: 'Cap. 6 — Santuário',
+    items: [
+      ['goto_cave_escaped', '6.0 Escada (saída da mina)'],
+      ...[1, 2, 3, 4, 5, 6].flatMap((n) => [
+        [`sant_${n}_g1`, `${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n]} · 1º jogo`],
+        [`sant_${n}_g2`, `${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n]} · 2º jogo`],
+        [`sant_${n}_enigma`, `${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n]} · placa (enigma)`],
+      ]),
+      ['sant_7_final', '6.7 As 6 resolvidas (fechamento)'],
+    ],
+  },
+  {
+    cap: 'Volta do jogador (log)',
+    items: [
+      ['ret_300000', 'fora 5 min'],
+      ['ret_5400000', 'fora 1h30'],
+      ['ret_25200000', 'fora 7h (mesmo dia*)'],
+      ['ret_93600000', 'fora 26h (ontem)'],
+      ['ret_259200000', 'fora 3 dias'],
+      ['ret_1209600000', 'fora 2 semanas'],
+      ['ret_3456000000', 'fora 40 dias'],
     ],
   },
   {
@@ -5596,9 +5638,21 @@ function mountDevTestPanel() {
       const action = btn.getAttribute('data-dev');
       menu?.classList.remove('open');
       stopActiveStory(); // desliga o conto que estiver rodando (música, laço, teclas, tela de título)
+      stopSantuario();
 
       if (action.startsWith('route_')) {
         window.location.href = action.slice(6);
+        return;
+      }
+      if (action.startsWith('sant_')) {
+        const [, statue, step] = action.split('_');
+        await apiPost('/api/_dev/action', { action: 'goto_santuario', statue: Number(statue), step });
+        window.location.href = '/';
+        return;
+      }
+      if (action.startsWith('ret_')) {
+        await apiPost('/api/_dev/action', { action: 'sim_return', awayMs: Number(action.slice(4)) });
+        window.location.href = '/';
         return;
       }
       if (crashActions[action]) {
@@ -5711,6 +5765,8 @@ async function init() {
     renderCaveChapterScreen(data.caveState);
   } else if (data.stage === 'cave_escaped') {
     renderCaveEscapedScreen();
+  } else if (data.stage === 'santuario') {
+    renderSantuario(data.sanctuary);
   } else if (data.stage === 'awakening_error') {
     renderFakeBrowserCrash({
       awakening: true,
@@ -5721,6 +5777,17 @@ async function init() {
   } else {
     renderInitialButtonScreen(data.buttonLabel || 'Botão');
   }
+
+  // fechou o site e voltou: o `log` comenta quanto tempo ficou fora e onde tinha parado (o servidor escolhe)
+  if (Array.isArray(data.returnRemark) && data.returnRemark.length) {
+    setTimeout(() => {
+      if (isLogPresentOnScreen()) setOperatorRemark(data.returnRemark, { priority: 'action', key: true, delayBefore: 200 });
+    }, 1800);
+  }
+  // sinal de vida a cada minuto com a aba visível (pra volta do jogador medir certo)
+  setInterval(() => {
+    if (document.visibilityState === 'visible') apiPost('/api/ping');
+  }, 60000);
 }
 
 init();
