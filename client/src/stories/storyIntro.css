@@ -79,9 +79,9 @@
   50% { translate: 0 -12px; }
 }
 .bk2.dream .bk2-scene {
-  transform: scale(1.12);
+  transform: scale(1.1);
   opacity: 0;
-  transition-delay: 0s, 0.5s;
+  transition-delay: 0s, 0.6s;
 }
 .bk2-book {
   position: relative;
@@ -98,7 +98,8 @@
   opacity: 1;
 }
 .bk2.opening .bk2-book {
-  transform: rotateX(2deg) rotateY(-4deg);
+  transform: rotateX(4deg) rotateY(0deg) translateX(50%);
+  transition: transform 1.5s cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 .bk2.dream .bk2-book {
   filter: brightness(2.6) blur(5px);
@@ -116,15 +117,38 @@
   background: #f4ecd8;
   transform: translateZ(-2px);
 }
+.bk2-inside {
+  box-shadow: inset 12px 0 18px rgba(80, 50, 20, 0.25);
+}
+.bk2-lines {
+  position: absolute;
+  inset: 16% 14% 18% 16%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.bk2-lines i {
+  display: block;
+  height: 2px;
+  background: rgba(90, 60, 30, 0.22);
+}
+.bk2-lines i:nth-child(3n) {
+  width: 70%;
+}
 .bk2-inside span {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 20% 50%, #fff 0%, var(--light) 45%, transparent 80%);
+  inset: -10%;
+  background: radial-gradient(ellipse at 50% 50%, #fff 0%, var(--light) 35%, transparent 72%);
   opacity: 0;
-  transition: opacity 0.9s ease 0.2s;
+  transition: opacity 0.8s ease;
+  filter: blur(4px);
 }
-.bk2.opening .bk2-inside span {
+.bk2.glowing .bk2-inside span {
   opacity: 1;
+  animation: bk2Breath 1.2s ease-in-out infinite;
+}
+@keyframes bk2Breath {
+  50% { transform: scale(1.12); }
 }
 .bk2-spine {
   position: absolute;
@@ -141,18 +165,45 @@
   position: absolute;
   inset: 0;
   transform-origin: left center;
+  transform-style: preserve-3d;
   transition: transform 0.4s ease;
 }
-.bk2-book:hover .bk2-cover {
-  transform: rotateY(-6deg);
+.bk2.in:not(.opening) .bk2-book:hover .bk2-cover {
+  transform: rotateY(-8deg);
 }
+/* a capa gira inteira na lombada e deita do lado esquerdo, mostrando o forro */
 .bk2.opening .bk2-cover {
-  transform: rotateY(-26deg);
-  transition: transform 1.2s cubic-bezier(0.3, 0, 0.2, 1);
+  transform: rotateY(-178deg);
+  transition: transform 1.5s cubic-bezier(0.5, 0, 0.2, 1) 0.1s;
+}
+.bk2-cover-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 6px 2px 2px 6px;
+  background: var(--leather);
+  padding: 5%;
+  box-sizing: border-box;
+  box-shadow: inset -10px 0 16px rgba(0, 0, 0, 0.35);
+}
+.bk2-endpaper {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--gold) 55%, transparent) 0 8%, transparent 9%),
+    radial-gradient(circle at 70% 60%, color-mix(in srgb, var(--light) 60%, transparent) 0 10%, transparent 11%),
+    radial-gradient(circle at 40% 80%, color-mix(in srgb, var(--gold) 40%, transparent) 0 7%, transparent 8%),
+    repeating-radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--leather) 70%, #fff) 0 6px, color-mix(in srgb, var(--leather) 40%, #000) 6px 9px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent);
+  opacity: 0.85;
 }
 .bk2-cover-front {
   position: absolute;
   inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   border-radius: 2px 6px 6px 2px;
   background:
     radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.12), transparent 50%),

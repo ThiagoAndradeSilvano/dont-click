@@ -91,7 +91,7 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
       <div class="bk2-scene" style="filter:url(#${fid})">
         <div class="bk2-book">
           <div class="bk2-pages"></div>
-          <div class="bk2-inside"><span></span></div>
+          <div class="bk2-inside"><div class="bk2-lines">${'<i></i>'.repeat(9)}</div><span></span></div>
           <div class="bk2-cover">
             <div class="bk2-cover-front">
               <div class="bk2-frame">
@@ -101,6 +101,7 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
                 <div class="bk2-orn">✦ ✦ ✦</div>
               </div>
             </div>
+            <div class="bk2-cover-back"><div class="bk2-endpaper"></div></div>
           </div>
           <div class="bk2-spine"></div>
         </div>
@@ -174,11 +175,16 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
       if (done) return; done = true;
       window.removeEventListener('keydown', kd);
       stopHum(1.5);
-      dreamSound();
-      ov.classList.add('opening'); // a capa entreabre e a luz escapa pela fresta
-      setTimeout(() => { phase = 'dream'; dreamT0 = performance.now(); ov.classList.add('dream'); }, reduce ? 0 : 900); // o livro vira luz e o ar ondula
-      setTimeout(() => ov.classList.add('white'), reduce ? 100 : 2300); // a tela fica toda clara
-      setTimeout(() => { alive = false; resolve(ov); }, reduce ? 300 : 3300);
+      // couro rangendo na lombada enquanto a capa abre
+      noise(1.3, { f: 220, type: 'lowpass', vol: 0.12 });
+      noise(0.5, { f: 900, q: 4, vol: 0.04, t: 0.25 });
+      noise(0.25, { f: 160, type: 'lowpass', vol: 0.2, t: 1.35 }); // a capa assenta
+      setTimeout(() => alive && dreamSound(), reduce ? 0 : 1150);
+      ov.classList.add('opening'); // o livro se endireita e a capa abre inteira na lombada
+      setTimeout(() => ov.classList.add('glowing'), reduce ? 0 : 1300); // a luz sobe da página
+      setTimeout(() => { phase = 'dream'; dreamT0 = performance.now(); ov.classList.add('dream'); }, reduce ? 0 : 2100); // o livro vira luz e o ar ondula
+      setTimeout(() => ov.classList.add('white'), reduce ? 100 : 3500); // a tela fica toda clara
+      setTimeout(() => { alive = false; resolve(ov); }, reduce ? 300 : 4500);
     }
     ov.querySelector('.bk2-open').addEventListener('click', open);
     ov.querySelector('.bk2-book').addEventListener('click', open);
