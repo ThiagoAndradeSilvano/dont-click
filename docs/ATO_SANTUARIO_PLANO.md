@@ -1,7 +1,7 @@
 # Ato do Santuário — plano de desenvolvimento
 
 > Fechado com o dono em 30/11/2026.
-> **Etapas 1 a 4 PRONTAS em 30/11/2026** (fundação + Estátuas I, II e III). Os jogos das estátuas IV a VI ainda não existem: a máquina mostra "MÁQUINA DESLIGADA" (no DEV tem "vencer" pra testar o ciclo). Próximo: etapa 5 (Estátua IV).
+> **Etapas 1 a 5 PRONTAS em 30/11/2026** (fundação + Estátuas I a IV). Os jogos das estátuas V e VI ainda não existem: a máquina mostra "MÁQUINA DESLIGADA" (no DEV tem "vencer" pra testar o ciclo). Próximo: etapa 6 (Estátua V).
 
 ## 1. O que é
 
@@ -125,11 +125,22 @@ Depois da Estante Final (`cave_escaped`), o chão da passagem secreta desce até
 **Fliperama — Bloquinhos (pegada Tetris).**
 - As peças são as **formas de criança do trote** (estrela, círculo, quadrado...), montadas em blocos de 4.
 - Cada linha fechada revela letras em **cirílico**: *"Академия наук · Москва · 06.06.1984"* (Academia de Ciências, Moscou).
+- Feito: `client/src/santuario/games/blocos.js`.
+  - As peças de 4 blocos têm uma forma do trote em cada bloco (estrela, círculo, triângulo, losango, coração, quadrado, retângulo), e tem uma sombra mostrando onde a peça vai cair.
+  - Cada linha fechada escreve uma palavra no papel ao lado: Академия · наук · Москва · 06.06 · 1984.
+  - **5 linhas = venceu.** Chegou no teto = perdeu.
+  - Controles: teclado, ou os botões de toque desenhados na tela.
 
 **Brincadeira — Amarelinha.**
 - Joga a pedrinha (mira e força) e pula num pé só, no ritmo, sem pisar na linha.
 - As casas de giz estão numeradas **73, 1, 2, 116, 3, 84, 4, 71...** e algumas têm uma pedrinha com um algarismo.
 - Pulando na ordem certa, os algarismos formam **1948**.
+- Feito: `client/src/santuario/games/amarelinha.js`. São 4 rodadas.
+  - **Jogar a pedra:** o marcador azul sobe e desce pelas casas; clique ou ESPAÇO quando ele estiver na casa acesa.
+  - **Pular num pé só, no ritmo:** clique ou ESPAÇO com o ponteiro na faixa verde. A casa da pedra é pulada. No céu, o menino lê o algarismo da pedra.
+  - 3 erros (pedra fora ou pisou na linha) = perdeu.
+  - As pedras caem nas casas **4 → 1 → 5 → 116** (posições 6, 1, 8, 3) com os algarismos 4, 1, 8, 9.
+  - Lendo na ordem do giz (de baixo pro céu) dá **1948**. Lendo pelo número da casa dá 1489, e na ordem em que você jogou, 4189: os dois são quase-acertos com fala própria.
 
 **Placa:** *"Os blocos caíram no ano do Grande Irmão. Mas quem inventou esse ano pulou casas como na amarelinha: escreveu o fim antes do começo."*
 

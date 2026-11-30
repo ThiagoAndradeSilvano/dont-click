@@ -57,6 +57,8 @@ export const STATUES = [
       1984: 'A estátua aponta pra amarelinha. "Esse é o ano que caiu. Pula as casas."',
       1963: 'A estátua segura a pedrinha. "Esse é o ano do livro que se pula. Eu perguntei do outro."',
       1949: 'A estátua quase concorda. "Esse é o ano em que o livro saiu. O ano escondido no título é outro."',
+      1489: 'A estátua chuta a pedrinha. "Você leu as casas pelo número. O giz não manda ler assim."',
+      4189: 'A estátua cruza os braços. "Essa é a ordem em que você jogou as pedras. O giz manda outra."',
     },
   },
   {
@@ -118,7 +120,7 @@ export const CLUES = {
   },
   s4_kids: {
     title: 'A amarelinha esquisita',
-    text: 'As casas de giz não seguem a ordem: 73, 1, 2, 116, 3, 84, 4, 71... Pulando como manda o giz, as pedrinhas apareceram nesta ordem: 1 · 9 · 4 · 8.',
+    text: 'As casas de giz, de baixo até o céu: 73, 1, 2, 116, 3, 84, 4, 71, 5, 81. As pedrinhas ficaram assim: na casa 4, um 4; na casa 1, um 1; na casa 5, um 8; na casa 116, um 9.',
   },
   s5_arcade: {
     title: 'Os golpes do dono do fliperama',
