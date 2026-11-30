@@ -1,7 +1,7 @@
 # Ato do Santuário — plano de desenvolvimento
 
 > Fechado com o dono em 30/11/2026.
-> **Etapas 1, 2 e 3 PRONTAS em 30/11/2026** (fundação + Estátuas I e II). Os jogos das estátuas III a VI ainda não existem: a máquina mostra "MÁQUINA DESLIGADA" (no DEV tem "vencer" pra testar o ciclo). Próximo: etapa 4 (Estátua III).
+> **Etapas 1 a 4 PRONTAS em 30/11/2026** (fundação + Estátuas I, II e III). Os jogos das estátuas IV a VI ainda não existem: a máquina mostra "MÁQUINA DESLIGADA" (no DEV tem "vencer" pra testar o ciclo). Próximo: etapa 5 (Estátua IV).
 
 ## 1. O que é
 
@@ -97,10 +97,20 @@ Depois da Estante Final (`cave_escaped`), o chão da passagem secreta desce até
 - Come as bolinhas fugindo de 4 fantasmas. São fases curtas e cada vez mais rápidas.
 - A placa pede *"a fase que a máquina não sabe contar"*. Um seletor escondido na tela de título deixa ir direto pra **256**.
 - Nessa fase, metade da tela vira lixo, e no meio do lixo aparecem **trigramas chineses** (☰ ☷ ☲...).
+- Feito: `client/src/santuario/games/labirinto.js`.
+  - Você é a **setinha do mouse** comendo os "cliques" do chão, fugindo de 4 **pombos** (cada um caça de um jeito). O milho assusta os pombos, e aí dá pra espantar eles. São 3 vidas.
+  - Completar a FASE 001 libera o **seletor de 3 dígitos**, que fica liberado no navegador (`sn_labirinto_seletor`). Qualquer outra fase joga normal e volta pro seletor ("a máquina contou essa").
+  - Só a **256** quebra: a metade direita vira lixo colorido com trigramas desenhados, e sobram 2 pombos.
+  - Comer os cliques da metade boa trava a máquina ("A MÁQUINA SE PERDEU NA CONTA") → venceu.
 
 **Brincadeira — Pega-Varetas.**
 - Física de verdade: tirar uma vareta sem mexer nas outras.
 - No fim, as varetas que sobram na mesa ficam em **6 linhas, inteiras ou quebradas**: um hexagrama, sempre o mesmo.
+- Feito: `client/src/santuario/games/varetas.js`.
+  - Na mesa da cozinha (madeira, com a ponta da toalha xadrez) tem 15 varetas coloridas por cima de 6 varetas de madeira crua.
+  - Você clica numa vareta e arrasta devagar uns 40 pontos pra fora.
+  - **Mexe** (perde uma vez) se tinha outra vareta por cima, ou se puxou rápido demais. Soltar no meio só devolve a vareta pro lugar. 3 vezes = perdeu.
+  - Tirou todas as coloridas → sobram as 6 da mesa: inteira, inteira, quebrada, inteira, quebrada, quebrada (de baixo pra cima).
 
 **Placa:** *"A máquina enlouqueceu porque só sabia contar com dois dedos. Quem ensinou o Ocidente a contar assim aprendeu com varetas de um livro chinês. Some o ano em que ele contou isso ao mundo com o que as varetas da mesa dizem na conta dele."*
 
