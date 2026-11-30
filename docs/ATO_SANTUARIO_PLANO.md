@@ -1,7 +1,7 @@
 # Ato do Santuário — plano de desenvolvimento
 
 > Fechado com o dono em 30/11/2026.
-> **Etapa 1 (fundação) e etapa 2 (Estátua I) PRONTAS em 30/11/2026.** Os jogos das estátuas II a VI ainda não existem: a máquina mostra "MÁQUINA DESLIGADA" (no DEV tem "vencer" pra testar o ciclo). Próximo: etapa 3 (Estátua II).
+> **Etapas 1, 2 e 3 PRONTAS em 30/11/2026** (fundação + Estátuas I e II). Os jogos das estátuas III a VI ainda não existem: a máquina mostra "MÁQUINA DESLIGADA" (no DEV tem "vencer" pra testar o ciclo). Próximo: etapa 4 (Estátua III).
 
 ## 1. O que é
 
@@ -68,10 +68,21 @@ Depois da Estante Final (`cave_escaped`), o chão da passagem secreta desce até
 - Naves inimigas entram em formação e mergulham.
 - Na última onda, a formação parada é um **número em binário** (nave presente = 1). Você tem que **derrubar só as certas** pra sobrar **1100100 = 100**.
 - Quando cai, cada nave solta uma moedinha com um sol nascente.
+- Feito: `client/src/santuario/games/naves.js`.
+  - Ondas 1 e 2: mariposas, besouros e a mariposa-rainha (2 tiros) entram em curva, ficam balançando e mergulham atirando. São 3 vidas.
+  - Onda 3, "a conta do céu": sete naves-lanterna em fila, e o placar **CÉU** lê a fila em binário (a da esquerda vale mais). A moeda de 100 fica boiando no meio.
+  - Derrubar uma que precisava ficar faz a fila voltar inteira.
+  - CÉU = 100 → venceu.
 
 **Brincadeira — Pipa Voada.**
 - Você corre pelos telhados atrás de uma pipa avoada ("quem pegar é dono"), no meio de uma tempestade.
 - Na linha da pipa tem uma **chave de metal amarrada**. Uma página de almanaque fica batendo no vento.
+- Feito: `client/src/santuario/games/pipa.js`.
+  - O menino corre sozinho pelos telhados (telha e laje). Pula com clique, toque, ESPAÇO ou ↑; segurando pula mais alto.
+  - Tem vão, caixa d'água e antena pelo caminho. Chove, e o clarão do raio vem antes do trovão, com 1 a 4,5s de diferença.
+  - A pipa vai baixando até perto do menino. Pular e agarrar a rabiola = venceu.
+  - Perde se cair, enroscar ou se o "moleque da outra rua" chegar antes (80s).
+  - A partida dura uns 35 a 50s.
 
 **Placa:** *"Uma centena sumiu dentro das máquinas de um país. Outra centena carrega no rosto quem roubou o raio com uma chave. Desde quando ele mora nela?"*
 
