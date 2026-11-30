@@ -11,6 +11,7 @@
 import './story4_aposentado.css';
 import { W, H, VIEW_H, buildTextures, buildSprites, createRenderer, render, traceShot, isSolidCell } from './aposentado/engine.js';
 import { LEVELS, TALK } from './aposentado/levels.js';
+import { logVoice } from './logVoice.js';
 
 const WEAPONS = [
   { id: 'lapis', name: 'LÁPIS', mag: 0, melee: true, rate: 0.42 },
@@ -381,7 +382,7 @@ export function runStory4Aposentado({ app, setOperatorRemark, resetIdleChillTime
       if (G.levelIdx === 0 && !G.loggedEntry) {
         G.loggedEntry = true;
         setTimeout(() => {
-          if (alive) setOperatorRemark('pera... isso é doom? alguém enfiou um doom no meu servidor?? ...tá. esse eu deixo. vai lá, vovô.', { priority: 'urgent' });
+          if (alive) logVoice(setOperatorRemark, 'story4_entrada', { priority: 'urgent' });
         }, 900);
       }
     });
@@ -445,7 +446,7 @@ export function runStory4Aposentado({ app, setOperatorRemark, resetIdleChillTime
       dispose();
       await finishStory();
     });
-    setOperatorRemark('salvou o caramelo. ...tá. isso foi legal. quem tá enfiando livro no meu servidor eu ainda quero saber, mas isso foi legal.', { priority: 'action', key: true, delayBefore: 600 });
+    logVoice(setOperatorRemark, 'story4_fim', { priority: 'action', key: true, delayBefore: 600 });
   }
   function pauseScreen() {
     if (state !== 'play') return;
@@ -783,7 +784,7 @@ export function runStory4Aposentado({ app, setOperatorRemark, resetIdleChillTime
       G.ammo.pist += 6;
       if (!G.loggedTakedown) {
         G.loggedTakedown = true;
-        setOperatorRemark('kkkkk deu uma voadora no cara e ainda pegou a munição dele no ar. tá, tá bom, vovô.', { priority: 'action' });
+        logVoice(setOperatorRemark, 'story4_derrubada', { priority: 'action', key: true });
       }
       return true;
     }
@@ -974,7 +975,7 @@ export function runStory4Aposentado({ app, setOperatorRemark, resetIdleChillTime
         G.stats.total += 2;
         if (!G.loggedBoss) {
           G.loggedBoss = true;
-          setOperatorRemark('quem tá enfiando livro no meu servidor?? isso aqui nem é meu, mano... mas mata o velho de terno branco aí.', { priority: 'action', key: true });
+          logVoice(setOperatorRemark, 'story4_chefao', { priority: 'action', key: true });
         }
       }
       const dx = cam.x - e.x;

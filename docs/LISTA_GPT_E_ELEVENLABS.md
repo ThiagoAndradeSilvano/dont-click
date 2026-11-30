@@ -9,7 +9,9 @@ Tudo aqui é opcional: o jogo já roda com arte e som feitos no código. O que v
 
 ---
 
-## 1. ElevenLabs — vozes do `log` (PRIORIDADE)
+## 1. ElevenLabs — vozes do `log` — ✅ TODAS GRAVADAS E NO JOGO (30/11/2026)
+
+As 16 falas abaixo já estão em `client/public/voices/` e tocam com o texto sincronizado (`client/src/stories/logVoice.js`). Se regravar alguma, mande com o mesmo nome que eu meço de novo.
 
 Regras:
 - Use a **mesma voz** das falas que já estão no jogo (`story1_entrada`, `story2_entrada`...).

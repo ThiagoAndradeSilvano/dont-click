@@ -13,6 +13,7 @@ import {
   createTarget, clearTarget, copyTarget, renderScene, present, buildActor, addQuad,
 } from './serragelada/ps1.js';
 import { ROOMS, MAZE, roomPath, exitTo, rectCenter } from './serragelada/rooms.js';
+import { logVoice } from './logVoice.js';
 
 const FRASE = 'muito trabalho e nenhuma folga deixa o caseiro um bobo';
 const ERROS = [
@@ -120,8 +121,6 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
   const over = $('sg-over');
   const octx = over.getContext('2d');
   let alive = true;
-  // o log fala devagar aqui: frase por frase, com tempo de ler
-  const say = (t, o = {}) => setOperatorRemark(t, { pace: 1.7, lineHoldMs: 2100, ...o });
 
   // ------------------------------------------------------------------ TEXTURAS (+ a foto de 1958, feita no código)
   const T = buildTextures();
@@ -766,7 +765,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     if (G.saves === 2 && !G.flags.baile) {
       G.flags.baile = true;
       startWaltz();
-      setTimeout(() => alive && say('quem ligou a vitrola. eu não liguei vitrola nenhuma.', { priority: 'action' }), 1800);
+      setTimeout(() => alive && logVoice(setOperatorRemark, 'story3_baile', { priority: 'action', key: true }), 1800);
       ring('baile');
     }
     if (awake()) G.grad.speedMul = Math.min(0.24, (G.grad.speedMul || 0) + 0.08);
@@ -786,7 +785,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     // a Iolanda entra na linha sozinha, mesmo com a linha muda: é sério
     setTimeout(() => alive && breakIn(['GURI. Escuta. A câmara fria abriu.', 'Tem alguém andando no hotel. Passo pesado, arrastando alguma coisa.', 'Se ele te vir, corre. Ou te esconde: atrás do balcão do bar, na cortina do salão, dentro do armário do quarto.']), 1200);
     G.flags.acordou = true;
-    setTimeout(() => alive && say(['mano.', 'MANO.', 'tem um cara de MACHADO andando aí.', 'quem botou um cara de machado no meu servidor?!', 'não fica parado, porra. CORRE.'], { priority: 'action', key: true }), 650);
+    setTimeout(() => alive && logVoice(setOperatorRemark, 'story3_gradim', { priority: 'action', key: true }), 650);
   }
   function gradSpeed(chase) { return (chase ? 1.75 : 1.25) * (1 + (G.grad.speedMul || 0)); }
   function gradGoto(room) { G.grad.target = room; }
@@ -1114,7 +1113,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     restore();
     G.fear = 0.2;
     G.mode = 'hotel';
-    say('morreu de medo dentro de um banheiro. que fim, hein.', { priority: 'action', key: true });
+    logVoice(setOperatorRemark, 'story3_banheiro', { priority: 'action', key: true });
   }
 
   // ------------------------------------------------------------------ TELA DE MORTE (estilo "se fudeu")
@@ -2132,9 +2131,9 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     $('sg-logfeed').classList.add('sg-in');
     if (resumed) {
       caption('Você continua de onde parou.', 2600);
-      say('voltou pro hotel? ...cê gosta de sofrer, né.', { priority: 'urgent' });
+      logVoice(setOperatorRemark, 'story3_volta', { priority: 'urgent' });
     } else {
-      say(['pera.', 'por que tá tudo tremendo.', '...isso é jogo de PLAYSTATION 1?', 'alguém enfiou um jogo de locadora no meu servidor??', 'hotel na serra. nevando. no brasil.', 'e cê vai entrar sozinho, de noite, num hotel vazio, com um molho de chave na mão.', 'ótimo. maravilha. ninguém nunca morreu fazendo exatamente isso.'], { priority: 'urgent' });
+      logVoice(setOperatorRemark, 'story3_entrada', { priority: 'urgent' });
       setTimeout(() => alive && caption('A recepção. Em cima do balcão, a pasta do caseiro anterior.', 3600), 2600);
     }
   }
@@ -2156,7 +2155,7 @@ export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTim
     m.querySelector('.sg-photo').classList.add('zoom');
     await new Promise((r) => setTimeout(r, 4200));
     await new Promise((r) => setTimeout(r, 2000));
-    say(['...', 'tá.', 'ele tava na foto o tempo todo.', 'eu não vou mais em hotel. nunca mais na vida.', 'nem em motel.'], { priority: 'action', key: true });
+    logVoice(setOperatorRemark, 'story3_fim', { priority: 'action', key: true });
     const box = document.createElement('div');
     box.className = 'sg-endbox';
     box.innerHTML = `<div class="sg-end-txt">Baile de Inverno — Hotel Serra Gelada — 31.12.1958.<br>Na primeira fila, sorrindo, de gorro: o caseiro.</div>

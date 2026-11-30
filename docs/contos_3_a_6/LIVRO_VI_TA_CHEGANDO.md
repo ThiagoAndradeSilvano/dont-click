@@ -70,7 +70,7 @@ Prompt-base: `photorealistic, 1990s 35mm film photo, warm Kodak Gold film look, 
 - `caminhoneiro` (regata rasgada no ombro, boné, acenando), `moca` ×3 (longe / acenando pedindo carona / na janela do carro), `tio` (senhor fritando pastel), `abertura` (família de 5 carregando a perua às 4h, flash), `final` (perua na areia ao nascer do sol, família abraçada na beira do mar, cachorro correndo, **sem vulto**), `convite_1974` (convite de casamento envelhecido, sem texto), `flor` (flor de laranjeira de buquê).
 - (Me avisa quando mandar: eu ligo por cima do que hoje é desenhado no código.)
 
-### Vozes do `log` (ElevenLabs v3) — `client/public/voices/`
+### Vozes do `log` (ElevenLabs v3) — `client/public/voices/` — ✅ gravadas e no jogo (`logVoice.js`)
 - `story6_entrada.mp3`: `[long pause] [long pause] [quietly] ...eu nem vou falar nada. [long pause] [groans] ah não. viagem de família. [flat] eu preferia o zumbi.`
 - `story6_posto.mp3`: `[squints] mano. [short pause] o mesmo posto. [incredulous] o MESMO pastel.`
 - `story6_fim.mp3`: `[long pause] [whispering, stunned] ...ele perguntou. [shouting] ELE PERGUNTOU. [short pause] [flat] pai nenhum pergunta. esse livro é ficção científica.`

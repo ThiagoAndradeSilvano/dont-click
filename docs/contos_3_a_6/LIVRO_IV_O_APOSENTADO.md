@@ -56,7 +56,7 @@ Prompt-base: `pixel art sprite 64x64, 1990s first-person shooter enemy, front vi
 - `story4_chefao.mp3`: `[annoyed] quem tá enfiando livro no meu servidor?? [short pause] isso aqui nem é meu, mano... [short pause] mas mata o velho de terno branco aí.`
 - `story4_fim.mp3`: `[quietly] salvou o caramelo. [long pause] ...tá. isso foi legal. [short pause] quem tá enfiando livro no meu servidor eu ainda quero saber... [short pause] mas isso foi legal.`
 
-(Hoje as falas saem em texto; quando os mp3 chegarem eu meço e sincronizo.)
+(✅ Gravadas e no jogo, sincronizadas em `client/src/stories/logVoice.js`.)
 
 ### Vozes opcionais dos personagens
 - Gerente (calmo, grave, educadíssimo), Peixoto (velho debochado), Zé (mecânico apavorado), Sommelier e Alfaiate (secos, elegantes) — as falas estão em `levels.js` (`TALK`).

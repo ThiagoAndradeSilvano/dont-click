@@ -52,7 +52,7 @@
 - Gradim levanta: "mano. MANO. tem um cara de MACHADO andando aí. quem botou um cara de machado no meu servidor?! não fica parado, porra. CORRE."
 - Fim: "... tá. ele tava na foto o tempo todo. eu não vou mais em hotel. nunca mais na vida. nem em motel."
 - Morreu de susto no banheiro: "morreu de medo dentro de um banheiro. que fim, hein."
-- No conto 3 ele fala devagar (`say` = `setOperatorRemark` com `pace: 1.7` e `lineHoldMs: 2100`): digita mais lento e segura cada frase pra dar tempo de ler.
+- Todas as falas do `log` no conto 3 têm voz gravada (o texto sai no ritmo da voz).
 - Nunca fala de espelho, folha, número, máquina ou salvar.
 
 ## Arquivos
@@ -98,7 +98,7 @@ Prompt: `seamless tileable texture, 64x64, 1990s PlayStation 1 game texture, low
 - `caldeira` (metal enferrujado vermelho), `chaves` (quadro de chaves de hotel), `bingo` (painel de números)
 - `cortina` (veludo vinho), `veludo`
 
-### ElevenLabs — vozes do `log` (v3: tags em inglês, fala em português) — `client/public/voices/`
+### ElevenLabs — vozes do `log` (v3: tags em inglês, fala em português) — `client/public/voices/` — ✅ as 6 gravadas e no jogo (`logVoice.js`)
 1. `story3_entrada.mp3` (quando o jogo começa)
    `[confused] pera. [short pause] por que tá tudo tremendo. [long pause] [incredulous] ...isso é jogo de PLAYSTATION 1? [short pause] alguém enfiou um jogo de locadora no meu servidor?? [sighs] hotel na serra. nevando. no brasil. [short pause] [sarcastic] e cê vai entrar sozinho, de noite, num hotel vazio, com um molho de chave na mão. [short pause] ótimo. maravilha. [flat] ninguém nunca morreu fazendo exatamente isso.`
 2. `story3_gradim.mp3` (o Gradim levanta)

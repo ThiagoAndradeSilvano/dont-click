@@ -53,7 +53,7 @@ Mesmo estilo de gibi, corpo inteiro, fundo transparente, 512 px de altura: Nonat
 - `story5_coro.mp3`: `[laughs] kkkkkkk não. [short pause] NÃO. [firmly] eu não vou completar essa frase.`
 - `story5_fim.mp3`: `[reluctantly] eu odeio que eu achei isso engraçado. [short pause] odeio.`
 
-(Hoje saem em texto; quando os mp3 chegarem eu meço e sincronizo.)
+(✅ Gravadas e no jogo, sincronizadas em `client/src/stories/logVoice.js`.)
 
 ### Vozes opcionais dos personagens
 - Seu Filó (recordatório, voz rouca de bar, 15 frases em `FILO`), Tia Cida (brava e carinhosa), Marquinho (fã emocionado), Juninho (gemido arrastado). As falas estão em `TALKS` no `story5_toca.js`.

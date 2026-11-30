@@ -9,6 +9,7 @@
 // BR-101 → 101. Nada disso é dito no jogo.
 // ============================================================================
 import './story6_tachegando.css';
+import { logVoice } from './logVoice.js';
 
 const W = 320;
 const H = 180;
@@ -1096,7 +1097,7 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     setTimeout(() => {
       if (!alive) return;
       caption('TIO: "pastel de queijo saindo. o de carne acabou." (piscadinha)', 3400);
-      if (n === 2) setTimeout(() => alive && setOperatorRemark(['mano.', 'o mesmo posto.', 'o MESMO pastel.'], { priority: 'action', key: true }), 650);
+      if (n === 2) setTimeout(() => alive && logVoice(setOperatorRemark, 'story6_posto', { priority: 'action', key: true }), 650);
     }, 1200);
     if (n === 1) setTimeout(() => alive && caption('arrasta pra olhar em volta. a máquina da mãe tá no botão de cima.', 3600), 4800);
   }
@@ -1198,7 +1199,7 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     m.innerHTML = `<div class="t6-end"><div class="t6-photo-big final"></div><div class="t6-end-txt">Primeiro de janeiro. A perua na areia, a família na beira do mar. No painel, pelo para-brisa, uma florzinha de laranjeira.</div><button type="button" class="t6-opt" id="t6-end-book">📕 FECHAR O LIVRO</button></div>`;
     m.querySelector('.t6-photo-big').appendChild(photo);
     $('t6-end-book').addEventListener('click', async () => { dispose(); await finishStory(); });
-    setTimeout(() => alive && setOperatorRemark(['...ele perguntou.', 'ELE PERGUNTOU.', 'pai nenhum pergunta. esse livro é ficção científica.'], { priority: 'action', key: true }), 2000);
+    setTimeout(() => alive && logVoice(setOperatorRemark, 'story6_fim', { priority: 'action', key: true }), 2000);
   }
   function openingPhoto() {
     const c = document.createElement('canvas'); c.width = 320; c.height = 180;
@@ -1236,7 +1237,7 @@ export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTime
     const m = $('t6-modal'); m.className = 't6-modal on end';
     m.innerHTML = `<div class="t6-end"><div class="t6-photo-big lab"></div><div class="t6-end-txt">30 de dezembro, quatro da manhã.</div><button type="button" class="t6-opt" id="t6-go">PARTIU ›</button></div>`;
     m.querySelector('.t6-photo-big').appendChild(ph);
-    setTimeout(() => alive && setOperatorRemark(['...eu nem vou falar nada.', 'ah não. viagem de família.', 'eu preferia o zumbi.'], { priority: 'urgent' }), 2500);
+    setTimeout(() => alive && logVoice(setOperatorRemark, 'story6_entrada', { priority: 'urgent' }), 2500);
     await new Promise((r) => $('t6-go').addEventListener('click', r));
     audio();
     SFX.flash();

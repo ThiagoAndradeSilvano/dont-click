@@ -10,6 +10,7 @@
 // rasante do isqueiro) → aniversário 28/06, Salvador → o ano dele: 1945. O nome nunca aparece.
 // ============================================================================
 import './story5_toca.css';
+import { logVoice } from './logVoice.js';
 
 const CW = 960;
 const CH = 540;
@@ -990,7 +991,7 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
       ], 5200);
       if (!S.loggedEntry) {
         S.loggedEntry = true;
-        setOperatorRemark('ZUMBI?! num BOTECO?! ...não. não vou perguntar quem fez isso. não vou. ...pelo menos tem cerveja.', { priority: 'urgent' });
+        logVoice(setOperatorRemark, 'story5_entrada', { priority: 'urgent' });
       }
       startHour(0);
     });
@@ -1038,7 +1039,7 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
       { text: '"TOOOOOCAAAAA—"', paint: (g) => paintPanel(g, 'grito') },
       { text: '...E O RONCO COLETIVO CORTOU A PALAVRA.', paint: (g) => paintPanel(g, 'krak') },
     ], 5600);
-    setTimeout(() => alive && setOperatorRemark('kkkkkkk não. NÃO. eu não vou completar essa frase.', { priority: 'action', key: true }), 650);
+    setTimeout(() => alive && logVoice(setOperatorRemark, 'story5_coro', { priority: 'action', key: true }), 650);
     S.phase = 'wave';
   }
   function fail() {
@@ -1383,7 +1384,7 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
       </div>`, 'cover');
     m.querySelector('#tc-end-card')?.addEventListener('click', () => openLighter(true));
     m.querySelector('#tc-end-book').addEventListener('click', async () => { dispose(); await finishStory(); });
-    setTimeout(() => alive && setOperatorRemark('eu odeio que eu achei isso engraçado. odeio.', { priority: 'action', key: true }), 2000);
+    setTimeout(() => alive && logVoice(setOperatorRemark, 'story5_fim', { priority: 'action', key: true }), 2000);
   }
 
   // ------------------------------------------------------------------ LAÇO
