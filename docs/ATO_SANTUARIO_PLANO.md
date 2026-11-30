@@ -1,7 +1,7 @@
 # Ato do Santuário — plano de desenvolvimento
 
 > Fechado com o dono em 30/11/2026.
-> **Etapas 1 a 5 PRONTAS em 30/11/2026** (fundação + Estátuas I a IV). Os jogos das estátuas V e VI ainda não existem: a máquina mostra "MÁQUINA DESLIGADA" (no DEV tem "vencer" pra testar o ciclo). Próximo: etapa 6 (Estátua V).
+> **Etapas 1 a 6 PRONTAS em 30/11/2026** (fundação + Estátuas I a V). Os jogos da estátua VI ainda não existem: a máquina mostra "MÁQUINA DESLIGADA" (no DEV tem "vencer" pra testar o ciclo). Próximo: etapa 7 (Estátua VI).
 
 ## 1. O que é
 
@@ -155,11 +155,23 @@ Depois da Estante Final (`cave_escaped`), o chão da passagem secreta desce até
 - Luta 1×1 contra o dono do fliperama: soco, chute, defesa e um golpe especial de meia-lua.
 - Os especiais dele aparecem **ao vivo** como pares de posições do joystick. Cada par é uma letra do **alfabeto de bandeirinhas (semáforo)**.
 - Juntando as letras sai **B·R·O·W·N**.
+- Feito: `client/src/santuario/games/luta.js`.
+  - **Personagens e cenário:** você, de jaqueta jeans, contra o dono do fliperama (bigode, regata e avental de fichas), no salão com neon "FLIPER DO BAIRRO".
+  - **Controles:** ←→ anda (andar pra trás defende), ↑ pula, Z soco, X chute, ↓↘→+Z ou C joga uma ficha. No celular tem botões na tela.
+  - **Os especiais dele:** quando a vida dele passa de 86, 69, 52, 35 e 18, ele para e levanta as bandeirinhas. Um quadro grande no alto mostra a pose de frente e as setas do joystick. Depois ele solta uma onda (defende ou pula) ou dá uma rasteira (pula).
+  - **Pose por pose:** B ↓←, R ←→, O ←↖, W ↗→, N ↙↘. As posições seguem o relógio do alfabeto de bandeirinhas, vistas de frente.
+  - **Nocaute:** você ganha quando zera a vida dele, e só dá pra zerar depois das 5 poses. Perde se a sua zerar.
 
 **Brincadeira — Bolinha de Gude.**
 - O triângulo: mirar e dar o peteleco, com física.
 - Depois de cada jogada, as bolinhas **continuam tremendo sozinhas**, sem ninguém encostar.
 - A bolinha-prêmio, a olho-de-gato, tem um **grão de pólen** dentro.
+- Feito: `client/src/santuario/games/gude.js`.
+  - Chão de terra com o triângulo riscado e 7 bolinhas dentro.
+  - Você puxa a sua bolinha (branca) pra trás, tipo estilingue, e solta: é o peteleco. A física é de batida elástica, com atrito na terra.
+  - Bolinha que sai do triângulo é sua. São 8 jogadas.
+  - Quando tudo para, as bolinhas continuam tremendo de leve (só no desenho).
+  - Ganhou: a olho-de-gato aparece de perto com o grãozinho de pólen tremendo dentro.
 
 **Placa:** *"As bolinhas tremem sem ninguém encostar. O lutador sabe o nome de quem viu primeiro, num grão de pólen. Quando?"*
 
