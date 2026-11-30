@@ -44,16 +44,32 @@ export const BOOKS_META = {
     themeClass: 'book-theme-pink',
     prologuePages: [
       {
-        heading: 'Capítulo I — O Reino que Entrou em Greve',
-        text: 'Por gerações, os figurantes do Vale Cor-de-Rosa repetiram o mesmo teatrinho: o bardo cantava, o cavalo galopava, o dragão cuspia fogo e a princesa suspirava no alto da torre.',
+        heading: 'Era uma vez...',
+        text: 'Era uma vez um reino de mentirinha. O Vale Cor-de-Rosa é todo feito de papelão, cola quente e tinta guache: os castelos, as árvores, até a lua, que fica pendurada num barbante.',
       },
       {
-        heading: 'Capítulo II — A Farsa de Papelão',
-        text: 'Até o dia em que os bastidores ruíram. O corcel abriu dissidência sindical, um troll de RH montou pedágio corporativo na ponte levadiça, o dragão desenvolveu rinite crônica ao pó do cenário e a princesa virou influenciadora viciada em açaí.',
+        heading: 'Toda noite, a mesma história',
+        text: 'Toda noite, há duzentos anos, os mesmos atores apresentam a mesma peça. O herói monta no cavalo, atravessa a ponte, enfrenta o dragão e salva a princesa no alto da torre. Aplausos. Cortina. No dia seguinte, tudo de novo.',
       },
       {
-        heading: 'Capítulo III — O Negativo Esquecido Atrás do Cenário',
-        text: 'Dizem que, escondido na câmara escura atrás das torres de papelão, repousa um negativo fotográfico negro que aponta para a verdadeira e sombria origem do conto — muito antes de Paris e de Hollywood.',
+        heading: 'Você',
+        text: 'Você é o herói. A armadura é de papel-alumínio e a espada é uma régua de trinta centímetros pintada de prata. Hoje é a sua primeira noite no papel.',
+      },
+      {
+        heading: 'Só que ninguém aguenta mais',
+        text: 'Nesta noite, o elenco cansou. O bardo, que queria ser o herói, largou a música e abriu uma açaiteria. O cavalo entrou em greve. E na ponte o troll virou chefe do RH: só deixa passar quem faz entrevista.',
+      },
+      {
+        heading: 'Lá no alto da torre',
+        text: 'O dragão não para de espirrar, porque tem alergia ao pó do cenário. O elevador da torre ficou sem luz. E a princesa... a princesa virou influenciadora. Ela não quer ser salva. Ela quer um açaí de quinhentos mililitros.',
+      },
+      {
+        heading: 'O seu trabalho',
+        text: 'Seu trabalho é fazer a história chegar até o fim. Clique nos personagens pra conversar, junte o que achar pelo caminho na mochila e dê a cada um o que ele pede. Uma cena de cada vez, até o topo da torre.',
+      },
+      {
+        heading: 'Atrás do cenário',
+        text: 'E repare nos bastidores. Dizem que, atrás das torres de papelão, existe uma câmara escura com fotos antigas que contam como essa história começou de verdade. Muito antes de Paris. Muito antes do cinema.',
       },
     ],
     prologue: 'Um reino cenográfico em greve geral: atravesse 7 cenários interativos, use os itens do seu alforje e não deixe de investigar a câmara escura nos bastidores.',

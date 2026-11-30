@@ -35,9 +35,46 @@ function noise(dur, { f = 1500, type = 'bandpass', q = 0.8, vol = 0.1, t = 0, ou
 }
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
 
-// ------------------------------------------------------------------ 1) O LIVRO QUE SE ABRE
-// Mostra o livro fechado flutuando no escuro; no clique a capa abre, a luz explode e cobre a tela.
-// Resolve quando a tela está toda tomada pela luz (o conto monta por baixo nesse momento).
+// ------------------------------------------------------------------ 1) O LIVRO QUE SE ABRE (entrando num sonho)
+// O livro fechado flutua no escuro, vazando luz. No clique a capa só se entreabre, a luz escapa pela fresta,
+// o ar ondula como miragem, as partículas giram num redemoinho pro centro, o livro se desfaz em luz e a tela
+// fica toda clara. Resolve com a tela já clara: o conto acorda de dentro dessa luz.
+function dreamReverb(c) {
+  const len = Math.floor(c.sampleRate * 3.8);
+  const ir = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  const cv = c.createConvolver(); cv.buffer = ir;
+  const wet = c.createGain(); wet.gain.value = 0.9; cv.connect(wet); wet.connect(c.destination);
+  return cv;
+}
+function dreamSound() {
+  const c = ac(); if (!c) return;
+  const rv = dreamReverb(c);
+  const now = c.currentTime;
+  // 1) a fresta: um "tic" macio de fecho e um suspiro de ar
+  tone(1900, 1500, 0.12, { type: 'triangle', vol: 0.05, out: rv });
+  noise(1.2, { f: 700, type: 'lowpass', vol: 0.06, t: 0.05, out: rv });
+  // 2) o acorde do sonho abrindo (pad desafinado que vai clareando)
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(320, now); lp.frequency.exponentialRampToValueAtTime(2600, now + 2.6);
+  const pg = c.createGain(); pg.gain.setValueAtTime(0.0001, now); pg.gain.exponentialRampToValueAtTime(0.07, now + 1.4); pg.gain.setValueAtTime(0.07, now + 2.6); pg.gain.exponentialRampToValueAtTime(0.0001, now + 5.5);
+  lp.connect(pg); pg.connect(rv); pg.connect(c.destination);
+  for (const n of [48, 55, 59, 62, 64, 67]) for (const det of [-7, 7]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = midi(n); o.detune.value = det; const g = c.createGain(); g.gain.value = 0.05; o.connect(g); g.connect(lp); o.start(now); o.stop(now + 5.6); }
+  // 3) a harpa subindo
+  const harp = [60, 64, 67, 71, 74, 76, 79, 83, 86, 88, 91];
+  harp.forEach((n, i) => { tone(midi(n), midi(n), 1.8, { type: 'sine', vol: 0.045, t: 0.35 + i * 0.11, out: rv }); tone(midi(n) * 2, midi(n) * 2, 0.8, { type: 'sine', vol: 0.01, t: 0.35 + i * 0.11, out: rv }); });
+  // 4) sininhos de vento espalhados
+  for (let i = 0; i < 9; i++) { const f = 2100 + Math.random() * 2200; tone(f, f, 2.4, { type: 'sine', vol: 0.012, t: 1.0 + Math.random() * 2.2, out: rv }); }
+  // 5) a onda ao contrário que cresce até a tela ficar clara
+  const len = Math.floor(c.sampleRate * 2.4);
+  const b = c.createBuffer(1, len, c.sampleRate); const d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(i / len, 3);
+  const s = c.createBufferSource(); s.buffer = b;
+  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7; bp.frequency.setValueAtTime(500, now + 0.4); bp.frequency.exponentialRampToValueAtTime(6000, now + 2.8);
+  const sg = c.createGain(); sg.gain.value = 0.18;
+  s.connect(bp); bp.connect(sg); sg.connect(rv); sg.connect(c.destination); s.start(now + 0.4);
+  // 6) e um sopro grave quando a luz toma tudo
+  tone(110, 55, 2.2, { type: 'sine', vol: 0.1, t: 2.7, out: rv });
+}
 export function openBook({ storyId, title, subtitle, skin, onCancel }) {
   return new Promise((resolve) => {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -46,11 +83,12 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
     ov.style.setProperty('--leather', skin.leather);
     ov.style.setProperty('--gold', skin.gold);
     ov.style.setProperty('--light', skin.light);
-    const motes = Array.from({ length: 34 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--y:${(i * 59) % 100}%;--d:${(i % 7) * 0.6}s;--s:${0.6 + (i % 5) * 0.25};--tx:${((i * 53) % 200) - 100}vw;--ty:${((i * 71) % 200) - 100}vh"></i>`).join('');
+    const fid = `bk2-dream-${Date.now()}`;
     ov.innerHTML = `
-      <div class="bk2-motes">${motes}</div>
+      <svg class="bk2-svg" width="0" height="0" aria-hidden="true"><filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G" /></filter></svg>
+      <canvas class="bk2-vortex"></canvas>
       <div class="bk2-rays"></div>
-      <div class="bk2-scene">
+      <div class="bk2-scene" style="filter:url(#${fid})">
         <div class="bk2-book">
           <div class="bk2-pages"></div>
           <div class="bk2-inside"><span></span></div>
@@ -63,7 +101,6 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
                 <div class="bk2-orn">✦ ✦ ✦</div>
               </div>
             </div>
-            <div class="bk2-cover-back"></div>
           </div>
           <div class="bk2-spine"></div>
         </div>
@@ -74,43 +111,74 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
         <button type="button" class="bk2-open">▸ abrir o livro</button>
         <button type="button" class="bk2-cancel">voltar pra caverna</button>
       </div>
-      <div class="bk2-flash"></div>`;
+      <div class="bk2-glow"></div>
+      <div class="bk2-white"></div>`;
     document.body.appendChild(ov);
     requestAnimationFrame(() => ov.classList.add('in'));
-    // um rumor baixo enquanto o livro flutua
+    const disp = ov.querySelector('feDisplacementMap'); const turb = ov.querySelector('feTurbulence');
+
+    // poeira de luz: flutua devagar; no sonho vira um redemoinho que cai pro centro
+    const cv = ov.querySelector('.bk2-vortex'); const g = cv.getContext('2d');
+    const P = Array.from({ length: 90 }, () => ({ a: Math.random() * Math.PI * 2, r: 0.15 + Math.random() * 0.9, s: 0.4 + Math.random() * 1.6, ph: Math.random() * 6 }));
+    let phase = 'idle'; let dreamT0 = 0; let alive = true;
+    const light = skin.light;
+    const draw = () => {
+      if (!alive) return;
+      const W = cv.width = innerWidth; const H = cv.height = innerHeight;
+      const cx = W / 2; const cy = H * 0.46; const R = Math.hypot(W, H) * 0.55;
+      const t = performance.now() / 1000;
+      const k = phase === 'dream' ? Math.min(1, (performance.now() - dreamT0) / 2200) : 0;
+      g.clearRect(0, 0, W, H);
+      g.globalCompositeOperation = 'lighter';
+      for (const p of P) {
+        if (phase === 'dream') { p.a += (0.012 + 0.05 * k) * p.s; p.r *= 1 - 0.006 * k * p.s; if (p.r < 0.02) { p.r = 0.9 + Math.random() * 0.3; } }
+        else p.a += 0.0008 * p.s;
+        const x = cx + Math.cos(p.a) * p.r * R; const y = cy + Math.sin(p.a) * p.r * R * 0.7 + (phase === 'idle' ? Math.sin(t + p.ph) * 8 : 0);
+        const tw = 0.35 + 0.35 * Math.sin(t * 2 + p.ph) + k * 0.4;
+        g.fillStyle = light; g.globalAlpha = Math.max(0, Math.min(1, tw));
+        const sz = (1 + p.s) * (1 + k * 1.5);
+        g.beginPath(); g.arc(x, y, sz, 0, Math.PI * 2); g.fill();
+        if (k > 0.1) { g.globalAlpha = tw * 0.25; g.beginPath(); g.arc(x, y, sz * 4, 0, Math.PI * 2); g.fill(); }
+      }
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      // ondulação de miragem crescendo no sonho
+      if (phase === 'dream' && disp) {
+        disp.setAttribute('scale', String(Math.round(60 * k)));
+        turb.setAttribute('baseFrequency', `${(0.006 + Math.sin(t * 0.8) * 0.002).toFixed(4)} ${(0.011 + Math.cos(t * 0.6) * 0.003).toFixed(4)}`);
+      }
+      requestAnimationFrame(draw);
+    };
+    draw();
+
+    // um rumor baixo e quente enquanto o livro flutua
     const c = ac();
     let hum = null;
     if (c) {
-      const g = c.createGain(); g.gain.value = 0.0001; g.connect(c.destination);
-      g.gain.exponentialRampToValueAtTime(0.025, c.currentTime + 1.5);
-      const o1 = c.createOscillator(); o1.frequency.value = 110; const o2 = c.createOscillator(); o2.frequency.value = 164.8; o2.type = 'triangle';
-      o1.connect(g); o2.connect(g); o1.start(); o2.start();
-      hum = { g, o: [o1, o2] };
+      const hg = c.createGain(); hg.gain.value = 0.0001; hg.connect(c.destination);
+      hg.gain.exponentialRampToValueAtTime(0.02, c.currentTime + 1.5);
+      const o1 = c.createOscillator(); o1.frequency.value = 130.8; const o2 = c.createOscillator(); o2.frequency.value = 196; o2.type = 'triangle';
+      o1.connect(hg); o2.connect(hg); o1.start(); o2.start();
+      hum = { g: hg, o: [o1, o2] };
     }
-    const stopHum = (t = 0.6) => { if (!hum || !c) return; hum.g.gain.cancelScheduledValues(c.currentTime); hum.g.gain.setValueAtTime(hum.g.gain.value, c.currentTime); hum.g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t); const h = hum; hum = null; setTimeout(() => h.o.forEach((o) => { try { o.stop(); } catch {} }), t * 1000 + 100); };
+    const stopHum = (tt = 0.6) => { if (!hum || !c) return; hum.g.gain.cancelScheduledValues(c.currentTime); hum.g.gain.setValueAtTime(Math.max(0.0001, hum.g.gain.value), c.currentTime); hum.g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + tt); const h = hum; hum = null; setTimeout(() => h.o.forEach((o) => { try { o.stop(); } catch {} }), tt * 1000 + 100); };
     let done = false;
     const kd = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } if (e.key === 'Escape') cancel(); };
     window.addEventListener('keydown', kd);
     function cancel() {
-      if (done) return; done = true;
+      if (done) return; done = true; alive = false;
       window.removeEventListener('keydown', kd); stopHum(0.3);
-      ov.classList.add('gone'); setTimeout(() => ov.remove(), 500);
+      ov.classList.add('gone'); setTimeout(() => ov.remove(), 600);
       onCancel?.();
     }
     function open() {
       if (done) return; done = true;
       window.removeEventListener('keydown', kd);
-      ov.classList.add('opening');
-      // capa rangendo, depois o sopro de luz subindo
-      noise(0.55, { f: 240, type: 'lowpass', vol: 0.16 });
-      noise(0.3, { f: 900, q: 3, vol: 0.06, t: 0.3 });
-      tone(196, 784, 1.4, { type: 'sine', vol: 0.07, t: 0.55 });
-      tone(294, 1175, 1.4, { type: 'triangle', vol: 0.04, t: 0.65 });
-      noise(1.4, { f: 3200, type: 'highpass', vol: 0.05, t: 0.6 });
-      [0, 4, 7, 12].forEach((s, i) => tone(midi(72 + s), midi(72 + s), 1.6, { type: 'sine', vol: 0.03, t: 0.9 + i * 0.09 }));
-      stopHum(1.2);
-      setTimeout(() => ov.classList.add('burst'), reduce ? 0 : 750);
-      setTimeout(() => { resolve(ov); }, reduce ? 200 : 1650);
+      stopHum(1.5);
+      dreamSound();
+      ov.classList.add('opening'); // a capa entreabre e a luz escapa pela fresta
+      setTimeout(() => { phase = 'dream'; dreamT0 = performance.now(); ov.classList.add('dream'); }, reduce ? 0 : 900); // o livro vira luz e o ar ondula
+      setTimeout(() => ov.classList.add('white'), reduce ? 100 : 2300); // a tela fica toda clara
+      setTimeout(() => { alive = false; resolve(ov); }, reduce ? 300 : 3300);
     }
     ov.querySelector('.bk2-open').addEventListener('click', open);
     ov.querySelector('.bk2-book').addEventListener('click', open);
@@ -120,7 +188,7 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
 export function fadeOutBook(ov) {
   if (!ov) return;
   ov.classList.add('gone');
-  setTimeout(() => ov.remove(), 1100);
+  setTimeout(() => ov.remove(), 1900);
 }
 
 // ------------------------------------------------------------------ 2) TÍTULO + HISTORINHA DE CADA CONTO
@@ -294,9 +362,10 @@ export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = 
   return new Promise((resolve) => {
     const root = document.createElement('div');
     root.className = `si si-${theme}`;
-    root.innerHTML = `<canvas class="si-bg" width="640" height="360"></canvas><div class="si-vig"></div><div class="si-layer"></div>`;
+    root.innerHTML = `<canvas class="si-bg" width="640" height="360"></canvas><div class="si-vig"></div><div class="si-layer"></div><div class="si-wake"></div>`;
+    root.classList.add('in');
     document.body.appendChild(root);
-    requestAnimationFrame(() => root.classList.add('in'));
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('awake')));
     const cv = root.querySelector('.si-bg'); const g = cv.getContext('2d');
     let img = null;
     if (T.bg) { const im = new Image(); im.onload = () => { img = im; }; im.src = T.bg; }
