@@ -107,15 +107,13 @@ Prompt: `seamless tileable texture, 64x64, 1990s PlayStation 1 game texture, low
    `[long pause] [quietly] ... [short pause] tá. [short pause] [whispering] ele tava na foto o tempo todo. [long pause] [flat] eu não vou mais em hotel. nunca mais na vida. [short pause] [muttering] nem em motel.`
 4. `story3_volta.mp3` (quando você continua um save)
    `[annoyed] voltou pro hotel? [short pause] [sarcastic] ...cê gosta de sofrer, né.`
-5. `story3_baile.mp3` (opcional, o salão acende sozinho)
+5. `story3_banheiro.mp3` (morreu de susto no banheiro)
+   `[dry laugh] morreu de medo dentro de um banheiro. [short pause] [sarcastic] que fim, hein.`
+6. `story3_baile.mp3` (opcional, o salão acende sozinho)
    `[uneasy] quem ligou a vitrola. [short pause] eu não liguei vitrola nenhuma.`
 
 ### ElevenLabs — vozes dos personagens (opcional)
-- **Seu Ulmar** (homem de 60, apressado, gaúcho, desconversando) — `story3/voz/ulmar_1..3.mp3`: as 3 falas da abertura.
-- **Dona Iolanda** (telefonista de 60 e poucos, gaúcha, "guri", "bah", voz de ligação interurbana) — `story3/voz/iolanda_*.mp3`: "central, Iolanda falando. tá me ouvindo, guri? pois então. não dá corda pra essa máquina de escrever." · "bah, essa motoquinha de novo. escuta o chão, guri. o chão conta." · "tem gente dançando aí? eu tô ouvindo orquestra pela linha. aí não tem orquestra." · "guri, sai pelos fundos. não olha o salão." · "a serra tá fechada, guri. até setembro. eu fico na linha." · "telefonista, ué. alguém tem que ligar as pessoas."
-- **Seu Lóide** (barman educado demais, sorriso na voz) — "o senhor demorou, seu Zé. a casa guardou seu lugar." · "à casa." · "o senhor que sabe." · "trabalhador. trabalhador DEMAIS."
-- **As tias Dalva e Dirce** (duas senhoras de 70, gravar UMA voz só, o jogo duplica) — "vem jogar com a gente, moço. pra sempre. pra sempre." · "dois... um... sete. ai, Dirce, esse número não tem na cartela." · "a gente não sobe lá. a gente desce de lá."
-- **Seu Gradim** (calmo, grave, abafado pelo vidro) — "eu só vim consertar a caldeira, rapaz. só isso." · "a máquina pede folha. eu dei folha. ela pediu mais." · "o labirinto não perdoa quem anda pra frente."
+As falas atuais (Ulmar, Iolanda, Lóide, Dalva e Dirce, Gradim, a boneca) estão em `docs/LISTA_GPT_E_ELEVENLABS.md`, seção 3.
 
 ### ElevenLabs — música e efeitos (opcional; hoje tudo é sintetizado no código)
 - **Música de suspense da abertura** (`story3/musica/abertura.mp3`, ~60s em loop): `slow suspenseful horror ambient, low cello drone, sparse detuned piano notes in a minor key, distant music box, winter wind, 1990s survival horror soundtrack, no vocals`
