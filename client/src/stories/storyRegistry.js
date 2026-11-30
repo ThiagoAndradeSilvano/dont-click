@@ -45,31 +45,39 @@ export const BOOKS_META = {
     prologuePages: [
       {
         heading: 'Era uma vez...',
-        text: 'Era uma vez um reino de mentirinha. O Vale Cor-de-Rosa é todo feito de papelão, cola quente e tinta guache: os castelos, as árvores, até a lua, que fica pendurada num barbante.',
+        text: 'Era uma vez, num cantinho escondido do mundo, um reino feito de papelão encantado. Lá, os castelos eram dobrados com todo o cuidado, as árvores eram pintadas com guache de estrela, e a lua, prateada e sonolenta, ficava pendurada num fio de barbante dourado.',
       },
       {
-        heading: 'Toda noite, a mesma história',
-        text: 'Toda noite, há duzentos anos, os mesmos atores apresentam a mesma peça. O herói monta no cavalo, atravessa a ponte, enfrenta o dragão e salva a princesa no alto da torre. Aplausos. Cortina. No dia seguinte, tudo de novo.',
+        heading: 'A peça de todas as noites',
+        text: 'Toda noite, quando o sino da torre badalava, a mesma história ganhava vida. O herói montava em seu nobre corcel, atravessava a ponte do rio de celofane, enfrentava o terrível dragão e salvava a princesa no alto da torre. E então, sob uma chuva de aplausos, a cortina de veludo se fechava... até a noite seguinte.',
       },
       {
-        heading: 'Você',
-        text: 'Você é o herói. A armadura é de papel-alumínio e a espada é uma régua de trinta centímetros pintada de prata. Hoje é a sua primeira noite no papel.',
+        heading: 'Você, valente herói',
+        text: 'E é aqui que você entra, valente herói. Sua armadura brilha feito papel-alumínio ao luar, e sua espada, uma régua encantada de trinta centímetros pintada de prata, nunca foi usada. Esta é a sua primeira noite no reino.',
       },
       {
-        heading: 'Só que ninguém aguenta mais',
-        text: 'Nesta noite, o elenco cansou. O bardo, que queria ser o herói, largou a música e abriu uma açaiteria. O cavalo entrou em greve. E na ponte o troll virou chefe do RH: só deixa passar quem faz entrevista.',
+        heading: 'O feitiço do cansaço',
+        text: 'Mas, nesta noite, algo muito estranho aconteceu. Um feitiço de cansaço caiu sobre o elenco inteiro. O bardo, que sempre sonhou em ser o herói, guardou o alaúde e abriu uma pequena açaiteria. E o nobre corcel cruzou os cascos e declarou greve.',
+      },
+      {
+        heading: 'A ponte e o troll',
+        text: 'Na ponte, o velho troll trocou o pedágio por uma gravata e agora se chama Guardião dos Recursos Humanos. Ninguém atravessa o rio sem antes responder à sua misteriosa entrevista.',
       },
       {
         heading: 'Lá no alto da torre',
-        text: 'O dragão não para de espirrar, porque tem alergia ao pó do cenário. O elevador da torre ficou sem luz. E a princesa... a princesa virou influenciadora. Ela não quer ser salva. Ela quer um açaí de quinhentos mililitros.',
+        text: 'Lá no alto, o dragão espirra sem parar, enfeitiçado pelo pó do cenário. O elevador encantado da torre adormeceu sem luz. E a princesa... ah, a princesa encontrou um espelho mágico que conversa com milhões de pessoas. Ela não quer mais ser salva. Ela deseja, de todo o coração, um açaí de quinhentos mililitros.',
       },
       {
-        heading: 'O seu trabalho',
-        text: 'Seu trabalho é fazer a história chegar até o fim. Clique nos personagens pra conversar, junte o que achar pelo caminho na mochila e dê a cada um o que ele pede. Uma cena de cada vez, até o topo da torre.',
+        heading: 'A sua missão',
+        text: 'Sua missão, valente herói, é levar este conto até o seu final feliz. Converse com cada habitante do reino, guarde na mochila os tesouros que encontrar pelo caminho e ofereça a cada um aquilo que o seu coraçãozinho pede. Uma cena de cada vez, até o topo da torre.',
       },
       {
-        heading: 'Atrás do cenário',
-        text: 'E repare nos bastidores. Dizem que, atrás das torres de papelão, existe uma câmara escura com fotos antigas que contam como essa história começou de verdade. Muito antes de Paris. Muito antes do cinema.',
+        heading: 'O segredo dos bastidores',
+        text: 'E, se tiver olhos atentos, espie atrás do cenário. Contam os mais antigos que ali existe uma câmara escura, guardando fotografias de um tempo esquecido que revelam como esta história começou de verdade. Muito antes de Paris. Muito antes do cinema.',
+      },
+      {
+        heading: 'E assim começa...',
+        text: 'Então ajeite a armadura, segure firme a sua régua e respire fundo. As velas estão acesas, a plateia está em silêncio... e a nossa história vai começar.',
       },
     ],
     prologue: 'Um reino cenográfico em greve geral: atravesse 7 cenários interativos, use os itens do seu alforje e não deixe de investigar a câmara escura nos bastidores.',
@@ -609,7 +617,7 @@ const BOOK_SKINS = {
 // O Livro III tem a própria (o hotel); o V já tem a capa de gibi, então só ganha as páginas.
 const INTROS = {
   1: { theme: 'fronteira', kicker: 'crônicas de vostok-cinza · inverno de 1953', titleLines: ['FRONTEIRA', 'DA BUROCRACIA'], sub: 'POSTO 04' },
-  2: { theme: 'fadas', kicker: 'era uma vez... de novo', titleLines: ['A Princesa', 'de Plástico'], sub: '— bastidores de papelão —' },
+  2: { theme: 'fadas', kicker: 'era uma vez, num reino de papelão...', titleLines: ['A Princesa', 'de Plástico'], sub: '— bastidores de papelão —' },
   4: { theme: 'noir', kicker: 'uma noite de pagamento', titleLines: ['O APOSENTADO'], sub: 'HOTEL PALÁCIO · HÁ VAGAS' },
   5: { theme: 'gibi', skipTitle: true },
   6: { theme: 'cartucho', kicker: '30 · 12 · 1994', titleLines: ['TÁ CHEGANDO?'], sub: 'APERTE START' },
