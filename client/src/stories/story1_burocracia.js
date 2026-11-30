@@ -14,6 +14,7 @@ export function runStory1Burocracia({
   finishStory,
   returnToCave,
   caveState,
+  entryLogPlayed = false,
 }) {
   document.body.className = 'story-mode-1';
   document.title = 'naoclique // livro I';
@@ -1194,7 +1195,7 @@ export function runStory1Burocracia({
     }
   }
 
-  let playedEntryVoice = false;
+  let playedEntryVoice = entryLogPlayed; // o log já reagiu na tela de título
 
   async function supervisorThenLog(supText, logText = null, logPriority = 'action', extraOpts = {}) {
     const expected = intercomSeq + 1;

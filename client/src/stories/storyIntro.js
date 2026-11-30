@@ -369,7 +369,10 @@ function startMusic(m) {
     tm = setTimeout(tick, m.every * 1000 * (m.waltz ? 1 : 1 + (Math.random() - 0.5) * 0.1));
   };
   tick();
-  return { stop(fade = 1.5) { clearTimeout(tm); out.gain.cancelScheduledValues(c.currentTime); out.gain.setValueAtTime(Math.max(0.0001, out.gain.value), c.currentTime); out.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + fade); setTimeout(() => srcs.forEach((s) => { try { s.stop(); } catch {} }), fade * 1000 + 200); } };
+  return {
+    // abaixa a música enquanto o log fala por cima e depois volta
+    duck(level = 0.3, ms = 6000) { const now = c.currentTime; out.gain.cancelScheduledValues(now); out.gain.setTargetAtTime(0.9 * level, now, 0.25); clearTimeout(this._dk); this._dk = setTimeout(() => { try { out.gain.setTargetAtTime(0.9, c.currentTime, 0.8); } catch {} }, ms); },
+    stop(fade = 1.5) { clearTimeout(tm); clearTimeout(this._dk); out.gain.cancelScheduledValues(c.currentTime); out.gain.setValueAtTime(Math.max(0.0001, out.gain.value), c.currentTime); out.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + fade); setTimeout(() => srcs.forEach((s) => { try { s.stop(); } catch {} }), fade * 1000 + 200); } };
 }
 
 // tela de título + páginas da história; resolve quando o jogador entra no conto
@@ -381,7 +384,7 @@ export function preloadIntro(theme) {
   }
   if (T.bg && !BG_CACHE[T.bg]) { const im = new Image(); im.src = T.bg; BG_CACHE[T.bg] = im; }
 }
-export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = false, onBack }) {
+export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = false, onBack, onTitle, onPage }) {
   const T = THEMES[theme];
   preloadIntro(theme);
   return new Promise((resolve) => {
@@ -405,6 +408,7 @@ export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = 
     };
     loop();
     const music = startMusic(T.music);
+    const duck = (ms) => music?.duck(0.3, ms);
     activeIntro = { abort() { alive = false; music?.stop(0.2); root.remove(); } };
     const layer = root.querySelector('.si-layer');
     const letters = (s) => [...s].map((ch, i) => `<span style="--i:${i}">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
@@ -445,6 +449,7 @@ export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = 
         layer.querySelector('.si-skip').addEventListener('click', () => { skipAll = true; finish(); });
         await typeText(layer.querySelector('.si-text'), p.text);
         if (skipAll || !alive) return;
+        onPage?.(i, duck);
         await waitAdvance();
         if (skipAll || !alive) return;
       }
@@ -461,6 +466,7 @@ export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = 
       </div>`;
     if (theme === 'fronteira') setTimeout(() => { if (!alive) return; noise(0.25, { f: 300, type: 'lowpass', vol: 0.35 }); tone(90, 50, 0.3, { vol: 0.3 }); }, 2300);
     layer.querySelector('.si-back').addEventListener('click', back);
+    onTitle?.(duck);
     const go = () => { window.removeEventListener('keydown', kd); runPages(); };
     const kd = (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
     setTimeout(() => window.addEventListener('keydown', kd), 900);

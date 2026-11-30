@@ -634,6 +634,58 @@ const INTROS = {
   6: { theme: 'cartucho', kicker: '30 · 12 · 1994', titleLines: ['TÁ CHEGANDO?'], sub: 'APERTE START' },
 };
 
+// A primeira reação do log a cada conto acontece na abertura, não quando o jogo começa:
+// conto I quando a tela de título aparece; conto II na primeira página da historinha (o reino de papelão, todo rosa).
+const ENTRY_LOG = {
+  1: {
+    at: 'title',
+    delay: 1800,
+    say(sor, duck) {
+      duck(7000);
+      sor('que lugar gelado do caralho é esse?! ...cê me puxou pra dentro da porra de um livro, mano?!', {
+        delayBefore: 120,
+        priority: 'urgent',
+        voiceUrl: '/voices/story1_entrada.mp3',
+        steps: [
+          { text: 'que lugar gelado do caralho é esse?! ', durationMs: 2450 },
+          { pause: 200 },
+          { text: '...cê me puxou pra dentro da porra de um livro, mano?!', durationMs: 2850 },
+        ],
+      });
+    },
+  },
+  2: {
+    at: 0,
+    delay: 650,
+    async say(sor, duck) {
+      const hasVoice = await fetch('/voices/story2_entrada.mp3', { method: 'HEAD' })
+        .then((r) => r.ok && (r.headers.get('content-type') || '').includes('audio'))
+        .catch(() => false);
+      if (hasVoice) {
+        duck(8500);
+        // Cravado no envelope real do story2_entrada.mp3 (7.16s)
+        sor('puta merda, agora é teatrinho de papelão colado com fita crepe?! vê se não demora nessa bosta rosa, mano.', {
+          priority: 'urgent',
+          delayBefore: 120,
+          voiceUrl: '/voices/story2_entrada.mp3',
+          steps: [
+            { pause: 60 },
+            { text: 'puta merda, ', durationMs: 580 },
+            { pause: 160 },
+            { text: 'agora é ', durationMs: 420 },
+            { pause: 240 },
+            { text: 'teatrinho de papelão colado com fita crepe?! ', durationMs: 2740 },
+            { pause: 480 },
+            { text: 'vê se não demora nessa bosta rosa, mano.', durationMs: 2020 },
+          ],
+        });
+      } else {
+        sor('puta merda, saímos duma guarita gelada direto pra um teatrinho de papelão colado com fita crepe?! vê se acha logo o livro dessa bosta rosa.', { priority: 'urgent' });
+      }
+    },
+  },
+};
+
 export async function launchStory(storyId, ctx) {
   const runner = STORY_RUNNERS[String(storyId)];
   if (!runner) return;
@@ -651,9 +703,19 @@ export async function launchStory(storyId, ctx) {
   const ov = await openBook({ storyId, title: meta?.title, subtitle: meta?.subtitle, skin, onCancel: backToCave });
   if (gen !== launchGen) return;
 
+  // fala de entrada do log durante a abertura (se o jogador pular antes, o próprio conto fala quando começar)
+  const E = ENTRY_LOG[storyId];
+  let entryLogPlayed = false;
+  const fireEntry = (duck) => {
+    if (!E || entryLogPlayed || gen !== launchGen) return;
+    entryLogPlayed = true;
+    setTimeout(() => { if (gen === launchGen) E.say(ctx.setOperatorRemark, duck); }, E.delay);
+  };
+
   const start = () => runner({
     app,
     ...ctx,
+    entryLogPlayed,
     registerCleanup: (fn) => { let ran = false; activeCleanup = () => { if (ran) return; ran = true; fn(); }; },
     returnToCave: (...args) => { activeCleanup = null; ctx.returnToCave(...args); },
     finishStory: async () => {
@@ -668,7 +730,13 @@ export async function launchStory(storyId, ctx) {
   const intro = INTROS[storyId];
   if (!intro) { start(); fadeOutBook(ov); return; }
   const pages = (meta?.prologuePages || []).map((p) => ({ kicker: p.heading, text: p.text }));
-  const done = storyIntro({ ...intro, pages, onBack: backToCave });
+  const done = storyIntro({
+    ...intro,
+    pages,
+    onBack: backToCave,
+    onTitle: E?.at === 'title' ? fireEntry : undefined,
+    onPage: typeof E?.at === 'number' ? (i, duck) => { if (i === E.at) fireEntry(duck); } : undefined,
+  });
   fadeOutBook(ov);
   await done;
   if (gen !== launchGen) return;

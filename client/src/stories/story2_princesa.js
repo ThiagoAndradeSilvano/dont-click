@@ -15,6 +15,7 @@ export function runStory2Princesa({
   finishStory,
   returnToCave,
   caveState,
+  entryLogPlayed = false,
 }) {
   document.body.className = 'story-mode-2';
   document.title = 'naoclique // livro II';
@@ -1666,7 +1667,7 @@ export function runStory2Princesa({
       await sayNarrator('A cortina abriu! Clique nos personagens pra conversar (dá até pra xingar). Pra dar um item, clique em quem vai receber.');
       await new Promise((r) => setTimeout(r, 650));
       {
-        if (!isAlive) return;
+        if (!isAlive || entryLogPlayed) return; // o log já reagiu na historinha (página do reino de papelão)
         if (hasVoice) {
           // Cravado no envelope real do story2_entrada.mp3 (7.16s): 0.06 "puta merda" → 0.80 "agora é" → 1.46 "teatrinho..." → 4.68 "vê se..."
           setOperatorRemark('puta merda, agora é teatrinho de papelão colado com fita crepe?! vê se não demora nessa bosta rosa, mano.', {
