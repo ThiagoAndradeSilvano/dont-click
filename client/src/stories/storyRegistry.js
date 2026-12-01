@@ -629,9 +629,9 @@ const BOOK_SKINS = {
 const INTROS = {
   1: { theme: 'fronteira', kicker: 'crônicas de vostok-cinza · inverno de 1953', titleLines: ['FRONTEIRA', 'DA BUROCRACIA'], sub: 'POSTO 04' },
   2: { theme: 'fadas', kicker: 'era uma vez, num reino de papelão...', titleLines: ['A Princesa', 'de Plástico'], sub: '— bastidores de papelão —' },
-  4: { theme: 'noir', kicker: 'uma noite de pagamento', titleLines: ['O APOSENTADO'], sub: 'HOTEL PALÁCIO · HÁ VAGAS' },
+  4: { theme: 'noir', kicker: 'uma noite de pagamento', titleLines: ['O APOSENTADO'], sub: 'HOTEL PALÁCIO · HÁ VAGAS', tagline: 'ele tinha parado. aí levaram o cachorro.' },
   5: { theme: 'gibi', skipTitle: true },
-  6: { theme: 'cartucho', kicker: '30 · 12 · 1994', titleLines: ['TÁ CHEGANDO?'], sub: 'APERTE START' },
+  6: { theme: 'cartucho', kicker: '30 · 12 · 1994', titleLines: ['TÁ', 'CHEGANDO?'], sub: 'APERTE START', tagline: '1 MOTORISTA · 4 PASSAGEIROS · 1 CACHORRA', foot: '© 1994 PERUA SOFT · LICENCIADO PRA FAMÍLIA' },
 };
 
 // A primeira reação do log a cada conto acontece na abertura, não quando o jogo começa:

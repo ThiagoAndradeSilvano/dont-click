@@ -3,6 +3,7 @@
 // visual dele, música própria e a historinha que o jogador passa (clique / ENTER).
 // Tudo feito no código (canvas + CSS + Web Audio), sem arquivo.
 // ============================================================================
+import { TITLE_THEMES } from './storyTitles.js';
 import './storyIntro.css';
 
 // ------------------------------------------------------------------ áudio (um contexto só pra entrada)
@@ -341,6 +342,9 @@ const THEMES = {
     },
   },
 };
+// IV, V e VI ganharam aberturas caprichadas em storyTitles.js (substituem as versões simples acima)
+Object.assign(THEMES, TITLE_THEMES);
+
 function snow(g, w, h, t, n, sp) {
   g.fillStyle = 'rgba(255,255,255,0.8)';
   for (let i = 0; i < n; i++) { const x = ((i * 97.3) + t * 18 * sp + Math.sin(t + i) * 10) % w; const y = ((i * 53.7) + t * 40 * sp * (0.5 + (i % 5) / 5)) % h; g.fillRect(x, y, i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1); }
@@ -387,14 +391,22 @@ export function preloadIntro(theme) {
     const lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = T.font; lk.dataset.si = theme; document.head.appendChild(lk);
   }
   if (T.bg && !BG_CACHE[T.bg]) { const im = new Image(); im.src = T.bg; BG_CACHE[T.bg] = im; }
+  Object.values(T.imgs || {}).forEach((u) => { if (!BG_CACHE[u]) { const im = new Image(); im.src = u; BG_CACHE[u] = im; } });
 }
-export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = false, onBack, onTitle, onPage }) {
+// sons curtos que as aberturas pedem (trovão do noir, batida do gibi, clique da câmera, VS)
+const INTRO_SFX = {
+  trovao: () => { noise(0.25, { f: 2200, type: 'highpass', vol: 0.08 }); noise(2.6, { f: 110, type: 'lowpass', vol: 0.55, t: 0.5 }); noise(1.4, { f: 260, type: 'lowpass', vol: 0.25, t: 0.7 }); },
+  batida: () => { tone(110, 45, 0.3, { type: 'sine', vol: 0.35 }); noise(0.2, { f: 600, type: 'lowpass', vol: 0.35 }); noise(0.25, { f: 3500, type: 'highpass', vol: 0.06, t: 0.02 }); },
+  clique: () => { noise(0.04, { f: 3000, type: 'highpass', vol: 0.25 }); noise(0.06, { f: 1200, vol: 0.18, t: 0.07 }); tone(1800, 1800, 0.05, { type: 'square', vol: 0.02, t: 0.12 }); },
+  vs: () => { tone(220, 110, 0.5, { type: 'sawtooth', vol: 0.06 }); tone(330, 165, 0.5, { type: 'square', vol: 0.04 }); noise(0.4, { f: 800, vol: 0.2 }); },
+};
+export function storyIntro({ theme, kicker, titleLines, sub, tagline, foot, pages, skipTitle = false, onBack, onTitle, onPage }) {
   const T = THEMES[theme];
   preloadIntro(theme);
   return new Promise((resolve) => {
     const root = document.createElement('div');
     root.className = `si si-${theme}`;
-    root.innerHTML = `<canvas class="si-bg" width="640" height="360"></canvas><div class="si-vig"></div><div class="si-layer"></div><div class="si-wake"></div>`;
+    root.innerHTML = `<canvas class="si-bg" width="${T.res || 640}" height="360"></canvas><div class="si-vig"></div><div class="si-layer"></div><div class="si-wake"></div>`;
     root.classList.add('in');
     document.body.appendChild(root);
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('awake')));
@@ -402,12 +414,22 @@ export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = 
     let img = null;
     if (T.bg) { const im = BG_CACHE[T.bg]; if (im?.complete && im.naturalWidth) img = im; else if (im) im.addEventListener('load', () => { img = im; }, { once: true }); }
     let alive = true; const t0 = performance.now();
+    // estado que a abertura enxerga: imagens, página da historinha, sons
+    const X = { imgs: {}, mode: skipTitle ? 'pages' : 'title', page: 0, pageAt: 0, dt: 0.016, sfx: (n) => INTRO_SFX[n]?.() };
+    Object.entries(T.imgs || {}).forEach(([k, u]) => {
+      const im = BG_CACHE[u];
+      if (im?.complete && im.naturalWidth) X.imgs[k] = im; else im?.addEventListener('load', () => { X.imgs[k] = im; }, { once: true });
+    });
+    const nowS = () => (performance.now() - t0) / 1000;
+    let lastS = 0;
     const loop = () => {
       if (!alive) return;
       // o desenho segue o formato da janela (nada esticado)
-      const hh = Math.round(640 * Math.min(1.6, Math.max(0.42, innerHeight / Math.max(1, innerWidth))));
+      const cw = T.res || 640;
+      const hh = Math.round(cw * Math.min(2.4, Math.max(0.42, innerHeight / Math.max(1, innerWidth)))); // celular alto: desenha mais alto em vez de cortar os lados
       if (cv.height !== hh) cv.height = hh;
-      T.draw(g, cv.width, cv.height, (performance.now() - t0) / 1000, img);
+      const s = nowS(); X.dt = Math.min(0.1, s - lastS); lastS = s;
+      T.draw(g, cv.width, cv.height, s, img, X);
       requestAnimationFrame(loop);
     };
     loop();
@@ -449,6 +471,7 @@ export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = 
         if (!alive) return;
         const p = pages[i];
         let skipAll = false;
+        X.mode = 'pages'; X.page = i; X.pageAt = nowS();
         layer.innerHTML = `<div class="si-page"><div class="si-box"><div class="si-kicker">${p.kicker || ''}</div><div class="si-text"></div><div class="si-next">${i + 1}/${pages.length} · clique ou ENTER ▸</div></div><button type="button" class="si-skip">pular história ▸▸</button></div>`;
         layer.querySelector('.si-skip').addEventListener('click', () => { skipAll = true; finish(); });
         await typeText(layer.querySelector('.si-text'), p.text);
@@ -465,8 +488,10 @@ export function storyIntro({ theme, kicker, titleLines, sub, pages, skipTitle = 
         <div class="si-pre">${kicker || ''}</div>
         <h1 class="si-h1">${titleLines.map((l, k) => `<span class="si-l si-l${k + 1}">${letters(l)}</span>`).join('')}</h1>
         <div class="si-sub">${sub || ''}</div>
+        ${tagline ? `<div class="si-tag">${tagline}</div>` : ''}
         <div class="si-menu"><button type="button" class="si-btn si-go">▸ COMEÇAR</button></div>
         <button type="button" class="si-back">◂ voltar pra caverna</button>
+        ${foot ? `<div class="si-foot">${foot}</div>` : ''}
       </div>`;
     if (theme === 'fronteira') setTimeout(() => { if (!alive) return; noise(0.25, { f: 300, type: 'lowpass', vol: 0.35 }); tone(90, 50, 0.3, { vol: 0.3 }); }, 2300);
     layer.querySelector('.si-back').addEventListener('click', back);

@@ -791,3 +791,185 @@
 .bk2.has-cover .bk2-frame {
   display: none;
 }
+
+/* ===================================================================== aberturas novas (storyTitles.js) */
+/* --- IV: pôster noir --- */
+.si-noir .si-vig {
+  background: radial-gradient(ellipse at 50% 55%, transparent 50%, rgba(0, 0, 0, 0.55));
+}
+.si-noir .si-title {
+  justify-content: flex-start;
+  padding-top: 10dvh;
+  gap: clamp(4px, 1.2dvh, 12px);
+}
+.si-noir .si-pre {
+  font-family: 'Special Elite', monospace;
+  letter-spacing: 0.55em;
+  color: #d0a848;
+  text-shadow: 0 2px 4px #000;
+}
+.si-noir .si-l1 {
+  font-size: clamp(38px, min(15dvh, 17vw), 150px);
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(5px 5px 0 #6a0a16) drop-shadow(0 0 26px rgba(255, 40, 72, 0.35));
+  text-shadow: none;
+}
+.si-noir .si-h1 span span {
+  background: linear-gradient(#fffaf0 0%, #e8dfca 48%, #b8ab90 52%, #f4ecda 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.si-noir .si-h1::after {
+  content: '';
+  display: block;
+  width: 70%;
+  height: 3px;
+  margin: 0.5dvh auto 0;
+  background: #ff2a48;
+  box-shadow: 0 0 10px #ff2a48, 0 0 26px #ff2a48;
+  opacity: 0;
+  animation: siRise 0.8s ease 1.6s forwards, siNeon 4s steps(1) 2.4s infinite;
+}
+@keyframes siNeon {
+  0%, 46%, 50%, 100% { opacity: 1; }
+  47%, 49% { opacity: 0.25; }
+}
+.si-noir .si-sub {
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  font-size: clamp(15px, min(3.4dvh, 5vw), 30px);
+  letter-spacing: min(0.4em, 1.4vw);
+  color: #ff5a6a;
+  text-shadow: 0 0 6px #ff2a48, 0 0 18px #ff2a48;
+}
+.si-tag {
+  opacity: 0;
+  animation: siRise 1.2s ease 2.9s forwards;
+}
+.si-noir .si-tag {
+  font-family: 'Special Elite', monospace;
+  font-size: clamp(13px, 2.4dvh, 20px);
+  color: #e8e0cc;
+  text-shadow: 0 2px 6px #000, 0 0 2px #000;
+}
+.si-noir .si-btn {
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  font-size: clamp(18px, 3.4dvh, 28px);
+  letter-spacing: 0.3em;
+  padding: 6px 28px;
+  background: rgba(6, 4, 6, 0.78);
+  color: #f4ecda;
+  border: 1px solid #d0a848;
+  box-shadow: 0 0 0 4px rgba(6, 4, 6, 0.5), inset 0 0 18px rgba(208, 168, 72, 0.18);
+}
+.si-noir .si-btn:hover {
+  background: #6a0a16;
+  border-color: #ff5a6a;
+}
+
+/* --- V: página de gibi (papel claro, sem vinheta) --- */
+.si-gibi .si-vig {
+  display: none;
+}
+.si-gibi .si-page {
+  background: none;
+  padding-bottom: 4dvh;
+}
+.si-gibi .si-box {
+  width: min(90vw, 1040px);
+}
+.si-gibi .si-next {
+  color: #141414;
+  opacity: 0.8;
+}
+
+/* --- VI: logo de cartucho 16 bits --- */
+.si-cartucho .si-vig {
+  background: radial-gradient(ellipse at 50% 48%, transparent 55%, rgba(16, 0, 28, 0.55));
+}
+.si-cartucho .si-title {
+  justify-content: flex-start;
+  padding-top: 7dvh;
+  gap: clamp(6px, 1.6dvh, 16px);
+}
+.si-cartucho .si-pre {
+  display: inline-block;
+  font-size: clamp(8px, 1.5dvh, 13px);
+  padding: 5px 10px;
+  color: #2b1b4a;
+  background: #ffd27a;
+  border: 3px solid #2b1b4a;
+  box-shadow: 4px 4px 0 #c2457a;
+  letter-spacing: 0.25em;
+}
+.si-cartucho .si-h1 {
+  gap: clamp(4px, 1.2dvh, 12px);
+}
+.si-cartucho .si-l1,
+.si-cartucho .si-l2 {
+  filter: drop-shadow(3px 0 0 #2b1b4a) drop-shadow(-3px 0 0 #2b1b4a) drop-shadow(0 3px 0 #2b1b4a) drop-shadow(0 -3px 0 #2b1b4a) drop-shadow(5px 6px 0 #c2457a);
+  text-shadow: none;
+}
+.si-cartucho .si-l1 {
+  font-size: clamp(20px, 7dvh, 58px);
+  white-space: nowrap;
+}
+.si-cartucho .si-l2 {
+  font-size: clamp(22px, min(10dvh, 8.6vw), 92px);
+  white-space: nowrap;
+}
+.si-cartucho .si-h1 span span {
+  background: linear-gradient(#fff7c8 0 34%, #ffd27a 34% 56%, #ff9a3a 56% 76%, #e8485a 76% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: siBounce 0.7s cubic-bezier(0.3, 1.8, 0.5, 1) forwards, siWave 2.2s ease-in-out infinite;
+  animation-delay: calc(0.7s + var(--i) * 0.07s), calc(2.4s + var(--i) * 0.12s);
+}
+@keyframes siWave {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -0.09em; }
+}
+.si-cartucho .si-sub {
+  font-size: clamp(9px, 1.8dvh, 15px);
+  color: #fff6e0;
+  text-shadow: 3px 3px 0 #2b1b4a;
+  animation: siRise 1.2s ease 2.4s forwards, siBlink 1s steps(2) 3.6s infinite;
+}
+.si-cartucho .si-tag {
+  line-height: 1.8;
+  max-width: 92vw;
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(7px, 1.3dvh, 11px);
+  color: #ffd27a;
+  text-shadow: 2px 2px 0 #2b1b4a;
+  letter-spacing: 0.1em;
+}
+.si-cartucho .si-btn {
+  box-shadow: 4px 4px 0 #c2457a;
+}
+.si-cartucho .si-btn:hover {
+  background: #c2457a;
+  color: #fff6e0;
+}
+.si-foot {
+  position: absolute;
+  left: 50%;
+  bottom: 2.6dvh;
+  translate: -50% 0;
+  white-space: nowrap;
+  opacity: 0;
+  animation: siRise 1.2s ease 3.4s forwards;
+}
+.si-cartucho .si-foot {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(6px, 1.1dvh, 9px);
+  color: rgba(255, 246, 224, 0.75);
+  text-shadow: 2px 2px 0 #2b1b4a;
+}
+@media (max-width: 700px) {
+  .si-foot {
+    display: none;
+  }
+}
