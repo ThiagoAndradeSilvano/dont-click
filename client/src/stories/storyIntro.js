@@ -99,6 +99,10 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
     ov.style.setProperty('--leather', skin.leather);
     ov.style.setProperty('--gold', skin.gold);
     ov.style.setProperty('--light', skin.light);
+    // capa pintada do livro (book_N_cover.webp): entra quando carregar
+    const coverImg = new Image();
+    coverImg.onload = () => { ov.style.setProperty('--cover', `url(${coverImg.src})`); ov.classList.add('has-cover'); };
+    coverImg.src = `/cave/book_${storyId}_cover.webp`;
     ov.innerHTML = `
       <canvas class="bk2-vortex"></canvas>
       <div class="bk2-rays"></div>

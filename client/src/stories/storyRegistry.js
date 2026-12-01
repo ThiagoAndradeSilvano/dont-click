@@ -267,7 +267,7 @@ export function openBookReaderModal(
   modal.id = 'book-reader-modal';
   modal.className = 'book-modal-backdrop';
   modal.innerHTML = `
-    <div class="book-open-spread ${meta.themeClass}">
+    <div class="book-open-spread ${meta.themeClass} has-spread" style="--spread:url('/cave/book_${String(bookId).replace('book_', '')}_spread.webp')">
       <div class="book-page book-page-left">
         <div>
           <div class="book-badge">${meta.subtitle}</div>
@@ -410,7 +410,7 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
       const isSel = selected && selected.from === 'niche' && selected.idx === i;
       return `
         <div class="fs-niche ${bId ? 'filled' : ''} ${isSel ? 'selected' : ''} ${selected && !isSel ? 'target' : ''}" data-niche="${i}" style="--x:${x}%" title="${bId ? BOOKS_META[bId].title : 'Nicho ' + (i + 1)}">
-          ${bId ? `<img class="fs-niche-book" data-drag-book="${bId}" data-drag-from="niche" data-drag-idx="${i}" src="/cave/book_${num(bId)}_closed.png" alt="" draggable="false" />` : ''}
+          ${bId ? `<img class="fs-niche-book" data-drag-book="${bId}" data-drag-from="niche" data-drag-idx="${i}" src="/cave/book_${num(bId)}_spine.png" alt="" draggable="false" />` : ''}
         </div>
         <span class="fs-plate" style="--x:${x}%">${i + 1}</span>`;
     }).join('');
@@ -616,12 +616,12 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
 
 // Cor de couro / dourado / luz de cada livro (a capa e o clarão da entrada seguem o conto)
 const BOOK_SKINS = {
-  1: { leather: '#6b3a1f', gold: '#e8c46a', light: '#f5e6c8' },
-  2: { leather: '#7a2257', gold: '#f9c5e0', light: '#ffd6ec' },
-  3: { leather: '#22303c', gold: '#c8d4de', light: '#e8f0f6' },
+  1: { leather: '#4a5236', gold: '#c8a060', light: '#f0e6c8' },
+  2: { leather: '#d77aa0', gold: '#f4c84a', light: '#ffd6ec' },
+  3: { leather: '#1f3a2c', gold: '#c8a040', light: '#e8f0e0' },
   4: { leather: '#151515', gold: '#c8a040', light: '#ffe2b0' },
-  5: { leather: '#1f6f86', gold: '#f7d23c', light: '#ffe58a' },
-  6: { leather: '#c8b088', gold: '#c2457a', light: '#ffd27a' },
+  5: { leather: '#1f8fb0', gold: '#f7d23c', light: '#ffe58a' },
+  6: { leather: '#d8c49a', gold: '#e07a3a', light: '#ffd27a' },
 };
 
 // Abertura de cada conto (título com o visual do conto + a historinha que o jogador passa).

@@ -1,5 +1,20 @@
 # Livros e ponteiros — visual novo (lista pro GPT)
 
+> ✅ **ENTREGUE E NO JOGO (01/12/2026):** 30 artes de livros + 12 ponteiros (normal e hover).
+>
+> **Livros:**
+> - `book_N_closed/open.png` substituíram os antigos: mapa, mochila e bandeja da estante.
+> - `book_N_cover.webp` é a capa do livro que flutua e abre (`.bk2.has-cover`).
+> - `book_N_spread.webp` é o fundo do leitor do enigma (`.book-open-spread.has-spread`). O texto vai nas áreas indicadas pelo GPT, só em telas de 681px ou mais; no celular fica o leitor antigo.
+> - `book_N_spine.png` é o livro em pé nos nichos da estante final.
+>
+> **Ponteiros:**
+> - Reduzidos pra 44×44 (os de 64 ficam em `cursors/_64/`), com a ponta em 0,0.
+> - Os contos III a VI agora têm ponteiro (`story-mode-3sg/4ap/5t/6tc`).
+> - O `_hover` aparece em cima de botão.
+>
+> **Cores:** `BOOK_SKINS` segue as capas novas.
+
 ## Por que refazer
 - Os 6 livros de hoje (`client/public/cave/book_N_closed/open.png`) são da época dos contos antigos:
   - o III tem arranhão de garra;

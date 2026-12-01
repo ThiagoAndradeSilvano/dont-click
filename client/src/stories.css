@@ -181,31 +181,31 @@ body.story-mode-2 {
   background: linear-gradient(135deg, #fbcfe8 0%, #f9a8d4 100%);
   color: #500724;
   font-family: 'Comic Sans MS', cursive, sans-serif;
-  cursor: url('/cursors/cursor_2.png') 4 4, pointer;
+  cursor: url('/cursors/cursor_2.png') 0 0, pointer;
 }
 body.story-mode-3 {
   background: #070708;
   color: #d4d4d8;
   font-family: 'Courier New', monospace;
-  cursor: url('/cursors/cursor_3.png') 4 4, crosshair;
+  cursor: url('/cursors/cursor_3.png') 0 0, crosshair;
 }
 body.story-mode-4 {
   background: linear-gradient(180deg, #06182c 0%, #020812 100%);
   color: #e0f2fe;
   font-family: 'Georgia', serif;
-  cursor: url('/cursors/cursor_4.png') 4 4, pointer;
+  cursor: url('/cursors/cursor_4.png') 0 0, pointer;
 }
 body.story-mode-5 {
   background: #1a0b0c;
   color: #f5e6d3;
   font-family: 'Georgia', serif;
-  cursor: url('/cursors/cursor_5.png') 4 4, pointer;
+  cursor: url('/cursors/cursor_5.png') 0 0, pointer;
 }
 body.story-mode-6 {
   background: #020a04;
   color: #4ade80;
   font-family: 'Courier New', monospace;
-  cursor: url('/cursors/cursor_6.png') 4 4, pointer;
+  cursor: url('/cursors/cursor_6.png') 0 0, pointer;
 }
 
 /* REGRA INEGOCIÁVEL: TODOS OS CONTOS (1 A 6) CABEM EM 100dvh SEM BARRA DE ROLAGEM NA PÁGINA! */
@@ -243,7 +243,7 @@ body.story-mode-1 {
   background: radial-gradient(circle at 50% 25%, #2f261c 0%, #16110c 100%);
   color: #1f160d;
   font-family: 'Courier New', Courier, monospace;
-  cursor: url('/cursors/cursor_1.png') 4 4, pointer;
+  cursor: url('/cursors/cursor_1.png') 0 0, pointer;
   overflow: hidden;
 }
 
@@ -1559,7 +1559,7 @@ body.story-mode-2 {
   background: radial-gradient(circle at 50% 20%, #4a102a 0%, #1f0612 100%);
   color: #fce7f3;
   font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
-  cursor: url('/cursors/cursor_2.png') 4 4, pointer;
+  cursor: url('/cursors/cursor_2.png') 0 0, pointer;
   overflow-x: hidden;
 }
 
@@ -4168,4 +4168,57 @@ body.story-mode-2 {
   font-size: clamp(11px, 1.55dvh, 12.5px);
   color: #d6c3a1;
   font-family: monospace;
+}
+
+/* ===== ponteiros novos (arte do dono): um por conto + o brilho quando passa em cima de algo clicável ===== */
+body.story-mode-3sg { cursor: url('/cursors/cursor_3.png') 0 0, auto; }
+body.story-mode-4ap { cursor: url('/cursors/cursor_4.png') 0 0, auto; }
+body.story-mode-5t { cursor: url('/cursors/cursor_5.png') 0 0, auto; }
+body.story-mode-6tc { cursor: url('/cursors/cursor_6.png') 0 0, auto; }
+body.story-mode-1 :is(button, a, [role='button'], [data-drag-book], .clickable):hover { cursor: url('/cursors/cursor_1_hover.png') 0 0, pointer; }
+body.story-mode-2 :is(button, a, [role='button'], .clickable, .s2-art-hotspot):hover { cursor: url('/cursors/cursor_2_hover.png') 0 0, pointer; }
+body.story-mode-3sg :is(button, a, [role='button'], .clickable):hover { cursor: url('/cursors/cursor_3_hover.png') 0 0, pointer; }
+body.story-mode-4ap :is(button, a, [role='button'], .clickable):hover { cursor: url('/cursors/cursor_4_hover.png') 0 0, pointer; }
+body.story-mode-5t :is(button, a, [role='button'], .clickable):hover { cursor: url('/cursors/cursor_5_hover.png') 0 0, pointer; }
+body.story-mode-6tc :is(button, a, [role='button'], .clickable):hover { cursor: url('/cursors/cursor_6_hover.png') 0 0, pointer; }
+
+/* ===== leitor do livro: a página desenhada (book_N_spread.webp) de fundo, o texto em cima das duas folhas ===== */
+@media (min-width: 681px) and (min-height: 460px) {
+  .book-open-spread.has-spread {
+    position: relative;
+    display: block;
+    width: min(96vw, calc((100dvh - 28px) * 1.6), 1280px);
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    border: 0;
+    border-radius: 6px;
+    background: var(--spread) center / 100% 100% no-repeat;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.9);
+    container-type: size;
+    color: #2b2114;
+  }
+  .book-open-spread.has-spread .book-page {
+    position: absolute;
+    top: 23%;
+    width: 26.5%;
+    height: 54%;
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    gap: 1.2cqh;
+  }
+  .book-open-spread.has-spread .book-page-left { left: 18%; }
+  .book-open-spread.has-spread .book-page-right { left: 55.6%; justify-content: flex-start; }
+  .book-open-spread.has-spread .book-title { font-size: clamp(14px, 2.6cqw, 24px); }
+  .book-open-spread.has-spread .book-summary,
+  .book-open-spread.has-spread .book-riddle { font-size: clamp(11px, 1.35cqw, 16px); line-height: 1.45; }
+  .book-open-spread.has-spread .book-badge,
+  .book-open-spread.has-spread .book-page-num,
+  .book-open-spread.has-spread .book-status { font-size: clamp(9px, 0.95cqw, 12px); }
+  .book-open-spread.book-theme-crt.has-spread { color: #1c2a1c; }
+  .book-open-spread.book-theme-crt.has-spread .book-status.solved { color: #15803d; }
 }

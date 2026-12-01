@@ -782,3 +782,12 @@
     opacity: 1;
   }
 }
+
+/* capa pintada (arte do dono): cobre a frente inteira e some a moldura desenhada */
+.bk2.has-cover .bk2-cover-front {
+  background: var(--cover) center / 100% 100% no-repeat, var(--leather);
+  padding: 0;
+}
+.bk2.has-cover .bk2-frame {
+  display: none;
+}
