@@ -7,8 +7,9 @@
 | **Porta, trote, clicker, despertar, subsolo, caverna** | tudo jogável | — |
 | **Contos I a VI** | jogáveis, com voz do `log` e arte do GPT | Conto V: personagens e quadrinhos ainda desenhados no código (pedido 2.2) · Conto VI: emenda da foto 360° (pedido 2.3, opcional) |
 | **Livros e ponteiros** | arte nova no jogo | — |
-| **Santuário** | etapas 1 a 7: salão (gruta com água e verde), save, volta do jogador, as 6 estátuas jogáveis | **Etapa 8:** fechamento (os 6 rostos se juntando + O Teste) — precisa fechar o desenho com você · **Etapa 9:** arte e vozes (pedidos abaixo) |
-| **Depois do santuário** | — | O grande final (a revelação do `log`). Ainda não foi desenhado; é a próxima conversa de criação. |
+| **Santuário** | etapas 1 a 8: salão, save, volta do jogador, as 6 estátuas jogáveis e a Junção (as estátuas viram o homem de jaleco com a mão vermelha; escada branca) | **Etapa 9:** arte e vozes (pedidos abaixo) |
+| **O Arquivo (depois da escada)** | plano em `docs/ATO_FINAL_PLANO.md` | Os 5 enigmas: o dono vai pensar com calma (nome do `log`, a filha, os temas). Hoje a escada termina numa porta trancada. |
+| **O final** | — | Desenhar depois do Arquivo. |
 | **Publicar (naoclique.net)** | — | Conferir o build de produção com todas as imagens novas (o pacote ficou bem maior) antes de subir. |
 
 ---
@@ -41,11 +42,10 @@ Salve com o nome e a pasta exatos. Os itens marcados **[entra sozinho]** aparece
 **c) A moldura da frente** `frente.png` 1920×1080, fundo transparente **[entra sozinho]**
 - Prompt: `transparent overlay frame for a cave scene: hanging green vines and leaves along the top edge, lush ferns in the two bottom corners, everything else fully transparent, painterly, matches a mossy underground sanctuary`
 
-**d) O rosto que se forma no final** `rosto.png` 512×512, fundo transparente (etapa 8, eu ligo)
-- Prompt: `a single carved stone human face, adult man around 25, calm expression, eyes closed, assembled from six pieces with thin visible seams between them, moss in the seams, soft golden light from above, transparent background`
+**d) A figura da Junção** `juncao_figura.png` 480×1040 (proporção 120:260), fundo transparente **[entra sozinho]**
+- Prompt: `weathered grey stone statue of an adult man around 40 wearing a long lab coat over shirt and tie, standing straight, facing the viewer, hands hidden behind his back, the face is completely smooth and blank (no eyes, no nose, no mouth), thin seams across the body as if assembled from six pieces, stone dust falling from it, transparent background, game art, highly detailed`
+- (opcional) `juncao_mao.png` 256×256: a mão dele apontando, de pedra pintada de vermelho vivo, no mesmo desenho da mãozinha vermelha do ponteiro. Sem ela, o jogo usa o próprio ponteiro vermelho (que já funciona bem).
 
-**e) A escada de descida** `escada.webp` 1920×1080 (eu ligo)
-- Prompt: `view from the top of a narrow ancient stone staircase going down into darkness, behind a broken wooden bookshelf, cold air, faint golden-green light far below, moss on the steps, painterly game background, no text`
 
 ### 2.2 Conto V — TOCA...! — `client/public/story5/` (eu ligo)
 Mesmo estilo do `bar.webp` (gibi de banca anos 80, tinta preta grossa, ciano, amarelo, magenta, papel-jornal, retícula).
@@ -126,7 +126,7 @@ A primeira fala de cada estátua, numa voz da idade dela. Hoje elas "falam" com 
 
 ---
 
-## 4. Decisões que são suas (pra etapa 8 e o final)
-1. **O Teste:** a luta estilo Undertale de desviar de ataques dentro de uma caixa, com a pergunta "você é humano?" (volta do captcha do trote). Quem ataca? As 6 estátuas juntas? O próprio `log`?
-2. **O rosto que se forma:** mostra que é o `log` de uma vez, ou fica só a dúvida?
-3. **Depois do santuário:** o `log` descobre o que ele é. É o fim do jogo ou abre mais um ato?
+## 4. Decisões que são suas (pro Arquivo)
+1. **O nome do `log`** (o enigma 5 depende dele).
+2. **A filha:** só em foto, desenho e carta, ou mais espaço?
+3. **Os 5 enigmas** (`docs/ATO_FINAL_PLANO.md` §2): manter, trocar ou refazer.
