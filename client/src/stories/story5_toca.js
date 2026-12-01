@@ -517,6 +517,11 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
   }
 
   function drawZombie(x, y, tribe, scale = 1, extra = {}) {
+    // zumbi comum acertado: cai estatelado no chão até levantar (zumbi_comum_cai.png)
+    if (extra.stun && tribe === 'comum' && sprite('z_cai', x, y + 4, 150 * scale, { flip: extra.flip })) {
+      ctx.save(); ctx.fillStyle = C.yellow; ctx.font = 'bold 18px Bangers, sans-serif'; ctx.fillText('★ ✦ ★', x - 26 * scale, y - 70 * scale + Math.sin(S.t * 9) * 3); ctx.restore();
+      return;
+    }
     if (sprite(`z_${tribe}`, x, y, (tribe === 'comum' ? 168 : 140) * scale, { flip: extra.flip, rot: extra.stun ? Math.sin(S.t * 20) * 0.08 : 0 })) {
       if (extra.stun) { ctx.save(); ctx.fillStyle = C.yellow; ctx.font = 'bold 18px Bangers, sans-serif'; ctx.fillText('★ ✦ ★', x - 26 * scale, y - 120 * scale + Math.sin(S.t * 9) * 3); ctx.restore(); }
       return;
