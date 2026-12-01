@@ -51,6 +51,7 @@ export const LEVELS = [
     subtitle: 'regra número um: nada de trabalho no salão.',
     walls: { '#': 'madeira', 1: 'papel', 2: 'balcao' },
     floorTex: 'carpete',
+    floorZones: [{ tex: 'marmore', y0: 1, y1: 6 }], // o saguão é de mármore; os quartos lá embaixo, carpete
     ceilTex: 'hotel',
     fog: [18, 10, 6],
     light: 1.05,

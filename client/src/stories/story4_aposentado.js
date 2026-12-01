@@ -284,6 +284,7 @@ export function runStory4Aposentado({ app, setOperatorRemark, resetIdleChillTime
       map: L.map.map((r) => r.replace(/[^#1234DX]/g, '.')),
       walls: { ...L.walls, X: 'saida' },
       floorTex: L.floorTex,
+      floorZones: L.floorZones || null,
       ceilTex: L.ceilTex,
       fog: L.fog,
       light: L.light,

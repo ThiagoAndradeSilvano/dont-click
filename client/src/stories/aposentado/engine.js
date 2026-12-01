@@ -441,6 +441,8 @@ export function render(R, world, cam, sprites, tex, spr, flash = 0) {
   // ---- chão e teto (floor casting) ----
   const ftex = tex.floor[world.floorTex];
   const ctex = tex.ceil[world.ceilTex];
+  // piso diferente em faixas do mapa (ex.: saguão de mármore no hotel): { tex, y0, y1 } em linhas do mapa
+  const zones = (world.floorZones || []).map((z) => ({ ...z, t: tex.floor[z.tex] })).filter((z) => z.t);
   const rdx0 = cam.dirX - cam.planeX;
   const rdy0 = cam.dirY - cam.planeY;
   const rdx1 = cam.dirX + cam.planeX;
@@ -464,7 +466,9 @@ export function render(R, world, cam, sprites, tex, spr, flash = 0) {
     for (let x = 0; x < W; x++) {
       const tx = ((fx * TEX) | 0) & (TEX - 1);
       const ty = ((fy * TEX) | 0) & (TEX - 1);
-      let c = t[ty * TEX + tx];
+      let tt = t;
+      if (isFloor && zones.length) { const fyi = fy | 0; for (const z of zones) if (fyi >= z.y0 && fyi < z.y1) { tt = z.t; break; } }
+      let c = tt[ty * TEX + tx];
       if (water > 0) {
         // água subindo no navio: o chão vai ficando azul
         const wr = unR(c) * (1 - water) + 20 * water;
