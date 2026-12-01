@@ -37,7 +37,7 @@ export function openMinigame({ host, gameId, title, subtitle, attempts = 0, onAt
   function showRetry(msg) {
     try { dispose?.(); } catch {}
     dispose = null;
-    stage.innerHTML = `<div class="sn-battle-msg"><div class="sn-battle-big">${msg || 'PERDEU'}</div><p>Não tem atalho aqui. Tem que vencer.</p><button type="button" class="sn-opt sel" id="sn-retry">▸ de novo</button></div>`;
+    stage.innerHTML = `<div class="sn-battle-msg"><div class="sn-battle-big">${msg || 'PERDEU'}</div><p>Não tem atalho aqui. Tem que vencer.</p><button type="button" class="sn-opt sel" id="sn-retry">de novo</button></div>`;
     const go = () => { window.removeEventListener('keydown', kd); run(); };
     const kd = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
     setTimeout(() => window.addEventListener('keydown', kd), 400);

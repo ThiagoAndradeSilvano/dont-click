@@ -1,7 +1,7 @@
 # Ato do Santuário — plano de desenvolvimento
 
 > Fechado com o dono em 30/11/2026.
-> **Etapas 1 a 6 PRONTAS em 30/11/2026** (fundação + Estátuas I a V). Os jogos da estátua VI ainda não existem: a máquina mostra "MÁQUINA DESLIGADA" (no DEV tem "vencer" pra testar o ciclo). Próximo: etapa 7 (Estátua VI).
+> **Etapas 1 a 7 PRONTAS em 01/12/2026**: fundação e as 6 estátuas, com os 12 minijogos. O santuário dá pra jogar inteiro até as 6 estátuas acesas. Próximo: etapa 8 (fechamento: os rostos se juntando e O Teste), que depende das decisões em `docs/PEDIDOS_PROXIMOS.md` §4.
 
 ## 1. O que é
 
@@ -187,6 +187,10 @@ Depois da Estante Final (`cave_escaped`), o chão da passagem secreta desce até
 - Contra um menino que **nunca perde**. Ele se chama "o Cérebro" e diz que ganhou de todo mundo numa exposição em Toronto.
 - Pra vencer, você tem que **forçar o empate três vezes**. Aí ele admite: *"empate também é perder pra mim"*.
 - Os lances dele sempre formam a mesma sequência de direções.
+- Feito: `client/src/santuario/games/velha.js`.
+  - Na calçada, o Cérebro (óculos, giz na mão) começa sempre e joga perfeito (minimax).
+  - Você joga no clique ou de 1 a 9, no layout do teclado numérico. Se ele ganhar uma, você perde.
+  - **3 empates** = *"empate também é perder pra mim"*. Aí ele conta o segredo e risca no chão: **↖ → ↓ ← ↘**.
 
 **Fliperama — A Garra (máquina de pelúcia).**
 - As pelúcias lá dentro olham pra cima e cantam ***"ooooo a gaaaarraaaa..."*** quando a garra desce. É a homenagem à cena do filme, com pelúcias nossas.
@@ -194,6 +198,12 @@ Depois da Estante Final (`cave_escaped`), o chão da passagem secreta desce até
 - Digitando no joystick a sequência de lances do menino, abre o menu de serviço escondido:
   > `MODO IMITAÇÃO: LIGADO — a máquina finge que você pode ganhar.`
 - Desligando o modo, você pega a pelúcia-prêmio.
+- Feito: `client/src/santuario/games/garra.js`. 8 fichas.
+  - **Controles:** ←→ ou o joystick 3×3 da tela mexem a garra; ESPAÇO ou PEGAR desce. Diagonais: Q/E/Z/C, teclado numérico, duas setas juntas ou o joystick.
+  - **As pelúcias** (urso, coelho, pato, polvo, sapo) olham pra cima e cantam "ooooo... a gaaarraaaa..." quando a garra desce. Toca `/santuario/sfx/garra_coro.mp3` se existir; se não, um coro sintetizado.
+  - **O modo imitação** (ligado) faz a pelúcia escorregar lá em cima.
+  - **O código ↖ → ↓ ← ↘** abre o MENU DE SERVIÇO, onde dá pra desligar o modo.
+  - **O prêmio** é o bonequinho de pelúcia sem rosto. Pegar outra pelúcia gasta ficha ("não era esse"). Acabou a ficha = perdeu.
 
 **Placa:** *"Um cérebro gigante que nunca perdia no jogo da velha e um homem que perguntou se uma máquina pode fingir ser gente nasceram no mesmo ano."*
 

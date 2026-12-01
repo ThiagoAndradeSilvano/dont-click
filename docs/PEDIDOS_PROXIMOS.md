@@ -7,7 +7,7 @@
 | **Porta, trote, clicker, despertar, subsolo, caverna** | tudo jogável | — |
 | **Contos I a VI** | jogáveis, com voz do `log` e arte do GPT | Conto V: personagens e quadrinhos ainda desenhados no código (pedido 2.2) · Conto VI: emenda da foto 360° (pedido 2.3, opcional) |
 | **Livros e ponteiros** | arte nova no jogo | — |
-| **Santuário** | etapas 1 a 6: salão (gruta com água e verde), save, volta do jogador, estátuas I a V jogáveis | **Etapa 7:** Estátua VI (jogo da velha + garra) — código, eu faço · **Etapa 8:** fechamento (os 6 rostos se juntando + O Teste) — precisa fechar o desenho com você · **Etapa 9:** arte e vozes (pedidos abaixo) |
+| **Santuário** | etapas 1 a 7: salão (gruta com água e verde), save, volta do jogador, as 6 estátuas jogáveis | **Etapa 8:** fechamento (os 6 rostos se juntando + O Teste) — precisa fechar o desenho com você · **Etapa 9:** arte e vozes (pedidos abaixo) |
 | **Depois do santuário** | — | O grande final (a revelação do `log`). Ainda não foi desenhado; é a próxima conversa de criação. |
 | **Publicar (naoclique.net)** | — | Conferir o build de produção com todas as imagens novas (o pacote ficou bem maior) antes de subir. |
 
