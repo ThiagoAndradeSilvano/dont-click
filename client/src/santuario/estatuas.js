@@ -21,7 +21,7 @@ const TOYS = {
   6: '<path d="M-3 -10 V10 M3 -10 V10 M-10 -3 H10 M-10 3 H10" fill="none" stroke-width="1.6"/>', // jogo da velha
 };
 
-export function statueSvg(n, { covered = false, portrait = false } = {}) {
+export function statueSvg(n, { covered = false, portrait = false, empty = false } = {}) {
   const a = AGE_SHAPE[n];
   const W = 100; const H = 220;
   const base = H - 22; // topo do pedestal
@@ -64,6 +64,12 @@ export function statueSvg(n, { covered = false, portrait = false } = {}) {
     <path d="M${cx - 6} ${headCy + 6} Q${cx - 10} ${base - 40} ${cx - 14} ${base}" fill="none" stroke="#0e0b08" stroke-width="1" opacity="0.55"/>
     <path d="M${cx + 7} ${headCy + 10} Q${cx + 12} ${base - 50} ${cx + 9} ${base}" fill="none" stroke="#0e0b08" stroke-width="1" opacity="0.5"/>
     <path d="M${cx} ${headCy + 18} Q${cx + 2} ${base - 30} ${cx - 1} ${base}" fill="none" stroke="#0e0b08" stroke-width="0.8" opacity="0.4"/>`;
+  // depois da Junção: só o pedestal, um montinho de pó e o musgo no formato dos pés
+  const rubble = `
+    <ellipse cx="${cx}" cy="${base - 1}" rx="22" ry="4" fill="#6f675c" stroke="#2a2622" stroke-width="0.8"/>
+    <path d="M${cx - 16} ${base - 1} q6 -6 12 -2 q5 -5 10 0 q6 -3 9 2 Z" fill="#8a8173"/>
+    <g fill="#9a9284"><rect x="${cx - 12}" y="${base - 5}" width="3" height="2"/><rect x="${cx + 6}" y="${base - 4}" width="2" height="2"/><rect x="${cx - 2}" y="${base - 7}" width="2" height="2"/></g>
+    <g fill="#5f8f45" opacity="0.85"><ellipse cx="${cx - a.hip + 4}" cy="${base - 0.5}" rx="5" ry="1.6"/><ellipse cx="${cx + a.hip - 4}" cy="${base - 0.5}" rx="5" ry="1.6"/></g>`;
   return `
   <svg class="sn-svg" viewBox="${portrait ? `${cx - 26} ${headCy - 22} 52 52` : `0 0 ${W} ${H}`}" preserveAspectRatio="${portrait ? 'xMidYMid slice' : 'xMidYMax meet'}" aria-hidden="true">
     <defs>
@@ -81,7 +87,7 @@ export function statueSvg(n, { covered = false, portrait = false } = {}) {
     <rect x="${cx - 34}" y="${base + 16}" width="68" height="6" fill="#26221d"/>
     <path d="M${cx - 30} ${base + 1} q8 -4 16 0 q6 3 12 -1" fill="none" stroke="#5f8f45" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
     <path d="M${cx + 30} ${base + 10} q-3 -6 0 -10 M${cx + 27} ${base + 12} q-5 -4 -3 -9" fill="none" stroke="#4f7f3a" stroke-width="1.4" stroke-linecap="round"/>
-    ${covered ? cloth : body}
+    ${empty ? rubble : covered ? cloth : body}
   </svg>`;
 }
 

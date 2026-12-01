@@ -24,6 +24,8 @@ export function createScenery(bgCanvas, fgCanvas, host, getState) {
   const ripples = []; // { x, y, t } em fração do lago
   let dripT = 1.2;
   const POOL = { x: 0.5, y: 0.745, rx: 0.17, ry: 0.06 };
+  // a Junção mexe aqui: a cachoeira seca (fall 1→0) e o lago escoa mostrando a escada branca (drain 0→1)
+  const fx = { fall: 1, fallTo: 1, drain: 0, drainTo: 0 };
   const FALL = { x: 0.5, top: 0.16, w: 0.034 };
 
   function resize() {
@@ -110,6 +112,8 @@ export function createScenery(bgCanvas, fgCanvas, host, getState) {
     resize();
     if (!staticLayer) buildStatic();
     const S = getState();
+    fx.fall += Math.sign(fx.fallTo - fx.fall) * Math.min(Math.abs(fx.fallTo - fx.fall), dt / 3);
+    fx.drain += Math.sign(fx.drainTo - fx.drain) * Math.min(Math.abs(fx.drainTo - fx.drain), dt / 4);
     g.drawImage(staticLayer, 0, 0);
     // luz entrando pela abertura do teto, respirando
     const breath = 0.75 + Math.sin(t * 0.6) * 0.25;
@@ -131,8 +135,9 @@ export function createScenery(bgCanvas, fgCanvas, host, getState) {
       g.fillStyle = lg; g.beginPath(); g.moveTo(x - W * 0.015, 0); g.lineTo(x + W * 0.015, 0); g.lineTo(x + W * 0.07, H * 0.86); g.lineTo(x - W * 0.07, H * 0.86); g.fill();
     });
     g.restore();
-    if (!paint) { drawFall(t); drawPool(t, dt); }
-    else drawPoolRipplesOnly(t, dt);
+    if (!paint) { if (fx.fall > 0.01) drawFall(t); if (fx.drain < 0.99) drawPool(t, dt); }
+    else if (fx.drain < 0.5) drawPoolRipplesOnly(t, dt);
+    if (fx.drain > 0.01) drawStairs(t);
     // vaga-lumes
     g.save(); g.globalCompositeOperation = 'lighter';
     for (const fl of flies) {
@@ -153,7 +158,8 @@ export function createScenery(bgCanvas, fgCanvas, host, getState) {
   }
 
   function drawFall(t) {
-    const x = W * FALL.x; const w = W * FALL.w; const top = H * FALL.top; const bot = H * (POOL.y - POOL.ry * 0.3);
+    g.save(); g.globalAlpha = Math.min(1, fx.fall * 1.4);
+    const x = W * FALL.x; const w = W * FALL.w * (0.15 + 0.85 * fx.fall); const top = H * FALL.top; const bot = H * (POOL.y - POOL.ry * 0.3);
     const wg = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
     wg.addColorStop(0, 'rgba(150,220,210,0.15)'); wg.addColorStop(0.5, 'rgba(210,250,240,0.55)'); wg.addColorStop(1, 'rgba(150,220,210,0.15)');
     g.fillStyle = wg; g.beginPath(); g.moveTo(x - w * 0.3, top); g.lineTo(x + w * 0.3, top); g.lineTo(x + w * 0.55, bot); g.lineTo(x - w * 0.55, bot); g.fill();
@@ -174,12 +180,16 @@ export function createScenery(bgCanvas, fgCanvas, host, getState) {
     const mist = g.createRadialGradient(x, bot, 0, x, bot, w * 3);
     mist.addColorStop(0, 'rgba(220,250,240,0.25)'); mist.addColorStop(1, 'rgba(220,250,240,0)');
     g.fillStyle = mist; g.beginPath(); g.arc(x, bot, w * 3, 0, Math.PI * 2); g.fill();
+    g.restore();
   }
 
   function drawPool(t, dt) {
     const cx = W * POOL.x; const cy = H * POOL.y; const rx = W * POOL.rx; const ry = H * POOL.ry;
+    if (fx.drain > 0.01) drawBasin();
+    const shrink = 1 - fx.drain * 0.9;
     g.save();
-    g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.clip();
+    g.globalAlpha = 1 - fx.drain;
+    g.beginPath(); g.ellipse(cx, cy, rx * shrink, ry * shrink, 0, 0, Math.PI * 2); g.clip();
     const wg = g.createLinearGradient(0, cy - ry, 0, cy + ry);
     wg.addColorStop(0, '#1c4a46'); wg.addColorStop(0.5, '#123a3a'); wg.addColorStop(1, '#0b2626');
     g.fillStyle = wg; g.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
@@ -209,6 +219,60 @@ export function createScenery(bgCanvas, fgCanvas, host, getState) {
     g.restore();
     g.strokeStyle = 'rgba(200,240,220,0.25)'; g.lineWidth = 1 * k;
     g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+  }
+  // o fundo do lago sem água: pedra molhada, musgo escorrido
+  function drawBasin() {
+    const cx = W * POOL.x; const cy = H * POOL.y; const rx = W * POOL.rx; const ry = H * POOL.ry;
+    g.save();
+    g.globalAlpha = Math.min(1, fx.drain * 2);
+    const bg = g.createRadialGradient(cx, cy, 0, cx, cy, rx);
+    bg.addColorStop(0, '#191c17'); bg.addColorStop(0.7, '#262a22'); bg.addColorStop(1, '#353a2e');
+    g.fillStyle = bg; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(95,143,69,0.5)'; g.lineWidth = 2 * k;
+    for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.3; g.beginPath(); g.ellipse(cx, cy, rx * (0.86 - (i % 3) * 0.04), ry * (0.86 - (i % 3) * 0.04), 0, a, a + 0.35); g.stroke(); }
+    g.restore();
+  }
+  // a escada de mármore branco no meio do lago seco, limpa demais pra uma gruta, com luz fria lá embaixo
+  function drawStairs(t) {
+    if (paint) drawBasin();
+    const cx = W * POOL.x; const cy = H * POOL.y; const ry = H * POOL.ry;
+    const a = Math.max(0, Math.min(1, (fx.drain - 0.35) / 0.65));
+    if (a <= 0) return;
+    // a boca no chão do lago: trapézio (perto = embaixo, mais largo); os degraus descem se afastando
+    const ow = W * 0.085; const oh = ry * 1.7;
+    const top = cy - oh * 0.55; const bot = top + oh;
+    const nearW = ow; const farW = ow * 0.78;
+    g.save(); g.globalAlpha = a;
+    const quad = (x1, y1, x2, y2, x3, y3, x4, y4, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); };
+    quad(cx - farW / 2, top, cx + farW / 2, top, cx + nearW / 2, bot, cx - nearW / 2, bot, '#0a0c0e');
+    // degraus: de perto (embaixo, claro, largo) pra longe (em cima, menor, mais fundo)
+    const n = 7;
+    const stepsW = (q) => nearW * (1 - q) + farW * 0.62 * q;
+    for (let i = 0; i < n; i++) {
+      const q0 = i / n; const q1 = (i + 1) / n;
+      const y0 = bot - q0 * oh * 0.92; const y1 = bot - q1 * oh * 0.92;
+      const w0 = stepsW(q0) * 0.86; const w1 = stepsW(q1) * 0.86;
+      const shade = 238 - i * 20;
+      // pisada (o plano de cima do degrau) e o espelho (a frente, mais escura)
+      const ym = y0 - (y0 - y1) * 0.45;
+      quad(cx - w0 / 2, y0, cx + w0 / 2, y0, cx + w0 / 2, ym, cx - w0 / 2, ym, `rgb(${shade - 40},${shade - 36},${shade - 30})`);
+      quad(cx - w0 / 2, ym, cx + w0 / 2, ym, cx + w1 / 2, y1, cx - w1 / 2, y1, `rgb(${shade},${shade + 2},${Math.min(255, shade + 8)})`);
+    }
+    // paredes laterais de mármore
+    quad(cx - farW / 2, top, cx - stepsW(1) * 0.43, top + oh * 0.08, cx - nearW * 0.43, bot, cx - nearW / 2, bot, '#d9dde2');
+    quad(cx + farW / 2, top, cx + stepsW(1) * 0.43, top + oh * 0.08, cx + nearW * 0.43, bot, cx + nearW / 2, bot, '#c3c8ce');
+    // luz fluorescente fria vindo do fundo, zumbindo (pisca de vez em quando)
+    const flick = Math.sin(t * 37) > 0.97 ? 0.55 : 1;
+    const lg = g.createRadialGradient(cx, top + oh * 0.08, 0, cx, top + oh * 0.08, ow * 0.7);
+    lg.addColorStop(0, `rgba(235,245,255,${0.85 * flick})`); lg.addColorStop(1, 'rgba(235,245,255,0)');
+    g.fillStyle = lg; g.fillRect(cx - ow, top - oh * 0.3, ow * 2, oh);
+    g.strokeStyle = 'rgba(245,248,252,0.9)'; g.lineWidth = 1.2 * k;
+    g.beginPath(); g.moveTo(cx - farW / 2, top); g.lineTo(cx + farW / 2, top); g.lineTo(cx + nearW / 2, bot); g.lineTo(cx - nearW / 2, bot); g.closePath(); g.stroke();
+    // névoa fria saindo
+    const mg = g.createRadialGradient(cx, top, 0, cx, top, ow * 1.6);
+    mg.addColorStop(0, `rgba(220,235,250,${0.16 + 0.05 * Math.sin(t * 1.3)})`); mg.addColorStop(1, 'rgba(220,235,250,0)');
+    g.fillStyle = mg; g.beginPath(); g.arc(cx, top, ow * 1.6, 0, Math.PI * 2); g.fill();
+    g.restore();
   }
   function drawRipples(cx, cy, rx, ry, t, dt) {
     dripT -= dt;
@@ -271,5 +335,5 @@ export function createScenery(bgCanvas, fgCanvas, host, getState) {
     f.fillStyle = vig; f.fillRect(0, 0, W, H);
   }
 
-  return { draw };
+  return { draw, fx };
 }

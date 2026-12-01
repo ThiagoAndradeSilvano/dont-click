@@ -145,7 +145,7 @@ const STEPS = ['g1', 'g2', 'enigma'];
 export function normalizeSanctuary(player) {
   const s = player.sanctuary && typeof player.sanctuary === 'object' ? player.sanctuary : {};
   if (!Number.isInteger(s.statue) || s.statue < 1 || s.statue > 7) s.statue = 1;
-  if (!STEPS.includes(s.step) && s.step !== 'final') s.step = 'g1';
+  if (!STEPS.includes(s.step) && s.step !== 'final' && s.step !== 'escada') s.step = 'g1';
   if (!s.won || typeof s.won !== 'object') s.won = {};
   if (!Array.isArray(s.clues)) s.clues = [];
   if (!Array.isArray(s.solved)) s.solved = [];
@@ -181,7 +181,7 @@ export function publicSanctuary(player) {
     statues: STATUES.map((st) => ({
       n: st.n, age: st.age, name: st.name, roman: st.roman, order: st.order,
       arcade: st.arcade, kids: st.kids, arcadeName: st.arcadeName, kidsName: st.kidsName,
-      plaque: st.n < s.statue || (st.n === s.statue && (s.step === 'enigma' || s.step === 'final')) ? st.plaque : null,
+      plaque: st.n < s.statue || (st.n === s.statue && (s.step === 'enigma' || s.step === 'final' || s.step === 'escada')) ? st.plaque : null,
       reached: st.n <= s.statue,
     })),
     clues: s.clues.map((id) => ({ id, statue: Number(id[1]), ...CLUES[id] })).filter((c) => c.title),
@@ -257,6 +257,16 @@ export function registerSantuarioRoutes(app, { resolvePlayer, saveDb }) {
     res.json({ ok: true, sanctuary: publicSanctuary(player) });
   });
 
+  // A Junção terminou (as estátuas viraram pó e o lago secou): guarda pra nunca repetir
+  app.post('/api/santuario/join', (req, res) => {
+    const { db, player } = resolvePlayer(req, res, req.body);
+    if (player.stage !== 'santuario') return res.json({ ok: false });
+    const s = normalizeSanctuary(player);
+    if (s.step === 'final') { s.step = 'escada'; s.joinedAt = new Date().toISOString(); }
+    saveDb(db);
+    res.json({ ok: s.step === 'escada', sanctuary: publicSanctuary(player) });
+  });
+
   app.post('/api/santuario/solve', (req, res) => {
     const { db, player } = resolvePlayer(req, res, req.body);
     if (player.stage !== 'santuario') return res.json({ ok: false });
@@ -282,6 +292,7 @@ export function registerSantuarioRoutes(app, { resolvePlayer, saveDb }) {
 export function devSetSanctuary(player, statue, step) {
   const s = normalizeSanctuary(player);
   Object.assign(s, { statue: 1, step: 'g1', won: {}, clues: [], solved: [], attempts: {}, wrong: {}, attitude: {}, met: {} });
+  const after = Number(statue) >= 8; // 8 = depois da Junção (escada)
   const target = Math.max(1, Math.min(7, Number(statue) || 1));
   const targetStep = target === 7 ? 'final' : (STEPS.includes(step) ? step : 'g1');
   let guard = 0;
@@ -290,6 +301,7 @@ export function devSetSanctuary(player, statue, step) {
     if (kind) { const key = `s${s.statue}_${kind}`; s.won[key] = true; if (CLUES[key]) s.clues.push(key); }
     if (s.step !== 'final') nextStep(s); else break;
   }
+  if (after) s.step = 'escada';
 }
 
 // ============================================================================
@@ -341,6 +353,7 @@ function whereOf(player) {
   if (st === 'santuario') {
     const s = normalizeSanctuary(player);
     if (s.step === 'final') return { onde: 'no meio das estátuas', tail: ['elas continuam viradas pro meio. esperando.'] };
+    if (s.step === 'escada') return { onde: 'em cima daquela escada', tail: [] };
     const sta = statueOf(s.statue);
     const kind = currentKind(s);
     if (s.step === 'enigma') {
@@ -418,6 +431,11 @@ export function pickReturnVisit(player, prevSeenAt, tz, now = new Date()) {
   else if (away < 30 * 60000) bucket = 'rapido';
   else if (away < 3 * 3600000) bucket = 'horas';
   else bucket = 'mesmo_dia';
+  // depois da Junção ele não tem mais piada pra isso
+  if (player.stage === 'santuario' && normalizeSanctuary(player).step === 'escada') {
+    const quiet = { rapido: null, horas: ['...voltou.'], mesmo_dia: ['...voltou.'], ontem: ['vc voltou.'], dias: ['vc voltou.', 'achei que não ia.'], semanas: ['...', 'achei que não ia voltar.'], mes: ['...', 'achei que não ia voltar.', 'a escada tá no mesmo lugar.'] };
+    return quiet[bucket];
+  }
   const list = RETURN_VISIT[bucket];
   if (!player.returnVisit || typeof player.returnVisit !== 'object') player.returnVisit = {};
   const last = player.returnVisit[bucket];

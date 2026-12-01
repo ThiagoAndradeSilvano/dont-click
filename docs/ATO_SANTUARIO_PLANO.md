@@ -1,7 +1,7 @@
 # Ato do Santuário — plano de desenvolvimento
 
 > Fechado com o dono em 30/11/2026.
-> **Etapas 1 a 7 PRONTAS em 01/12/2026**: fundação e as 6 estátuas, com os 12 minijogos. O santuário dá pra jogar inteiro até as 6 estátuas acesas. Próximo: etapa 8, **a Junção**: as estátuas se juntam e viram o `log`, sem explicar nada. **O Teste foi descartado** pelo dono. Depois vem o Arquivo, com 5 enigmas finais (`docs/ATO_FINAL_PLANO.md`).
+> **Etapas 1 a 7 PRONTAS em 01/12/2026**: fundação e as 6 estátuas, com os 12 minijogos. O santuário dá pra jogar inteiro até as 6 estátuas acesas. **Etapa 8 PRONTA (01/12/2026): a Junção** (`client/src/santuario/juncao.js`, passo `escada` no servidor via `/api/santuario/join`, DEV '6.8 Depois da Junção'). Era: etapa 8, **a Junção**: as estátuas se juntam e viram o `log`, sem explicar nada. **O Teste foi descartado** pelo dono. Depois vem o Arquivo, com 5 enigmas finais (`docs/ATO_FINAL_PLANO.md`).
 
 ## 1. O que é
 

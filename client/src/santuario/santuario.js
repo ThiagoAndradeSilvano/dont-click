@@ -13,6 +13,7 @@ import { STATUE_TALK, LOG_SANT, WRONG_LINES } from './falas.js';
 import { SFX, startAmbience, stopAmbience } from './sfx.js';
 import { createScenery } from './cenario.js';
 import { RING } from './ring.js';
+import { playJuncao } from './juncao.js';
 
 const LOCAL_KEY = 'naoclique_santuario_v1';
 
@@ -29,7 +30,7 @@ export function stopSantuario() {
   current = null;
 }
 
-export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, sanctuary, first = false }) {
+export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, typeLog, sanctuary, first = false }) {
   stopSantuario();
   let S = sanctuary || null;
   if (!S) {
@@ -79,7 +80,9 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, s
 
   // ---------------------------------------------------------------- estátuas
   const portrait = (n) => `<div class="sn-portrait">${statueSvg(n, { portrait: true })}</div>`;
+  const joined = () => S.step === 'escada';
   function drawRing() {
+    if (joined()) { drawAfter(); return; }
     ring.innerHTML = S.statues.map((st, i) => {
       const solved = S.solved.includes(st.n);
       const isCur = st.n === S.statue;
@@ -111,8 +114,41 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, s
   }
   function hint() {
     const el = $('sn-hint');
+    el.classList.remove('btn');
     if (S.step === 'final') el.textContent = 'As seis estátuas estão viradas pro meio.';
     else el.textContent = '';
+  }
+  // depois da Junção: seis pedestais vazios, o lago seco e a escada branca no meio
+  function drawAfter() {
+    ring.innerHTML = S.statues.map((st, i) => {
+      const pos = RING[i];
+      const scale = 1 - pos.d * 0.32;
+      return `<span class="sn-statue gone" style="--x:${pos.x}%; --s:${scale.toFixed(3)}; --z:${Math.round((1 - pos.d) * 10)}">
+                <span class="sn-statue-art">${statueSvg(st.n, { empty: true })}</span>
+                <span class="sn-candle lit"><i></i></span>
+                <span class="sn-roman">${st.roman}</span>
+              </span>`;
+    }).join('');
+    $('sn-altar').classList.add('jx-hide');
+    scenery.fx.fall = scenery.fx.fallTo = 0;
+    scenery.fx.drain = scenery.fx.drainTo = 1;
+    $('sn-progress').innerHTML = '';
+    const el = $('sn-hint');
+    el.innerHTML = '<button type="button" class="sn-opt sn-down" id="sn-down">↓ descer</button>';
+    el.classList.add('btn');
+    $('sn-down').addEventListener('click', descend);
+  }
+  // o Arquivo ainda não existe: a escada termina numa porta trancada
+  async function descend() {
+    if (busy) return;
+    busy = true;
+    SFX.pedra();
+    talk.setSpeaker('', '', 6);
+    talk.show();
+    await talk.lines(['Os degraus são de mármore branco. Limpos. Nenhuma folha, nenhum musgo.', 'Lá embaixo, uma porta branca com uma janelinha de vidro aramado. Do outro lado, uma luz fria zumbindo.', 'Trancada.', '(o que tem atrás dela chega numa próxima atualização)']);
+    await talk.waitNext();
+    talk.hide();
+    busy = false;
   }
   drawRing();
 
@@ -293,13 +329,19 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, s
     setTimeout(() => cloth.remove(), 1400);
   }
 
+  // a Junção (docs/ATO_FINAL_PLANO.md §1): ninguém explica nada
   async function talkFinal() {
+    if (busy) return;
     busy = true;
-    talk.setSpeaker('', '', 6);
-    talk.show();
-    await talk.lines(['As seis estátuas viraram devagar pro meio do salão.', 'No altar, um vão do tamanho de um rosto.', '(o fechamento do santuário chega na próxima atualização)']);
-    await talk.waitNext();
-    talk.hide();
+    $('sn-hint').textContent = '';
+    $('sn-shell').classList.add('jx-lock');
+    await playJuncao({ hall, ring, scenery, typeLog: typeLog || ((steps) => setOperatorRemark(steps.filter((s) => s.text).map((s) => s.text).pop(), { priority: 'urgent' })), isAlive: () => alive });
+    if (!alive) return;
+    const r = await apiPost('/api/santuario/join');
+    if (r?.sanctuary) S = r.sanctuary; else S = { ...S, step: 'escada' };
+    saveLocal(S);
+    $('sn-shell').classList.remove('jx-lock');
+    drawRing();
     busy = false;
   }
 
@@ -309,7 +351,7 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, s
   const onKey = (e) => { if (e.key === 'Tab' && !busy) { e.preventDefault(); cad(); } };
   window.addEventListener('keydown', onKey);
 
-  startAmbience();
+  if (!joined()) startAmbience();
   if (first) {
     setOperatorRemark(LOG_SANT.entrada, { priority: 'urgent', delayBefore: 1200 });
   }

@@ -659,3 +659,162 @@ body.santuario-mode {
   pointer-events: none;
   background: repeating-linear-gradient(rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
 }
+
+/* ------------------------------------------------------------------ a Junção (juncao.js) */
+.sn-jx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 18;
+  pointer-events: none;
+}
+.sn-shell.jx-lock .sn-bar {
+  pointer-events: none;
+  opacity: 0.35;
+  transition: opacity 1s;
+}
+.sn-shell.jx-lock .sn-statue {
+  pointer-events: none;
+  animation: none;
+}
+.sn-altar.jx-hide {
+  opacity: 0;
+  transition: opacity 1.6s;
+  animation: none;
+}
+.sn-statue .sn-statue-art {
+  position: relative;
+  z-index: 1;
+}
+.sn-statue-base {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.sn-statue-base svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sn-statue.jx-turn .sn-statue-art {
+  transform: perspective(320px) rotateY(var(--ry, 0deg));
+  transition: transform 1s ease-in-out;
+}
+.sn-statue.jx-crack .sn-statue-art {
+  animation: snJxShake 0.26s linear;
+}
+@keyframes snJxShake {
+  25% { translate: -2px 0; }
+  50% { translate: 2px 1px; }
+  75% { translate: -1px 0; }
+}
+.sn-statue.jx-crumble .sn-statue-art {
+  animation: snJxCrumble 1.4s linear forwards;
+}
+@keyframes snJxCrumble {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(88% 0 0 0); opacity: 0; }
+}
+.sn-statue.gone {
+  pointer-events: none;
+  filter: brightness(0.7) sepia(0.2);
+  cursor: default;
+}
+
+/* o homem de pedra de jaleco que levanta do pó */
+.sn-figure {
+  position: absolute;
+  left: 50%;
+  bottom: 24.5%;
+  height: min(64cqh, 44cqw);
+  aspect-ratio: 120 / 260;
+  translate: -50% 0;
+  z-index: 12;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: inset(100% 0 0 0);
+  transform: translateY(6%);
+  filter: brightness(0.9) drop-shadow(0 0 18px rgba(230, 220, 200, 0.25));
+}
+.sn-figure.rise {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transform: none;
+  transition: opacity 2.2s, clip-path 3.2s cubic-bezier(0.3, 0.1, 0.3, 1), transform 3.2s;
+}
+.sn-fig-body,
+.sn-fig-body svg,
+.sn-fig-body img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.sn-figure .fig-arm-front {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.sn-figure .fig-arm-back {
+  transition: opacity 0.4s;
+}
+.sn-figure.point .fig-arm-front { opacity: 1; }
+.sn-figure.point .fig-arm-back { opacity: 0; }
+.sn-fig-hand {
+  position: absolute;
+  left: 45.8%;
+  top: 38%;
+  width: 26%;
+  translate: -50% -50%;
+  opacity: 0;
+  transform: scale(0.3);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 6px rgba(255, 40, 40, 0.9)) drop-shadow(0 0 22px rgba(255, 0, 0, 0.6));
+}
+.sn-figure.has-art .sn-fig-hand { left: 42%; top: 40%; }
+.sn-figure.hand .sn-fig-hand {
+  opacity: 1;
+  transform: scale(1.7);
+  transition: opacity 0.25s, transform 0.7s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.sn-figure.sink {
+  transform: translateY(62%);
+  clip-path: inset(0 0 62% 0);
+  opacity: 0.85;
+  transition: transform 3.8s ease-in, clip-path 3.8s ease-in, opacity 3.8s;
+}
+.sn-hall.jx-red::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, rgba(255, 0, 0, 0.16), rgba(60, 0, 0, 0.55));
+  animation: snJxRed 2s ease-out forwards;
+}
+@keyframes snJxRed {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  100% { opacity: 0.2; }
+}
+body.sn-red-hand,
+body.sn-red-hand * {
+  cursor: url('/cursors/op-point.png') 18 4, pointer !important;
+}
+.sn-hint.btn {
+  z-index: 21;
+  bottom: 4%;
+}
+.sn-down {
+  font-size: clamp(12px, 2.4cqh, 17px);
+  padding: 6px 18px;
+  background: rgba(235, 240, 245, 0.92);
+  color: #15181b;
+  border-color: #f4f7fa;
+  box-shadow: 0 0 18px rgba(220, 235, 250, 0.45);
+  animation: snDown 2.6s ease-in-out infinite;
+}
+@keyframes snDown {
+  50% { box-shadow: 0 0 28px rgba(220, 235, 250, 0.75); }
+}

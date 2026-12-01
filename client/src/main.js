@@ -5441,7 +5441,18 @@ function renderCaveEscapedScreen() {
 function renderSantuario(sanctuary, first = false) {
   clearTimers();
   currentStage = 'santuario';
-  renderSantuarioScreen({ app: document.getElementById('app'), apiPost, setOperatorRemark, sanctuary, first });
+  renderSantuarioScreen({ app: document.getElementById('app'), apiPost, setOperatorRemark, typeLog: typeLogNow, sanctuary, first });
+}
+
+// digita na hora, com pausa e backspace (corta a fila do `log`). Usado em cena montada na mão (a Junção).
+function typeLogNow(steps) {
+  remarkQueue.length = 0;
+  remarkTypingId += 1;
+  isProcessingQueue = false;
+  const el = document.getElementById('operator-msg');
+  if (!el) return Promise.resolve();
+  el.textContent = '';
+  return humanTypeSequence(el, steps);
 }
 
 // ============================================================================
@@ -5517,7 +5528,8 @@ const DEV_TREE = [
         [`sant_${n}_g2`, `${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n]} · 2º jogo`],
         [`sant_${n}_enigma`, `${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n]} · placa (enigma)`],
       ]),
-      ['sant_7_final', '6.7 As 6 resolvidas (fechamento)'],
+      ['sant_7_final', '6.7 As 6 resolvidas → a Junção (clica numa estátua)'],
+      ['sant_8_final', '6.8 Depois da Junção (escada branca)'],
     ],
   },
   {
