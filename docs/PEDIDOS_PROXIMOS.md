@@ -86,45 +86,45 @@ Mesmo estilo do `bar.webp` (gibi de banca anos 80, tinta preta grossa, ciano, am
 
 ## 3. Pedidos pro ElevenLabs (vozes)
 
-Mesma voz do `log` (Vagner, Sharp and Sarcastic), v3: tags em inglês, fala em português. Salve em `client/public/voices/` e me avisa que eu sincronizo.
+Mesma voz do `log` (Vagner, Sharp and Sarcastic), v3: tags em inglês, fala em português. Salve em `client/public/voices/` e me avisa que eu sincronizo com o texto.
+**Regra:** ninguém fala idade. Nem o `log`, nem as estátuas.
 
 ### 3.1 O `log` (prioridade)
 
-| Arquivo | Quando | Texto |
+| Arquivo | Quando | Texto pro ElevenLabs |
 |---|---|---|
-| `escaped_descida.mp3` | a escada depois da mina | `[relieved] sobreviveu por pura sorte. [short pause] [suspicious] mas me diz uma coisa... [short pause] [annoyed] como caralhos existia uma mina inteira compilada abaixo da camada zero do meu sistema?` |
-| `sant_entrada.mp3` | entra no santuário | `[uneasy] ...pera. [short pause] isso aqui não tá no meu mapa. [long pause] seis estátuas. sem cara. [short pause] [disturbed] quem faz estátua sem cara, mano? [long pause] [quietly] ...anda logo. eu não gosto daqui.` |
-| `sant_resolvida_1.mp3` | resolveu a I | `[mocking] o moleque de seis anos te deu trabalho. [short pause] que vergonha.` |
-| `sant_resolvida_2.mp3` | resolveu a II | `[distracted] ...eu tinha uma pipa dessa. [short pause] [quickly] todo mundo tinha. esquece.` |
-| `sant_resolvida_3.mp3` | resolveu a III | `[puzzled] essa conta aí eu fazia de cabeça. [short pause] sei lá por quê.` |
-| `sant_resolvida_4.mp3` | resolveu a IV | `[annoyed] quinze anos. a pior idade de todas. [short pause] pula essa.` |
+| `escaped_descida.mp3` | saiu da mina, na escada | `[exhales] saiu vivo. [short pause] sorte pura. [pause] [suspicious] agora me explica uma coisa... [short pause] [angry] quem caralhos enfiou uma mina inteira embaixo da minha casa?` |
+| `sant_entrada.mp3` | entra no santuário | `[uneasy] ...pera. [short pause] isso aqui não tá no meu mapa. [long pause] seis estátuas. [short pause] sem cara. [pause] [disturbed] quem faz estátua sem cara, mano? [long pause] [quietly] ...anda logo. não gosto daqui.` |
+| `sant_resolvida_1.mp3` | resolveu a I | `[mocking] apanhou de um pirralho de pedra esse tempo todo. [short pause] que vergonha, cara.` |
+| `sant_resolvida_2.mp3` | resolveu a II | `[distracted] ...eu tinha uma pipa igualzinha. [short pause] [quickly] todo mundo tinha. esquece.` |
+| `sant_resolvida_3.mp3` | resolveu a III | `[puzzled] essa conta aí eu fazia de cabeça. [short pause] [quietly] sei lá por quê.` |
+| `sant_resolvida_4.mp3` | resolveu a IV | `[annoyed] esse aí é insuportável. [short pause] [mutters] conheço o tipo.` |
 | `sant_resolvida_5.mp3` | resolveu a V | `[uncomfortable] ...para de olhar pra mim assim, estátua.` |
 | `sant_resolvida_6.mp3` | resolveu a VI | `[long pause] [quietly] ...essa eu não quero olhar. [short pause] vamo embora daqui.` |
+| `juncao_anda.mp3` (opcional) | a Junção, depois da mão vermelha | `[whispers] não olha pra... [long pause] [very quietly] ...anda.` |
 
-### 3.2 Sons e vozes do santuário (pra etapa 7 e acabamento)
+### 3.2 Sons do santuário
 
 | Arquivo (`client/public/santuario/sfx/`) | O quê | Como pedir |
 |---|---|---|
-| `garra_coro.mp3` | as pelúcias da máquina de garra, maravilhadas, quando a garra desce | várias vozinhas agudas de brinquedo, em coro, devagar e cheias de admiração: `ooooooo... a gaaaarraaaaa...` |
-| `risada_1.mp3` a `risada_3.mp3` | criança escondida dando risadinha abafada (esconde-esconde) | risadinha curta de criança de 6 a 8 anos tentando não rir, abafada pela mão |
+| `garra_coro.mp3` | as pelúcias da garra, maravilhadas, quando a garra desce | várias vozinhas agudas de brinquedo, em coro, devagar e cheias de admiração: `ooooooo... a gaaaarraaaaa...` |
+| `risada_1.mp3` a `risada_3.mp3` | criança escondida tentando não rir (esconde-esconde) | risadinha curta de criança pequena, abafada pela mão |
 | `salve_todos.mp3` | as crianças quando acaba o tempo | 4 crianças gritando juntas, felizes: `um, dois, três, salve todos!` |
-| `cerebro_risada.mp3` | o menino do jogo da velha que nunca perde | risadinha de menino de 10 anos se achando: `hehe. empate também é perder pra mim.` |
+| `cerebro_risada.mp3` | o menino do jogo da velha que nunca perde | risadinha de menino se achando: `hehe. empate também é perder pra mim.` |
 
 ### 3.3 As estátuas falando (opcional, bem bonito)
-A primeira fala de cada estátua, numa voz da idade dela. Hoje elas "falam" com bip de texto.
+A primeira fala de cada estátua. Hoje elas "falam" com bip de texto. A voz muda de uma pra outra porque é a mesma pessoa crescendo. Isso fica só na voz, nunca no texto.
 
-| Arquivo (`santuario/voz/`) | Voz | Texto |
+| Arquivo (`santuario/voz/`) | Voz (só pra escolher no ElevenLabs) | Texto |
 |---|---|---|
-| `estatua_1.mp3` | menino de 6 anos, animado | `Oi. Você veio brincar? Ninguém vem aqui faz tempo. Eu contei. Contei até mil e depois esqueci o número.` |
-| `estatua_2.mp3` | menino de 9, atrevido | `Você passou pelo pequeno. Ele fala demais. Eu tenho nove anos. Já subo no telhado sozinho. Ninguém sabe.` |
-| `estatua_3.mp3` | menino de 12, sabichão | `Doze anos. Já sei a tabuada inteira. De trás pra frente também.` |
-| `estatua_4.mp3` | adolescente de 15, emburrado | `...Que foi. Nunca viu ninguém de quinze anos? Eu não queria estar aqui. Ninguém pergunta o que eu quero.` |
-| `estatua_5.mp3` | rapaz de 18, sério | `Dezoito. Achei que ia sentir alguma coisa. Não senti nada.` |
-| `estatua_6.mp3` | homem de 25, cansado e calmo | `Vinte e cinco. Último da fila. Eu trabalhava com máquinas. Elas faziam tudo o que eu mandava. Quase tudo.` |
+| `estatua_1.mp3` | criança pequena, animada | `[excited] Oi! Você veio brincar comigo? [short pause] Faz um tempão que ninguém desce aqui. Eu fiquei contando. [short pause] Cheguei no mil e esqueci o que vem depois.` |
+| `estatua_2.mp3` | menino, atrevido | `[cheeky] Você falou com o pequeno, né? Ele fala pelos cotovelos. [short pause] [whispers] Eu subo no telhado escondido. Se contar pra alguém, nunca mais falo com você.` |
+| `estatua_3.mp3` | menino sabichão | `[proud] Sete vezes oito, cinquenta e seis. Pode perguntar qualquer uma. [short pause] De trás pra frente também.` |
+| `estatua_4.mp3` | adolescente emburrado | `[annoyed] ...Que foi? Tá olhando o quê? [pause] [sighs] Eu não pedi pra estar aqui. Ninguém nunca pergunta o que eu quero.` |
+| `estatua_5.mp3` | rapaz, sério | `[flat] Tirei a carteira semana passada. [short pause] Achei que ia me sentir diferente. [pause] Não senti nada.` |
+| `estatua_6.mp3` | homem adulto, cansado e calmo | `[tired] Você chegou no último. [pause] Eu trabalho com máquinas. Elas fazem tudo o que eu mando. [short pause] [quietly] Quase tudo.` |
 
-> A voz da estátua 6 pode ser **parecida com a do `log`, só mais calma e mais nova**. É de propósito (pista do final), mas sem ser igual.
-
----
+> A voz da estátua 6 pode ser **parecida com a do `log`, só mais calma**. É de propósito (pista do final), mas sem ser igual.
 
 ## 4. Decisões que são suas (pro Arquivo)
 1. **O nome do `log`** (o enigma 5 depende dele).

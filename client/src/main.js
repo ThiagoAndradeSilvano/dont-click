@@ -5424,7 +5424,7 @@ function renderCaveEscapedScreen() {
       </div>
     </div>`;
   setOperatorRemark(
-    'sobreviveu por pura sorte. mas me diz uma coisa... como caralhos existia uma mina inteira compilada abaixo da camada zero do meu sistema?',
+    ['saiu vivo. sorte pura.', 'agora me explica uma coisa...', 'quem caralhos enfiou uma mina inteira embaixo da minha casa?'],
     { delayBefore: 400, priority: 'urgent' }
   );
   let going = false;

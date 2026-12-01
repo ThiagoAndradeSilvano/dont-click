@@ -175,7 +175,7 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
       return;
     }
     busy = true;
-    talk.setSpeaker(`Estátua ${st.roman} · ${st.age} anos`, portrait(n), n);
+    talk.setSpeaker(`Estátua ${st.roman}`, portrait(n), n);
     talk.show();
     const rude = S.attitude?.[n] === 'grosso';
     if (!S.met?.[n]) {
