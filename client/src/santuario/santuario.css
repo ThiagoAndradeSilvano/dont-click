@@ -712,6 +712,26 @@ body.santuario-mode {
 .sn-statue.jx-crumble .sn-statue-art {
   animation: snJxCrumble 1.4s linear forwards;
 }
+/* com a arte do GPT: desmancha só até o pedestal pintado (--ped) e o pedestal fica */
+.sn-statue.jx-crumble.jx-art .sn-statue-art {
+  animation: snJxCrumbleArt 1.4s linear forwards;
+}
+@keyframes snJxCrumbleArt {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(var(--ped, 80%) 0 0 0); }
+}
+.sn-statue .sn-candle,
+.sn-statue .sn-roman {
+  z-index: 2;
+}
+/* com a pintura do salão: o altar desenhado some (a ilhota já está pintada), só o brilho fica */
+.sn-hall.has-art .sn-altar {
+  background: none;
+  box-shadow: none;
+}
+.sn-hall.has-art .sn-altar i {
+  display: none;
+}
 @keyframes snJxCrumble {
   from { clip-path: inset(0 0 0 0); }
   to { clip-path: inset(88% 0 0 0); opacity: 0; }

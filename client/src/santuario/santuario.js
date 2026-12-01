@@ -5,7 +5,7 @@
 // placa (enigma, validado no servidor). Tudo salva no servidor a cada passo (+ cópia no navegador).
 // ============================================================================
 import './santuario.css';
-import { statueSvg } from './estatuas.js';
+import { statueSvg, ART_PEDESTAL_TOP } from './estatuas.js';
 import { createTalk } from './statueTalk.js';
 import { openMinigame } from './minigame.js';
 import { openCaderno, showClueCard } from './caderno.js';
@@ -129,6 +129,14 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
                 <span class="sn-roman">${st.roman}</span>
               </span>`;
     }).join('');
+    S.statues.forEach((st) => {
+      const im = new Image();
+      im.onload = () => {
+        const el = ring.querySelector(`.sn-statue.gone:nth-child(${st.n}) .sn-statue-art`);
+        if (el) el.innerHTML = `<img src="${im.src}" alt="" style="clip-path: inset(${ART_PEDESTAL_TOP[st.n]}% 0 0 0)" />`;
+      };
+      im.src = `/santuario/estatua_${st.n}.png`;
+    });
     $('sn-altar').classList.add('jx-hide');
     scenery.fx.fall = scenery.fx.fallTo = 0;
     scenery.fx.drain = scenery.fx.drainTo = 1;

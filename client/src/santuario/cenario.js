@@ -13,7 +13,8 @@ export function createScenery(bgCanvas, fgCanvas, host, getState) {
   let W = 0; let H = 0; let k = 1;
   let staticLayer = null;
   let paint = null; let paintFront = null;
-  const imP = new Image(); imP.onload = () => { paint = imP; staticLayer = null; }; imP.src = '/santuario/salao.webp';
+  const imP = new Image(); imP.onload = () => { paint = imP; staticLayer = null; host.classList.add('has-art'); };
+  let dryLayer = null; imP.src = '/santuario/salao.webp';
   const imF = new Image(); imF.onload = () => { paintFront = imF; }; imF.src = '/santuario/frente.png';
 
   // ---- elementos que mexem
@@ -44,8 +45,27 @@ export function createScenery(bgCanvas, fgCanvas, host, getState) {
     const s = c.getContext('2d');
     if (paint) {
       const sc = Math.max(W / paint.width, H / paint.height);
-      s.drawImage(paint, (W - paint.width * sc) / 2, (H - paint.height * sc) / 2, paint.width * sc, paint.height * sc);
-      staticLayer = c; return;
+      const ox = (W - paint.width * sc) / 2; const oy = (H - paint.height * sc) / 2;
+      s.drawImage(paint, ox, oy, paint.width * sc, paint.height * sc);
+      staticLayer = c;
+      // a mesma pintura sem a cachoeira: a faixa da água recebe a pedra que fica logo do lado, com borda macia
+      const d = document.createElement('canvas'); d.width = W; d.height = H;
+      const dc = d.getContext('2d');
+      const fx0 = ox + paint.width * sc * 0.5; const sw = paint.width * sc * 0.034;
+      const y0 = oy + paint.height * sc * 0.13; const y1 = oy + paint.height * sc * 0.705;
+      const strip = document.createElement('canvas'); strip.width = Math.ceil(sw * 2); strip.height = Math.ceil(y1 - y0);
+      const sc2 = strip.getContext('2d');
+      sc2.drawImage(c, fx0 - sw * 3.2, y0, sw * 2, y1 - y0, 0, 0, sw * 2, y1 - y0);
+      sc2.globalCompositeOperation = 'destination-in';
+      const mg = sc2.createLinearGradient(0, 0, sw * 2, 0);
+      mg.addColorStop(0, 'rgba(0,0,0,0)'); mg.addColorStop(0.3, 'rgba(0,0,0,1)'); mg.addColorStop(0.7, 'rgba(0,0,0,1)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
+      sc2.fillStyle = mg; sc2.fillRect(0, 0, sw * 2, y1 - y0);
+      const vg = sc2.createLinearGradient(0, 0, 0, y1 - y0);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(0.06, 'rgba(0,0,0,1)'); vg.addColorStop(0.9, 'rgba(0,0,0,1)'); vg.addColorStop(1, 'rgba(0,0,0,0)');
+      sc2.fillStyle = vg; sc2.fillRect(0, 0, sw * 2, y1 - y0);
+      dc.drawImage(strip, fx0 - sw, y0);
+      dryLayer = d;
+      return;
     }
     // céu da gruta: verde muito escuro, mais claro perto da abertura
     const bg = s.createLinearGradient(0, 0, 0, H);
@@ -115,6 +135,7 @@ export function createScenery(bgCanvas, fgCanvas, host, getState) {
     fx.fall += Math.sign(fx.fallTo - fx.fall) * Math.min(Math.abs(fx.fallTo - fx.fall), dt / 3);
     fx.drain += Math.sign(fx.drainTo - fx.drain) * Math.min(Math.abs(fx.drainTo - fx.drain), dt / 4);
     g.drawImage(staticLayer, 0, 0);
+    if (paint && dryLayer && fx.fall < 1) { g.globalAlpha = 1 - fx.fall; g.drawImage(dryLayer, 0, 0); g.globalAlpha = 1; }
     // luz entrando pela abertura do teto, respirando
     const breath = 0.75 + Math.sin(t * 0.6) * 0.25;
     g.save(); g.globalCompositeOperation = 'lighter';

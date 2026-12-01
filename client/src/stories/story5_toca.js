@@ -121,13 +121,34 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
   const ctx = canvas.getContext('2d');
   let alive = true;
 
-  // imagens do dono por cima (opcional): /story5/bar.webp e /story5/chars/<nome>.png
+  // arte do GPT (story5/): cenário, personagens, quadrinhos e capa. Sem a imagem, o desenho do código fica.
   const IMG = {};
-  [['bar', 'webp'], ['balcao', 'png']].forEach(([n, ext]) => {
+  const ART = [
+    ['bar', 'bar.webp'], ['balcao', 'balcao.png'], ['capa', 'capa.webp'], ['horda', 'chars/horda.png'],
+    ['n_segura', 'chars/nonato_segura.png'], ['n_joga', 'chars/nonato_joga.png'], ['n_cansado', 'chars/nonato_cansado.png'],
+    ['cida', 'chars/cida.png'], ['cida_brava', 'chars/cida_brava.png'], ['filo', 'chars/filo.png'],
+    ['z_comum', 'chars/zumbi_comum.png'], ['z_cai', 'chars/zumbi_comum_cai.png'], ['z_abada', 'chars/zumbi_abada.png'],
+    ['z_chapelao', 'chars/zumbi_chapelao.png'], ['z_florida', 'chars/zumbi_florida.png'], ['z_couro', 'chars/zumbi_couro.png'],
+    ['z_juninho', 'chars/juninho.png'], ['z_marquinho', 'chars/marquinho.png'],
+    ...['violao', 'tocaaa', 'krak', 'clang', 'gerador', 'coro', 'ronco', 'amanhecer', 'joinha'].map((n) => [`p_${n}`, `paineis/${n}.webp`]),
+  ];
+  ART.forEach(([key, file]) => {
     const im = new Image();
-    im.onload = () => { IMG[n] = im; };
-    im.src = `/story5/${n}.${ext}`;
+    im.onload = () => { IMG[key] = im; };
+    im.src = `/story5/${file}`;
   });
+  // desenha um personagem pintado com o pé em (x, y), altura h; flip vira pro outro lado
+  function sprite(key, x, y, h, { flip = false, rot = 0 } = {}) {
+    const im = IMG[key];
+    if (!im) return false;
+    const w = h * (im.width / im.height);
+    ctx.save(); ctx.translate(x, y);
+    if (flip) ctx.scale(-1, 1);
+    if (rot) ctx.rotate(rot);
+    ctx.drawImage(im, -w / 2, -h, w, h);
+    ctx.restore();
+    return true;
+  }
 
   // ------------------------------------------------------------------ ÁUDIO (sintetizado)
   let actx = null;
@@ -446,6 +467,12 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
     if (S.phase === 'wave' || S.phase === 'final' || S.phase === 'cutscene') {
       const mix = Object.entries(S.final ? { marquinho: 1 } : H()?.mix || {});
       ctx.save(); ctx.beginPath(); ctx.rect(DOOR.x, DOOR.top, DOOR.w, DOOR.bottom - DOOR.top); ctx.clip();
+      if (IMG.horda && !S.final) {
+        const hw = DOOR.w * 1.9; const hh = hw * (IMG.horda.height / IMG.horda.width);
+        ctx.save(); ctx.filter = 'brightness(0.55)';
+        ctx.drawImage(IMG.horda, DOOR.x + DOOR.w / 2 - hw / 2 + Math.sin(S.t * 1.3) * 6, DOOR.bottom - hh + 18 + Math.sin(S.t * 5) * 2, hw, hh);
+        ctx.restore();
+      }
       let k = 0;
       for (const [tribe, n] of mix) {
         for (let i = 0; i < n && k < 8; i++, k++) {
@@ -490,6 +517,10 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
   }
 
   function drawZombie(x, y, tribe, scale = 1, extra = {}) {
+    if (sprite(`z_${tribe}`, x, y, (tribe === 'comum' ? 168 : 140) * scale, { flip: extra.flip, rot: extra.stun ? Math.sin(S.t * 20) * 0.08 : 0 })) {
+      if (extra.stun) { ctx.save(); ctx.fillStyle = C.yellow; ctx.font = 'bold 18px Bangers, sans-serif'; ctx.fillText('★ ✦ ★', x - 26 * scale, y - 120 * scale + Math.sin(S.t * 9) * 3); ctx.restore(); }
+      return;
+    }
     const col = TRIBES[tribe]?.color || '#5a7a6a';
     const skin = '#8a6aa8';
     ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
@@ -517,6 +548,7 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
     // Tia Cida atrás do balcão
     if (S.hourIdx >= 1 && S.cidaOut <= 0) {
       const x = 812; const y = 404;
+      if (sprite(S.kitZ ? 'cida_brava' : 'cida', x + 4, 414, 224)) return; // só o tronco aparece na janelinha, o balcão pintado cobre o resto
       rect(x - 22, y - 70, 44, 70, C.paper, 4); // avental
       circle(x, y - 86, 18, '#c99872', 4);
       shape('#eee', () => ctx.ellipse(x, y - 100, 20, 8, 0, 0, Math.PI * 2), 3); // touca
@@ -527,16 +559,22 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
     // Seu Filó embaixo do basculante
     if (S.hourIdx >= 1) {
       const x = 586; const y = FLOOR_Y - 20;
+      if (sprite('filo', x, FLOOR_Y, 150)) { if (S.filoDose) { ctx.fillStyle = C.yellow; ctx.font = 'bold 14px Bangers'; ctx.fillText('HIC!', x + 22, FLOOR_Y - 140); } }
+      else {
       rect(x - 14, y - 60, 28, 60, '#6a7a5a', 4);
       circle(x, y - 74, 14, '#d0a07a', 4);
       shape('#e8d080', () => ctx.ellipse(x, y - 84, 22, 6, 0, 0, Math.PI * 2), 3);
       rect(x + 14, y - 44, 10, 14, 'rgba(240,240,200,0.7)', 2); // copo americano
       rect(x - 20, y, 40, 20, '#8a5a30', 3); // caixote
       if (S.filoDose) { ctx.fillStyle = C.yellow; ctx.font = 'bold 14px Bangers'; ctx.fillText('HIC!', x + 18, y - 80); }
+      }
     }
     // Nonato
     const x = S.nx; const y = FLOOR_Y;
     const holdLean = S.holding && S.station === 0 ? -10 : 0;
+    const pose = S.holding && S.station === 0 ? 'n_segura' : performance.now() - (S.throwAt || 0) < 450 ? 'n_joga' : 'n_cansado';
+    if (IMG[pose]) sprite(pose, x + holdLean, y, pose === 'n_segura' ? 168 : 152);
+    else {
     ctx.save(); ctx.translate(x + holdLean, y);
     rect(-20, -84, 40, 58, '#f2f2f2', 4); // regata
     rect(-18, -62, 36, 38, C.paper, 3); // avental
@@ -547,6 +585,7 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
     else rect(-32, -80, 12, 30, '#c99872', 3);
     rect(20, -80, 12, 30, '#c99872', 3);
     ctx.restore();
+    }
     // marcação das estações
     STATIONS.forEach((st, i) => {
       if (i === 1 && !H()?.basculante && S.phase !== 'backstage') return;
@@ -610,7 +649,7 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
   }
 
   function drawInside() {
-    for (const z of S.inside) drawZombie(z.x, FLOOR_Y, z.tribe, 1, { stun: z.stun > 0 });
+    for (const z of S.inside) drawZombie(z.x, FLOOR_Y, z.tribe, 1, { stun: z.stun > 0, flip: z.x < 480 });
   }
 
   function draw() {
@@ -827,6 +866,7 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
     const v = aimVelocity();
     S.proj.push({ kind, x: aim.sx, y: aim.sy, vx: v.x, vy: v.y, rot: 0, pierce: kind === 'taco' ? 2 : 1 });
     S.throws += 1;
+    S.throwAt = performance.now();
     aim = null;
     if (Math.random() < 0.3) balloon(S.nx, FLOOR_Y - 150, 'TOMA!', 900);
     if (kind === 'garrafa') { setTimeout(() => alive && balloon(830, 230, 'GARRAFA É DINHEIRO, NONATO!', 1800), 300); S.garrafaPenalty = (S.garrafaPenalty || 0) + 1; }
@@ -957,11 +997,13 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
     // a tela quebra em quadros de HQ (o mesmo canvas, recortes diferentes)
     return new Promise((resolve) => {
       const layer = $('tc-panels');
-      layer.innerHTML = `<div class="tc-page">${list.map((p, i) => `<div class="tc-q q${i}" style="--d:${i * 0.18}s">${p.img ? `<canvas width="480" height="270"></canvas>` : ''}<div class="tc-q-txt">${p.text}</div></div>`).join('')}</div>`;
+      layer.innerHTML = `<div class="tc-page">${list.map((p, i) => `<div class="tc-q q${i}" style="--d:${i * 0.18}s">${p.img || p.paint ? `<canvas width="960" height="540"></canvas>` : ''}<div class="tc-q-txt">${p.text}</div></div>`).join('')}</div>`;
       layer.classList.add('on');
+      const withCanvas = list.filter((p) => p.img || p.paint);
       layer.querySelectorAll('canvas').forEach((cv, i) => {
-        const p = list[i];
+        const p = withCanvas[i];
         const g = cv.getContext('2d');
+        g.scale(2, 2);
         if (p.img === 'crop') g.drawImage(canvas, p.sx, p.sy, p.sw, p.sh, 0, 0, 480, 270);
         if (typeof p.paint === 'function') p.paint(g);
       });
@@ -973,6 +1015,7 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
     S.phase = 'cover';
     modal(`
       <div class="tc-cover">
+        <img class="tc-cover-photo" src="/story5/capa.webp" alt="TOCA...! Nº 13" />
         <div class="tc-cover-mast">TOCA...!</div>
         <div class="tc-cover-strip"><span>EDIÇÃO EXTRA</span><span>Nº 13</span><span>Cr$ 15,00</span></div>
         <div class="tc-cover-art"><div class="tc-cover-hands">🖐️🖐️🖐️🎤🖐️🖐️</div><div class="tc-cover-bar">SAIDEIRA</div></div>
@@ -980,6 +1023,10 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
         <button type="button" class="tc-btn" id="tc-open">ABRIR A REVISTINHA</button>
         <div class="tc-help">ESPAÇO (ou o botão SEGURAR) segura a porta · arraste a partir do Nonato pra arremessar (ou clique nele e depois no alvo) · A/D ou clique troca de entrada · C calça a porta com o banquinho · 1-4 munição</div>
       </div>`, 'cover');
+    // a capa pintada substitui a capa montada no código (se a imagem não vier, fica a antiga)
+    const photo = document.querySelector('.tc-cover-photo');
+    const usePhoto = () => photo.closest('.tc-cover')?.classList.add('has-photo');
+    if (photo.complete && photo.naturalWidth) usePhoto(); else { photo.onload = usePhoto; photo.onerror = () => photo.remove(); }
     $('tc-open').addEventListener('click', async () => {
       audio();
       closeModal();
@@ -996,7 +1043,19 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
       startHour(0);
     });
   }
+  // o quadro pintado do GPT (paineis/*.webp); sem ele, o quadro desenhado no código
+  const PANEL_FILE = { violao: 'violao', grito: 'tocaaa', krak: 'krak', clang: 'clang', gerador: 'gerador', coro: 'coro', ronco: 'ronco', amanhecer: 'amanhecer', joinha: 'joinha' };
+  function paintPhoto(g, kind) {
+    const im = IMG[`p_${PANEL_FILE[kind]}`];
+    if (!im) return false;
+    g.drawImage(im, 0, 0, 480, 270);
+    return true;
+  }
   function paintPanel(g, kind) {
+    if (paintPhoto(g, kind)) return;
+    if (kind === 'gerador') kind = 'clang';
+    if (kind === 'coro') kind = 'grito';
+    if (kind === 'ronco') kind = 'krak';
     g.fillStyle = kind === 'krak' ? C.mag : kind === 'clang' ? '#8a9aa2' : C.cyan;
     g.fillRect(0, 0, 480, 270);
     g.lineWidth = 6; g.strokeStyle = C.ink;
@@ -1026,7 +1085,7 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
     }
     if (h.apagao) {
       SFX.gerador();
-      panels([{ text: 'NO QUINTAL, O GERADOR TOSSIU... E MORREU.', paint: (g) => paintPanel(g, 'clang') }], 2600);
+      panels([{ text: 'NO QUINTAL, O GERADOR TOSSIU... E MORREU.', paint: (g) => paintPanel(g, 'gerador') }], 2600);
       rec('apagou. o isqueiro da tia cida e a lanterna do celular. só.');
     }
     if (h.coro) return coro();
@@ -1036,8 +1095,8 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
     await panels([
       { text: 'A HORDA INTEIRA PAROU.', img: 'crop', sx: 0, sy: 100, sw: 480, sh: 270 },
       { text: 'RESPIROU FUNDO...', img: 'crop', sx: 40, sy: 300, sw: 240, sh: 135 },
-      { text: '"TOOOOOCAAAAA—"', paint: (g) => paintPanel(g, 'grito') },
-      { text: '...E O RONCO COLETIVO CORTOU A PALAVRA.', paint: (g) => paintPanel(g, 'krak') },
+      { text: '"TOOOOOCAAAAA—"', paint: (g) => paintPanel(g, 'coro') },
+      { text: '...E O RONCO COLETIVO CORTOU A PALAVRA.', paint: (g) => paintPanel(g, 'ronco') },
     ], 5600);
     setTimeout(() => alive && logVoice(setOperatorRemark, 'story5_coro', { priority: 'action', key: true }), 650);
     S.phase = 'wave';
@@ -1367,8 +1426,8 @@ export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, fin
       await new Promise((r) => setTimeout(r, 3000));
     }
     await panels([
-      { text: 'NO NASCER DO SOL, FORAM EMBORA EM FILA. CALMOS.', paint: (g) => { g.fillStyle = C.yellow; g.fillRect(0, 0, 480, 270); for (let i = 0; i < 9; i++) { g.fillStyle = C.ink; g.fillRect(40 + i * 46, 170 - i * 6, 18, 50 - i * 3); } } },
-      { text: 'O JUNINHO, POR ÚLTIMO, OLHOU PRA TRÁS E FEZ JOINHA.', paint: (g) => { g.fillStyle = C.cyan; g.fillRect(0, 0, 480, 270); g.font = 'bold 120px sans-serif'; g.fillText('👍', 170, 190); } },
+      { text: 'NO NASCER DO SOL, FORAM EMBORA EM FILA. CALMOS.', paint: (g) => { if (paintPhoto(g, 'amanhecer')) return; g.fillStyle = C.yellow; g.fillRect(0, 0, 480, 270); for (let i = 0; i < 9; i++) { g.fillStyle = C.ink; g.fillRect(40 + i * 46, 170 - i * 6, 18, 50 - i * 3); } } },
+      { text: 'O JUNINHO, POR ÚLTIMO, OLHOU PRA TRÁS E FEZ JOINHA.', paint: (g) => { if (paintPhoto(g, 'joinha')) return; g.fillStyle = C.cyan; g.fillRect(0, 0, 480, 270); g.font = 'bold 120px sans-serif'; g.fillText('👍', 170, 190); } },
     ], 4800);
     S.phase = 'end';
     const m = modal(`

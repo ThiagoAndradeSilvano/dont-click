@@ -91,4 +91,8 @@ export function statueSvg(n, { covered = false, portrait = false, empty = false 
   </svg>`;
 }
 
+// /santuario/estatua_N.png (400×880): onde começa o pedestal, em % da altura (medido no alfa).
+// Na Junção a estátua desmancha só até aí: sobra o pedestal pintado com os pés quebrados.
+export const ART_PEDESTAL_TOP = { 1: 83, 2: 81.2, 3: 79.7, 4: 77.7, 5: 75.9, 6: 74.3 };
+
 export const STATUE_SCALE = Object.fromEntries(Object.entries(AGE_SHAPE).map(([k, v]) => [k, v.h]));

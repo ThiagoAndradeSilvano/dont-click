@@ -7,7 +7,7 @@
 // Ninguém explica nada. O `log` não diz "sou eu" nem "não sou eu".
 // Arte opcional do dono: /santuario/juncao_figura.png (figura inteira) e /santuario/juncao_mao.png (a mão).
 // ============================================================================
-import { statueSvg } from './estatuas.js';
+import { statueSvg, ART_PEDESTAL_TOP } from './estatuas.js';
 import { tone, noise, stopAmbience } from './sfx.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -147,10 +147,18 @@ export async function playJuncao({ hall, ring, scenery, typeLog, isAlive }) {
 
   // ------------------------------------------------ 3. racham de cima pra baixo e viram pó
   for (const el of statues) {
-    const base = document.createElement('span');
-    base.className = 'sn-statue-base';
-    base.innerHTML = statueSvg(Number(el.dataset.n), { empty: true });
-    el.prepend(base);
+    const n = Number(el.dataset.n);
+    const hasArt = !!el.querySelector('.sn-statue-art img');
+    const ped = hasArt ? ART_PEDESTAL_TOP[n] / 100 : 0.86;
+    if (hasArt) {
+      el.style.setProperty('--ped', `${ART_PEDESTAL_TOP[n]}%`);
+      el.classList.add('jx-art');
+    } else {
+      const base = document.createElement('span');
+      base.className = 'sn-statue-base';
+      base.innerHTML = statueSvg(n, { empty: true });
+      el.prepend(base);
+    }
     el.classList.add('jx-crack');
     noise(0.25, { f: 3200, type: 'highpass', vol: 0.12 });
     await sleep(260);
@@ -161,7 +169,7 @@ export async function playJuncao({ hall, ring, scenery, typeLog, isAlive }) {
     await new Promise((res) => {
       const step = () => {
         const p = Math.min(1, (performance.now() - t0) / 1400);
-        spawnFrom(art, p * 0.86);
+        spawnFrom(art, p * ped);
         if (p < 1 && alive()) requestAnimationFrame(step); else res();
       };
       step();
