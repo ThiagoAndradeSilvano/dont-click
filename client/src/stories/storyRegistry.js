@@ -15,6 +15,7 @@ export function stopActiveStory() {
   try { activeCleanup?.(); } catch {}
   activeCleanup = null;
   abortIntros();
+  delete document.body.dataset.storyCur;
   document.getElementById('story-portal-overlay')?.remove();
 }
 
@@ -697,11 +698,15 @@ export async function launchStory(storyId, ctx) {
   if (!app) return;
   const skin = BOOK_SKINS[storyId] || BOOK_SKINS[1];
   if (INTROS[storyId]) preloadIntro(INTROS[storyId].theme);
-  const backToCave = () => ctx.returnToCave(ctx.caveState);
+  const backToCave = () => {
+    delete document.body.dataset.storyCur;
+    ctx.returnToCave(ctx.caveState);
+  };
 
   // 1) o livro fechado flutua no escuro vazando luz; no clique a capa abre e a luz toma a tela
   const ov = await openBook({ storyId, title: meta?.title, subtitle: meta?.subtitle, skin, onCancel: backToCave });
   if (gen !== launchGen) return;
+  document.body.dataset.storyCur = String(storyId);
 
   // fala de entrada do log durante a abertura (se o jogador pular antes, o próprio conto fala quando começar)
   const E = ENTRY_LOG[storyId];
@@ -717,9 +722,10 @@ export async function launchStory(storyId, ctx) {
     ...ctx,
     entryLogPlayed,
     registerCleanup: (fn) => { let ran = false; activeCleanup = () => { if (ran) return; ran = true; fn(); }; },
-    returnToCave: (...args) => { activeCleanup = null; ctx.returnToCave(...args); },
+    returnToCave: (...args) => { activeCleanup = null; delete document.body.dataset.storyCur; ctx.returnToCave(...args); },
     finishStory: async () => {
       activeCleanup = null;
+      delete document.body.dataset.storyCur;
       const res = await ctx.apiPost('/api/cave/complete-story', { storyId: String(storyId) });
       const updatedCave = res?.caveState || ctx.caveState;
       ctx.returnToCave(updatedCave, { justEarnedBook: `book_${storyId}`, remark: res?.remark });

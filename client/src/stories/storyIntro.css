@@ -102,7 +102,7 @@
   transform: rotateX(8deg) rotateY(-16deg) translateY(40px) scale(0.9);
   opacity: 0;
   transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 1.1s ease, filter 1.6s ease;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
 }
 .bk2.in .bk2-book {
   transform: rotateX(6deg) rotateY(-12deg);
@@ -318,7 +318,7 @@
   background: color-mix(in srgb, var(--leather) 70%, #000);
   border: 1px solid var(--gold);
   padding: 6px 22px;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
   box-shadow: 0 0 18px color-mix(in srgb, var(--light) 30%, transparent);
   animation: bk2Pulse 2.4s ease-in-out infinite;
 }
@@ -331,7 +331,7 @@
   color: #7a7088;
   background: none;
   border: none;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
 }
 .bk2-cancel:hover {
   color: #c8c0d8;
@@ -414,7 +414,7 @@
 .si-layer {
   position: absolute;
   inset: 0;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
 }
 .si-title {
   position: absolute;
@@ -426,7 +426,7 @@
   gap: clamp(6px, 2dvh, 18px);
   text-align: center;
   padding: 0 4vw;
-  cursor: default;
+  cursor: var(--story-cur, default);
 }
 .si-pre {
   letter-spacing: 0.5em;
@@ -472,7 +472,7 @@
   font-size: clamp(14px, 2.6dvh, 22px);
   letter-spacing: 3px;
   padding: 5px 22px;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
   animation: siBlink 1.6s steps(2) infinite;
 }
 @keyframes siBlink {
@@ -491,7 +491,7 @@
   background: none;
   border: none;
   opacity: 0.6;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
 }
 .si-back:hover {
   opacity: 1;
@@ -535,7 +535,7 @@
   font-family: inherit;
   font-size: 13px;
   padding: 3px 12px;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
 }
 
 /* --- Livro I: fronteira (estêncil, concreto, carimbo vermelho) --- */

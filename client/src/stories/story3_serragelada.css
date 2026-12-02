@@ -123,7 +123,7 @@ body.story-mode-3sg .operator-tag {
 }
 #sg-over {
   touch-action: none;
-  cursor: pointer;
+  cursor: var(--story-cur, pointer);
 }
 /* barra de cima, dentro da tela, estilo menu de PS1 */
 .sg-hudbar {
@@ -161,7 +161,7 @@ body.story-mode-3sg .operator-tag {
   color: var(--sg-ice);
   border: 1px solid var(--sg-line);
   padding: 2px 10px;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
   transition: background 0.2s, color 0.2s;
 }
 .sg-menu-btn:hover {
@@ -260,7 +260,7 @@ body.story-mode-3sg .operator-tag {
   inset: 0;
   z-index: 7;
   display: none;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
 }
 .sg-intro.on {
   display: block;
@@ -281,7 +281,7 @@ body.story-mode-3sg .operator-tag {
   gap: clamp(6px, 2cqh, 16px);
   background: radial-gradient(ellipse at 50% 45%, rgba(6, 10, 16, 0.25), rgba(6, 10, 16, 0.75));
   text-align: center;
-  cursor: default;
+  cursor: var(--story-cur, default);
 }
 .sg-title-screen.out {
   animation: sgOut 0.7s ease forwards;
@@ -355,7 +355,7 @@ body.story-mode-3sg .operator-tag {
   border: 1px solid rgba(52, 69, 90, 0.6);
   text-shadow: 0 2px 6px #000;
   padding: 3px 16px;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
 }
 .sg-tmenu:hover {
   border-color: var(--sg-line);
@@ -381,7 +381,7 @@ body.story-mode-3sg .operator-tag {
   background: transparent;
   color: #6a7a8a;
   border: none;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
 }
 .sg-title-back:hover {
   color: var(--sg-ice);
@@ -440,7 +440,7 @@ body.story-mode-3sg .operator-tag {
   color: #8a9aaa;
   border: 1px solid var(--sg-line);
   padding: 2px 10px;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
 }
 /* regulamento do caseiro (passo a passo) */
 .sg-reg {
@@ -570,7 +570,7 @@ body.story-mode-3sg .operator-tag {
   color: #e8dcc0;
   border: 1px solid #4a5a6a;
   padding: 3px 10px;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
   text-align: left;
 }
 .sg-opt:hover {
@@ -684,12 +684,12 @@ body.story-mode-3sg .operator-tag {
   color: #2a1a08;
   border: 1px solid #5a4010;
   padding: 1px 8px;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
 }
 .sg-ptab.empty {
   background: #4a3a28;
   color: #7a6a50;
-  cursor: default;
+  cursor: var(--story-cur, default);
 }
 .sg-ptab.sel {
   box-shadow: inset 0 0 0 2px #fff6d0;
@@ -756,7 +756,7 @@ body.story-mode-3sg .operator-tag {
   color: #24201a;
   border: 1px solid #5a4a3a;
   padding: 6px 0;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
 }
 .sg-bnum.on {
   background: #c8a040;
@@ -1075,7 +1075,7 @@ body.story-mode-3sg .operator-tag {
   background: #2a180a;
   border: 1px solid #6a4a28;
   padding: 4px 8px;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
   line-height: 1.2;
 }
 .sg-popt b {
@@ -1120,7 +1120,7 @@ body.story-mode-3sg .operator-tag {
 .sg-switch.live .sg-line,
 .sg-switch.urgent .sg-line {
   border-color: #c8a040;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
 }
 .sg-switch.urgent .sg-line {
   color: #ffb0a0;

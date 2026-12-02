@@ -78,7 +78,7 @@ body.story-mode-5t {
   height: 100%;
   display: block;
   touch-action: none;
-  cursor: crosshair;
+  cursor: var(--story-cur, crosshair);
 }
 /* retícula de gibi por cima de tudo (o filtro de impressão) */
 .tc-dots {
@@ -156,7 +156,7 @@ body.story-mode-5t {
   border: 3px solid #141414;
   box-shadow: 3px 3px 0 #141414;
   padding: 0.15em 0.7em;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
   touch-action: none;
 }
 .tc-hold:active {
@@ -244,7 +244,7 @@ body.story-mode-5t {
   background: #fff;
   border: 2px solid #141414;
   padding: 1px 6px;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
   white-space: nowrap;
 }
 .tc-am.on,
@@ -258,7 +258,7 @@ body.story-mode-5t {
 .tc-am:disabled,
 .tc-disc:disabled {
   opacity: 0.35;
-  cursor: default;
+  cursor: var(--story-cur, default);
 }
 .tc-juke {
   background: #3a1a2a;
@@ -390,7 +390,7 @@ body.story-mode-5t {
   border: 3px solid #141414;
   box-shadow: 4px 4px 0 #141414;
   padding: 0.1em 0.9em;
-  cursor: pointer;
+  cursor: var(--story-cur-hover, pointer);
 }
 .tc-btn:hover {
   background: #e24a5e;
@@ -410,7 +410,7 @@ body.story-mode-5t {
 }
 .tc-btn:disabled {
   opacity: 0.6;
-  cursor: default;
+  cursor: var(--story-cur, default);
 }
 
 /* capa da revistinha */

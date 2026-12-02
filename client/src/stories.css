@@ -4171,16 +4171,51 @@ body.story-mode-2 {
 }
 
 /* ===== ponteiros novos (arte do dono): um por conto + o brilho quando passa em cima de algo clicável ===== */
-body.story-mode-3sg { cursor: url('/cursors/cursor_3.png') 0 0, auto; }
-body.story-mode-4ap { cursor: url('/cursors/cursor_4.png') 0 0, auto; }
-body.story-mode-5t { cursor: url('/cursors/cursor_5.png') 0 0, auto; }
-body.story-mode-6tc { cursor: url('/cursors/cursor_6.png') 0 0, auto; }
-body.story-mode-1 :is(button, a, [role='button'], [data-drag-book], .clickable):hover { cursor: url('/cursors/cursor_1_hover.png') 0 0, pointer; }
-body.story-mode-2 :is(button, a, [role='button'], .clickable, .s2-art-hotspot):hover { cursor: url('/cursors/cursor_2_hover.png') 0 0, pointer; }
-body.story-mode-3sg :is(button, a, [role='button'], .clickable):hover { cursor: url('/cursors/cursor_3_hover.png') 0 0, pointer; }
-body.story-mode-4ap :is(button, a, [role='button'], .clickable):hover { cursor: url('/cursors/cursor_4_hover.png') 0 0, pointer; }
-body.story-mode-5t :is(button, a, [role='button'], .clickable):hover { cursor: url('/cursors/cursor_5_hover.png') 0 0, pointer; }
-body.story-mode-6tc :is(button, a, [role='button'], .clickable):hover { cursor: url('/cursors/cursor_6_hover.png') 0 0, pointer; }
+body.story-mode-1, body[data-story-cur='1'] {
+  --story-cur: url('/cursors/cursor_1.png') 0 0, auto;
+  --story-cur-hover: url('/cursors/cursor_1_hover.png') 0 0, pointer;
+  cursor: var(--story-cur);
+}
+body.story-mode-2, body[data-story-cur='2'] {
+  --story-cur: url('/cursors/cursor_2.png') 0 0, auto;
+  --story-cur-hover: url('/cursors/cursor_2_hover.png') 0 0, pointer;
+  cursor: var(--story-cur);
+}
+body.story-mode-3, body.story-mode-3sg, body[data-story-cur='3'] {
+  --story-cur: url('/cursors/cursor_3.png') 0 0, auto;
+  --story-cur-hover: url('/cursors/cursor_3_hover.png') 0 0, pointer;
+  cursor: var(--story-cur);
+}
+body.story-mode-4, body.story-mode-4ap, body[data-story-cur='4'] {
+  --story-cur: url('/cursors/cursor_4.png') 0 0, auto;
+  --story-cur-hover: url('/cursors/cursor_4_hover.png') 0 0, pointer;
+  cursor: var(--story-cur);
+}
+body.story-mode-5, body.story-mode-5t, body[data-story-cur='5'] {
+  --story-cur: url('/cursors/cursor_5.png') 0 0, auto;
+  --story-cur-hover: url('/cursors/cursor_5_hover.png') 0 0, pointer;
+  cursor: var(--story-cur);
+}
+body.story-mode-6, body.story-mode-6tc, body[data-story-cur='6'] {
+  --story-cur: url('/cursors/cursor_6.png') 0 0, auto;
+  --story-cur-hover: url('/cursors/cursor_6_hover.png') 0 0, pointer;
+  cursor: var(--story-cur);
+}
+body:is([class*='story-mode-'], [data-story-cur]) :is(
+  button:not(:disabled),
+  a,
+  [role='button'],
+  [data-drag-book],
+  .clickable,
+  .s2-art-hotspot,
+  .s2-inv-card,
+  .t6-fam,
+  .t6-ph,
+  .sg-switch.live .sg-line,
+  .sg-switch.urgent .sg-line
+):hover {
+  cursor: var(--story-cur-hover) !important;
+}
 
 /* ===== leitor do livro: a página desenhada (book_N_spread.webp) de fundo, o texto em cima das duas folhas ===== */
 @media (min-width: 681px) and (min-height: 460px) {
