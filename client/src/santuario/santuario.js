@@ -14,6 +14,7 @@ import { SFX, startAmbience, stopAmbience } from './sfx.js';
 import { createScenery } from './cenario.js';
 import { RING } from './ring.js';
 import { playJuncao } from './juncao.js';
+import { startPlaqueFx } from './plaqueFx.js';
 
 const LOCAL_KEY = 'naoclique_santuario_v1';
 
@@ -80,7 +81,7 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
 
   // ---------------------------------------------------------------- estátuas
   const portrait = (n) => `<div class="sn-portrait">${statueSvg(n, { portrait: true })}</div>`;
-  const joined = () => S.step === 'escada';
+  const joined = () => S.step === 'escada' || S.step === 'subiu';
   function drawRing() {
     if (joined()) { drawAfter(); return; }
     ring.innerHTML = S.statues.map((st, i) => {
@@ -142,21 +143,85 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
     scenery.fx.drain = scenery.fx.drainTo = 1;
     $('sn-progress').innerHTML = '';
     const el = $('sn-hint');
-    el.innerHTML = '<button type="button" class="sn-opt sn-down" id="sn-down">↓ descer</button>';
+    el.innerHTML = '<button type="button" class="sn-opt sn-down" id="sn-down">↑ subir</button>';
     el.classList.add('btn');
-    $('sn-down').addEventListener('click', descend);
+    $('sn-down').addEventListener('click', climb);
   }
-  // o Arquivo ainda não existe: a escada termina numa porta trancada
-  async function descend() {
+  // a escada sobe até uma porta branca sem maçaneta: só abre com a frase que as 6 estátuas deixaram (em pedaços)
+  async function climb() {
     if (busy) return;
     busy = true;
     SFX.pedra();
-    talk.setSpeaker('', '', 6);
-    talk.show();
-    await talk.lines(['Os degraus são de mármore branco. Limpos. Nenhuma folha, nenhum musgo.', 'Lá embaixo, uma porta branca com uma janelinha de vidro aramado. Do outro lado, uma luz fria zumbindo.', 'Trancada.', '(o que tem atrás dela chega numa próxima atualização)']);
-    await talk.waitNext();
-    talk.hide();
-    busy = false;
+    if (S.step === 'subiu') {
+      talk.setSpeaker('', '', 6);
+      talk.show();
+      await talk.lines(['A porta lá em cima continua aberta.', 'Do outro lado, só luz. E um cheiro de bolo.', '(o que tem depois dela chega numa próxima atualização)']);
+      await talk.waitNext();
+      talk.hide();
+      busy = false;
+      return;
+    }
+    const ov = document.createElement('div');
+    ov.className = 'sn-plaque sn-door-ov';
+    ov.innerHTML = `
+      <div class="sn-door">
+        <div class="sn-door-light"></div>
+        <p class="sn-door-h">Lá em cima, uma porta branca. Sem maçaneta, sem fechadura.</p>
+        <p class="sn-door-t">Riscado na madeira, com letra de criança:<br/><em>só abre pra quem lembra o que ele dizia.</em></p>
+        <form class="sn-door-form" id="sn-door-form" autocomplete="off">
+          <input id="sn-door-in" maxlength="120" spellcheck="false" autocapitalize="off" placeholder="..." aria-label="o que ele dizia" />
+          <button type="submit" class="sn-opt sel">DIZER</button>
+        </form>
+        <div class="sn-plaque-reply" id="sn-door-reply"></div>
+        <div class="sn-plaque-foot">
+          <button type="button" class="sn-opt ghost" id="sn-door-cad">📓 caderno</button>
+          <button type="button" class="sn-opt ghost" id="sn-door-x">descer de volta</button>
+        </div>
+      </div>`;
+    hall.appendChild(ov);
+    requestAnimationFrame(() => ov.classList.add('on'));
+    const input = ov.querySelector('#sn-door-in');
+    setTimeout(() => input.focus({ preventScroll: true }), 400);
+    const close = () => { window.removeEventListener('keydown', kd); ov.classList.remove('on'); setTimeout(() => ov.remove(), 300); busy = false; };
+    const kd = (e) => { if (e.key === 'Escape') close(); };
+    window.addEventListener('keydown', kd);
+    ov.querySelector('#sn-door-x').addEventListener('click', close);
+    ov.querySelector('#sn-door-cad').addEventListener('click', () => openCaderno(hall, S.clues));
+    let sending = false;
+    ov.querySelector('#sn-door-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (sending) return;
+      const phrase = input.value.trim();
+      if (!phrase) return;
+      sending = true;
+      const r = await apiPost('/api/santuario/door', { phrase });
+      sending = false;
+      const reply = ov.querySelector('#sn-door-reply');
+      if (!r) { reply.textContent = 'A porta não respondeu. (sem conexão: tenta de novo)'; return; }
+      if (r.correct) {
+        S = r.sanctuary; saveLocal(S);
+        ov.classList.add('open');
+        reply.textContent = '';
+        [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => SFX.vela(), i * 180));
+        SFX.pedra();
+        setTimeout(async () => {
+          window.removeEventListener('keydown', kd);
+          ov.remove();
+          talk.setSpeaker('', '', 6);
+          talk.show();
+          await talk.lines(['A porta abriu sozinha, pra fora, sem barulho.', 'Do outro lado, só luz. E um cheiro de bolo.', '(o que tem depois dela chega numa próxima atualização)']);
+          await talk.waitNext();
+          talk.hide();
+          busy = false;
+        }, 2600);
+        return;
+      }
+      SFX.erro();
+      const box = ov.querySelector('.sn-door');
+      box.classList.remove('rumble'); void box.offsetWidth; box.classList.add('rumble');
+      reply.textContent = r.near || 'Nada. A porta continua branca e fechada.';
+      input.select();
+    });
   }
   drawRing();
 
@@ -267,12 +332,16 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
     return new Promise((resolve) => {
       const ov = document.createElement('div');
       ov.className = 'sn-plaque';
+      const lines = Array.isArray(st.plaque) ? st.plaque : [st.plaque || ''];
+      const assets = (st.plaqueAssets || []).map((a) => (a.type === 'img' ? `<img src="${a.src}" alt="${a.alt || ''}" draggable="false" />` : a.type === 'audio' ? `<audio src="${a.src}" controls preload="auto"></audio>` : '')).join('');
+      const media = assets || st.plaqueFx;
       ov.innerHTML = `
-        <div class="sn-plaque-stone">
+        <div class="sn-plaque-stone ${media ? 'has-media' : ''}">
           <div class="sn-plaque-h">ESTÁTUA ${st.roman}</div>
-          <p class="sn-plaque-text">${st.plaque || ''}</p>
+          <div class="sn-plaque-text">${lines.map((l) => `<p>${l}</p>`).join('')}</div>
+          ${media ? `<div class="sn-plaque-media" id="sn-plaque-media">${assets}</div>` : ''}
           <form class="sn-plaque-form" id="sn-plaque-form" autocomplete="off">
-            <input id="sn-plaque-in" inputmode="numeric" maxlength="12" placeholder="____" aria-label="resposta" />
+            <input id="sn-plaque-in" maxlength="60" spellcheck="false" autocapitalize="off" placeholder="______" aria-label="resposta" />
             <button type="submit" class="sn-opt sel">GRAVAR NA PEDRA</button>
           </form>
           <div class="sn-plaque-reply" id="sn-plaque-reply"></div>
@@ -284,9 +353,11 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
       hall.appendChild(ov);
       SFX.pedra();
       requestAnimationFrame(() => ov.classList.add('on'));
+      const shake = () => { const s = ov.querySelector('.sn-plaque-stone'); s.classList.remove('rumble'); void s.offsetWidth; s.classList.add('rumble'); };
+      const stopFx = st.plaqueFx ? startPlaqueFx(st.plaqueFx, ov.querySelector('#sn-plaque-media'), { shake }) : () => {};
       const input = ov.querySelector('#sn-plaque-in');
       setTimeout(() => input.focus({ preventScroll: true }), 400);
-      const close = () => { window.removeEventListener('keydown', kd); ov.classList.remove('on'); setTimeout(() => ov.remove(), 300); busy = false; resolve(); };
+      const close = () => { stopFx(); window.removeEventListener('keydown', kd); ov.classList.remove('on'); setTimeout(() => ov.remove(), 300); busy = false; resolve(); };
       const kd = (e) => { if (e.key === 'Escape') close(); };
       window.addEventListener('keydown', kd);
       ov.querySelector('#sn-plaque-x').addEventListener('click', close);

@@ -29,7 +29,8 @@ const OY = 14;
 const UNLOCK_KEY = 'sn_labirinto_seletor';
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
-const TRIGRAMS = [[1, 1, 1], [0, 0, 0], [1, 0, 1], [0, 1, 0], [1, 1, 0], [0, 1, 1], [1, 0, 0], [0, 0, 1]];
+// na tela quebrada a máquina repete uma fileira de dois em dois (M A Q U I N A em código): pista da placa III
+const HEXROW = ['4D', '41', '51', '55', '49', '4E', '41'];
 
 export default function start({ mount, win, lose }) {
   const S = makeScreen(mount, W, H, { crt: true });
@@ -49,9 +50,12 @@ export default function start({ mount, win, lose }) {
     garbage = [];
     if (killScreen) {
       // a máquina não sabe contar 256: a metade da direita vira lixo (parede) com trigramas no meio
+      let hx = 0;
       for (let r = 1; r < ROWS - 1; r++) for (let c = 10; c < COLS - 1; c++) {
         grid[r][c] = '#';
-        garbage.push({ r, c, kind: Math.random() < 0.16 ? 'tri' : 'junk', tri: TRIGRAMS[(Math.random() * 8) | 0], col: ['#f44', '#4f4', '#44f', '#ff4', '#f4f', '#4ff', '#fff'][(Math.random() * 7) | 0], ch: '#%&@$?!0123456789ABCDEF'[(Math.random() * 22) | 0] });
+        // a fileira aparece inteira e em ordem em algumas linhas (da esquerda pra direita)
+        const inRow = r % 3 === 1 && c >= 11 && c < 11 + HEXROW.length;
+        garbage.push({ r, c, kind: inRow ? 'hex' : 'junk', hex: inRow ? HEXROW[(c - 11) % HEXROW.length] : '', n: hx++, col: ['#f44', '#4f4', '#44f', '#ff4', '#f4f', '#4ff', '#fff'][(Math.random() * 7) | 0], ch: '#%&@$?!0123456789ABCDEF'[(Math.random() * 22) | 0] });
       }
     }
     dotsLeft = 0;
@@ -259,9 +263,8 @@ export default function start({ mount, win, lose }) {
       for (const k of garbage) {
         const x = k.c * T; const y = OY + k.r * T;
         if (Math.random() < 0.02) { k.col = ['#f44', '#4f4', '#44f', '#ff4', '#f4f', '#4ff', '#fff'][(Math.random() * 7) | 0]; }
-        if (k.kind === 'tri') {
-          g.fillStyle = '#ffe060';
-          k.tri.forEach((bit, i) => { const yy = y + 2 + i * 3; if (bit) g.fillRect(x + 2, yy, 8, 2); else { g.fillRect(x + 2, yy, 3, 2); g.fillRect(x + 7, yy, 3, 2); } });
+        if (k.kind === 'hex') {
+          g.fillStyle = '#ffe060'; g.font = 'bold 7px monospace'; g.textAlign = 'center'; g.fillText(k.hex, x + T / 2, y + T - 3);
         } else { g.fillStyle = k.col; g.font = '9px monospace'; g.textAlign = 'center'; g.fillText(k.ch, x + T / 2, y + T - 2); }
       }
     }

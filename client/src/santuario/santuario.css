@@ -838,3 +838,185 @@ body.sn-red-hand * {
 @keyframes snDown {
   50% { box-shadow: 0 0 28px rgba(220, 235, 250, 0.75); }
 }
+
+/* ------------------------------------------------------------------ placas no estilo da tela preta (imagem, som, efeito) */
+.sn-plaque-text p {
+  margin: 0 0 4px;
+}
+.sn-plaque-stone.has-media {
+  width: min(94%, 760px);
+}
+.sn-plaque-media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  margin: 2px auto 12px;
+  max-width: 100%;
+}
+.sn-plaque-media img {
+  display: block;
+  max-width: 100%;
+  max-height: 24cqh;
+  object-fit: contain;
+  border: 2px solid #12100d;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  background: #000;
+}
+.sn-plaque-media:has(img + img) {
+  /* as duas fotos do chuvisco, uma embaixo da outra */
+  flex-direction: column;
+}
+.sn-plaque-media:has(img + img) img {
+  max-height: 15cqh;
+}
+.sn-plaque-media audio {
+  width: min(360px, 90%);
+  filter: sepia(0.4) brightness(0.85);
+}
+.sn-fx {
+  display: block;
+  max-width: 100%;
+  max-height: 34cqh;
+  border: 3px solid #12100d;
+  box-shadow: inset 0 0 20px #000, 0 4px 14px rgba(0, 0, 0, 0.6);
+  background: #000;
+}
+.sn-fx-hop {
+  max-height: 50cqh;
+}
+/* amostra de tinta (estátua III) */
+.sn-swatch {
+  display: inline-block;
+  width: clamp(48px, 10cqh, 84px);
+  height: clamp(48px, 10cqh, 84px);
+  margin: 8px 10px 0;
+  border: 3px solid #12100d;
+  border-radius: 6px 6px 10px 10px;
+  box-shadow: inset 0 6px 10px rgba(255, 255, 255, 0.08), 0 4px 10px rgba(0, 0, 0, 0.6);
+  vertical-align: middle;
+}
+/* o trovão sacode a placa (pra quem joga sem som também sentir) */
+.sn-plaque-stone.rumble {
+  animation: snRumble 1.2s ease-out;
+}
+@keyframes snRumble {
+  0%, 100% { transform: none; }
+  10% { transform: translate(-3px, 1px); }
+  20% { transform: translate(3px, -1px); }
+  30% { transform: translate(-2px, 2px); }
+  45% { transform: translate(2px, -1px); }
+  60% { transform: translate(-1px, 1px); }
+  80% { transform: translate(1px, 0); }
+}
+.sn-plaque-form input {
+  letter-spacing: 3px;
+  width: min(14em, 70%);
+  text-transform: lowercase;
+}
+
+/* ------------------------------------------------------------------ a porta lá em cima da escada */
+.sn-door-ov {
+  background: radial-gradient(ellipse at 50% 30%, rgba(245, 250, 255, 0.22), rgba(0, 0, 0, 0.86) 70%);
+}
+.sn-door {
+  position: relative;
+  width: min(86%, 520px);
+  max-height: 94%;
+  box-sizing: border-box;
+  padding: clamp(18px, 5cqh, 40px) clamp(18px, 4cqw, 36px);
+  background: linear-gradient(180deg, #f4f2ec, #dcd8ce);
+  border: 10px solid #cfc9bc;
+  outline: 2px solid #8a857a;
+  border-radius: 4px;
+  box-shadow: 0 0 70px rgba(245, 250, 255, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.6), inset 0 0 30px rgba(0, 0, 0, 0.08);
+  color: #3a3631;
+  font-family: 'Cinzel', serif;
+  text-align: center;
+  overflow: hidden;
+}
+.sn-door::before,
+.sn-door::after {
+  /* almofadas da porta */
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  height: 18%;
+  border: 2px solid rgba(120, 114, 102, 0.35);
+  pointer-events: none;
+}
+.sn-door::before { top: 5%; }
+.sn-door::after { bottom: 5%; }
+.sn-door-h {
+  margin: 0 0 12px;
+  font-size: clamp(13px, 3cqh, 19px);
+  letter-spacing: 1px;
+}
+.sn-door-t {
+  margin: 0 0 16px;
+  font-size: clamp(12px, 2.8cqh, 17px);
+  line-height: 1.5;
+}
+.sn-door-t em {
+  font-family: 'Pixelify Sans', cursive;
+  font-style: normal;
+  font-size: 1.15em;
+  color: #6a3a2a;
+}
+.sn-door-form {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.sn-door-form input {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(14px, 3cqh, 19px);
+  width: min(100%, 26em);
+  padding: 6px 10px;
+  color: #2a2622;
+  background: #fffdf8;
+  border: 2px solid #8a857a;
+  text-transform: lowercase;
+}
+.sn-door .sn-plaque-reply {
+  color: #5a3a2a;
+  min-height: 1.4em;
+  margin-top: 10px;
+}
+.sn-door.rumble {
+  animation: snRumble 0.9s ease-out;
+}
+/* abriu: a porta vira luz */
+.sn-door-light {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.sn-door-ov.open .sn-door {
+  transform-origin: 0 50%;
+  animation: snDoorOpen 2.4s ease-in forwards;
+}
+.sn-door-ov.open .sn-door-light {
+  animation: snDoorLight 2.4s ease-in forwards;
+}
+.sn-door-ov.open {
+  animation: snDoorWhite 2.6s ease-in forwards;
+}
+@keyframes snDoorOpen {
+  0% { transform: perspective(900px) rotateY(0); }
+  100% { transform: perspective(900px) rotateY(-70deg); }
+}
+@keyframes snDoorLight {
+  60% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+@keyframes snDoorWhite {
+  70% { background: rgba(255, 255, 255, 0.6); }
+  100% { background: #fff; }
+}

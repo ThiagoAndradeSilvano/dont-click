@@ -228,15 +228,17 @@ export async function playJuncao({ hall, ring, scenery, typeLog, isAlive }) {
   await sleep(1300);
   if (!alive()) return cleanup();
 
-  // ------------------------------------------------ 7. a figura afunda, o lago escoa, aparece a escada branca
+  // ------------------------------------------------ 7. a figura afunda, o lago escoa e a escada branca SOBE até a luz do teto
   fig.classList.add('sink');
   noise(3.5, { f: 260, vol: 0.18 });
   for (let i = 0; i < 14; i++) tone(120 + Math.random() * 90, 60, 0.18, { vol: 0.05, t: 0.6 + i * 0.28 }); // gluglu do ralo
   scenery.fx.drainTo = 1;
-  await sleep(4200);
+  // cada degrau que sobe é uma pedra encaixando (os degraus aparecem entre 1,2s e 4s do escoamento)
+  for (let i = 0; i < 16; i++) { noise(0.12, { f: 220 + i * 18, vol: 0.12, t: 1.25 + i * 0.175 }); tone(70 + i * 4, 50, 0.1, { vol: 0.05, t: 1.25 + i * 0.175 }); }
+  await sleep(4400);
   fig.remove();
-  tone(880, 880, 2.5, { type: 'sine', vol: 0.012 }); tone(1760, 1760, 2.5, { type: 'sine', vol: 0.006 }); // zumbido de lâmpada fria lá embaixo
-  await sleep(1200);
+  [1320, 1760, 2640].forEach((f, i) => tone(f, f, 3, { type: 'sine', vol: 0.012, t: i * 0.25 })); // a luz lá em cima
+  await sleep(1400);
   cleanup();
 
   function cleanup() {

@@ -4,7 +4,7 @@
 // No toque: botões na tela. Barra de vida pros dois; nocaute de um lado ou do outro.
 // OS ESPECIAIS DELE: quando a vida dele passa de certos pontos, ele para, levanta os dois braços com
 // bandeirinhas numa posição (e o joystick do canto mostra as duas direções) e depois ataca. As 5 poses, em
-// ordem, são letras do alfabeto de bandeirinhas: B, R, O, W, N.
+// ordem, são letras do alfabeto de bandeirinhas: S, O, B, R, E (pista da placa V: uma foto SOBRE a outra).
 import { makeScreen } from './_tela.js';
 import { tone, noise } from '../sfx.js';
 
@@ -13,7 +13,7 @@ const W = 320; const H = 200; const FLOOR = 172;
 const DIR = { S: Math.PI / 2, SW: (3 * Math.PI) / 4, W: Math.PI, NW: (-3 * Math.PI) / 4, N: -Math.PI / 2, NE: -Math.PI / 4, E: 0, SE: Math.PI / 4 };
 const ARROW = { S: '↓', SW: '↙', W: '←', NW: '↖', N: '↑', NE: '↗', E: '→', SE: '↘' };
 // as 5 poses (vistas de frente, como quem olha pra ele): B R O W N
-const POSES = [['S', 'W'], ['W', 'E'], ['W', 'NW'], ['NE', 'E'], ['SW', 'SE']];
+const POSES = [['W', 'SE'], ['W', 'NW'], ['S', 'W'], ['W', 'E'], ['S', 'NE']];
 const THRESH = [86, 69, 52, 35, 18];
 
 export default function start({ mount, win, lose }) {

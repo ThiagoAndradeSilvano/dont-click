@@ -1,8 +1,8 @@
 // Falas das 6 estátuas (a mesma pessoa crescendo) e as poucas falas do `log` no santuário.
 // REGRA: nenhuma estátua diz a idade. Quem joga percebe pelo jeito de falar (o pequeno fala como criança,
 // o do meio é marrento, o último já é adulto cansado). Nunca explicam o enigma: a charada é a placa.
-// As frases que parecem soltas (TV azul, raio, dois dedos, livro pulando, coisa que treme, máquina que
-// finge ser gente) são o empurrãozinho de cada enigma. Não tirar sem trocar por outro.
+// As frases que parecem soltas (letra de mão, raio, cor com número, língua de casa, duas fotos, papel furado)
+// são o empurrãozinho de cada placa. Não tirar sem trocar por outro.
 
 export const STATUE_TALK = {
   1: {
@@ -15,7 +15,7 @@ export const STATUE_TALK = {
     afterRude: ['Você foi chato comigo... mas eu deixo você brincar mesmo assim.'],
     chat: [
       'Na máquina do tênis eu ganho de todo mundo. Do meu pai não. Ele deixa eu ganhar, mas eu sei.',
-      'Quando a TV fica azul e sem nada, eu fico olhando. Parece que alguém vai aparecer.',
+      'Minha mãe me ensinou a letra de mão com o dedo no vidro embaçado. Some rapidinho. Tem que ler enquanto escreve.',
       'No esconde-esconde, o melhor lugar é onde todo mundo passa do lado e não olha.',
     ],
     rude: { label: 'Xingar a estátua', reply: 'A estátua abaixa a cabeça. "Isso é palavrão. Vou contar pra minha mãe."' },
@@ -52,7 +52,7 @@ export const STATUE_TALK = {
     chat: [
       'Toda máquina tem um número que ela não aguenta. Gente também.',
       'Pega-varetas é paciência. Quem tem pressa mexe a mesa toda.',
-      'Dá pra contar qualquer coisa só com dois dedos. Pergunta pra um computador.',
+      'Pra máquina, até cor tem número. Pergunta pra qualquer computador.',
     ],
     rude: { label: 'Xingar a estátua', reply: 'A estátua respira fundo. "Anotado."' },
     g2: 'Agora a mesa. Uma vareta de cada vez. Não encosta nas outras.',
@@ -70,7 +70,7 @@ export const STATUE_TALK = {
     chat: [
       'Os bloquinhos caem e ninguém pergunta se eles queriam cair.',
       'Amarelinha é coisa de criança. Mas eu ainda sei pular. Não conta pra ninguém.',
-      'Tem livro que dá pra ler pulando os capítulos. Eu só leio esses.',
+      'Lá em casa a gente tinha uma língua só nossa. Ele ouvia tudo e não entendia nada.',
     ],
     rude: { label: 'Xingar a estátua', reply: '"Nossa. Que original. Ensaiou no espelho?"' },
     g2: 'Agora a amarelinha. E não pisa na linha, pelo amor.',
@@ -87,8 +87,8 @@ export const STATUE_TALK = {
     afterRude: ['Tá com raiva de quê? Não fui eu que te prendi aqui.'],
     chat: [
       'Os golpes dele parecem dança. Olha os braços, não o corpo.',
-      'Tem coisa que treme sem ninguém encostar. A gente acha que tá parado, mas não tá.',
-      'Quem descobre primeiro quase nunca fica com a fama. Isso me tira do sério.',
+      'Tem foto que sozinha não mostra nada. Precisa da outra.',
+      'Meu pai guardava tudo em duas vias. Dizia que uma via sozinha mente.',
     ],
     rude: { label: 'Xingar a estátua', reply: 'A estátua fecha o punho. A pedra estala. "...Não vale a pena."' },
     g2: 'Agora o triângulo. Mira, respira e peteleco.',
@@ -106,7 +106,7 @@ export const STATUE_TALK = {
     chat: [
       'O menino do jogo da velha não perde nunca. Mas empatar com ele também ensina.',
       'Máquina de pelúcia mente. A pergunta é se ela sabe que mente.',
-      'Às vezes eu acho que uma máquina consegue se passar por gente. Às vezes acho que é o contrário.',
+      'Antes de ter tela, a gente conversava com a máquina furando papel. Ela lia os buracos.',
     ],
     rude: { label: 'Xingar a estátua', reply: 'A estátua olha pra você por muito tempo. "Você fala igual alguém que eu conheci."' },
     g2: 'Agora a garra. Lembra o que o menino te ensinou.',

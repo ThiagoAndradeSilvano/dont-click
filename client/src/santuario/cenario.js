@@ -254,45 +254,43 @@ export function createScenery(bgCanvas, fgCanvas, host, getState) {
     g.restore();
   }
   // a escada de mármore branco no meio do lago seco, limpa demais pra uma gruta, com luz fria lá embaixo
+  // a escada de mármore branco que SOBE do lago seco até a abertura de luz no teto (aparece degrau por degrau)
   function drawStairs(t) {
     if (paint) drawBasin();
-    const cx = W * POOL.x; const cy = H * POOL.y; const ry = H * POOL.ry;
-    const a = Math.max(0, Math.min(1, (fx.drain - 0.35) / 0.65));
-    if (a <= 0) return;
-    // a boca no chão do lago: trapézio (perto = embaixo, mais largo); os degraus descem se afastando
-    const ow = W * 0.085; const oh = ry * 1.7;
-    const top = cy - oh * 0.55; const bot = top + oh;
-    const nearW = ow; const farW = ow * 0.78;
-    g.save(); g.globalAlpha = a;
-    const quad = (x1, y1, x2, y2, x3, y3, x4, y4, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); };
-    quad(cx - farW / 2, top, cx + farW / 2, top, cx + nearW / 2, bot, cx - nearW / 2, bot, '#0a0c0e');
-    // degraus: de perto (embaixo, claro, largo) pra longe (em cima, menor, mais fundo)
-    const n = 7;
-    const stepsW = (q) => nearW * (1 - q) + farW * 0.62 * q;
-    for (let i = 0; i < n; i++) {
-      const q0 = i / n; const q1 = (i + 1) / n;
-      const y0 = bot - q0 * oh * 0.92; const y1 = bot - q1 * oh * 0.92;
-      const w0 = stepsW(q0) * 0.86; const w1 = stepsW(q1) * 0.86;
-      const shade = 238 - i * 20;
-      // pisada (o plano de cima do degrau) e o espelho (a frente, mais escura)
-      const ym = y0 - (y0 - y1) * 0.45;
-      quad(cx - w0 / 2, y0, cx + w0 / 2, y0, cx + w0 / 2, ym, cx - w0 / 2, ym, `rgb(${shade - 40},${shade - 36},${shade - 30})`);
-      quad(cx - w0 / 2, ym, cx + w0 / 2, ym, cx + w1 / 2, y1, cx - w1 / 2, y1, `rgb(${shade},${shade + 2},${Math.min(255, shade + 8)})`);
+    const cx = W * POOL.x; const cy = H * POOL.y;
+    const rise = Math.max(0, Math.min(1, (fx.drain - 0.3) / 0.7));
+    if (rise <= 0) return;
+    const N = 16; const topY = H * 0.11;
+    const wBot = W * 0.13; const wTop = W * 0.028;
+    const shown = rise * N;
+    g.save();
+    // luz fria lá em cima, onde a escada termina
+    const glow = g.createRadialGradient(cx, topY, 0, cx, topY, W * 0.16);
+    glow.addColorStop(0, `rgba(245,250,255,${0.75 * rise})`); glow.addColorStop(1, 'rgba(245,250,255,0)');
+    g.fillStyle = glow; g.fillRect(cx - W * 0.2, topY - W * 0.16, W * 0.4, W * 0.32);
+    for (let i = 0; i < N; i++) {
+      const vis = Math.max(0, Math.min(1, shown - i));
+      if (vis <= 0) break;
+      const q0 = Math.pow(i / N, 0.8); const q1 = Math.pow((i + 1) / N, 0.8);
+      const y0 = cy - (cy - topY) * q0; const y1 = cy - (cy - topY) * q1;
+      const w = wBot + (wTop - wBot) * q0;
+      const lift = (1 - vis) * (y0 - y1) * 1.5; // o degrau novo sobe do chão
+      const band = y0 - y1; const riser = band * 0.68;
+      const light = 205 + Math.round(40 * q0);
+      g.globalAlpha = vis;
+      // espelho (a frente do degrau) e pisada (o plano de cima, mais claro)
+      g.fillStyle = `rgb(${light - 26},${light - 22},${light - 16})`; g.fillRect(cx - w / 2, y0 - riser + lift, w, riser);
+      g.fillStyle = `rgb(${Math.min(255, light + 8)},${Math.min(255, light + 10)},${Math.min(255, light + 14)})`; g.fillRect(cx - w * 0.49, y1 + lift, w * 0.98, band - riser);
+      g.fillStyle = 'rgba(40,46,54,0.35)'; g.fillRect(cx - w / 2, y0 - riser + lift, w, Math.max(1, k * 0.8)); // quina
+      // laterais (a escada flutua: sombra embaixo)
+      g.fillStyle = 'rgba(10,12,16,0.25)'; g.fillRect(cx - w / 2 - 2 * k, y0 + lift, w + 4 * k, Math.max(1, 1.5 * k));
     }
-    // paredes laterais de mármore
-    quad(cx - farW / 2, top, cx - stepsW(1) * 0.43, top + oh * 0.08, cx - nearW * 0.43, bot, cx - nearW / 2, bot, '#d9dde2');
-    quad(cx + farW / 2, top, cx + stepsW(1) * 0.43, top + oh * 0.08, cx + nearW * 0.43, bot, cx + nearW / 2, bot, '#c3c8ce');
-    // luz fluorescente fria vindo do fundo, zumbindo (pisca de vez em quando)
-    const flick = Math.sin(t * 37) > 0.97 ? 0.55 : 1;
-    const lg = g.createRadialGradient(cx, top + oh * 0.08, 0, cx, top + oh * 0.08, ow * 0.7);
-    lg.addColorStop(0, `rgba(235,245,255,${0.85 * flick})`); lg.addColorStop(1, 'rgba(235,245,255,0)');
-    g.fillStyle = lg; g.fillRect(cx - ow, top - oh * 0.3, ow * 2, oh);
-    g.strokeStyle = 'rgba(245,248,252,0.9)'; g.lineWidth = 1.2 * k;
-    g.beginPath(); g.moveTo(cx - farW / 2, top); g.lineTo(cx + farW / 2, top); g.lineTo(cx + nearW / 2, bot); g.lineTo(cx - nearW / 2, bot); g.closePath(); g.stroke();
-    // névoa fria saindo
-    const mg = g.createRadialGradient(cx, top, 0, cx, top, ow * 1.6);
-    mg.addColorStop(0, `rgba(220,235,250,${0.16 + 0.05 * Math.sin(t * 1.3)})`); mg.addColorStop(1, 'rgba(220,235,250,0)');
-    g.fillStyle = mg; g.beginPath(); g.arc(cx, top, ow * 1.6, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = 1;
+    // poeira brilhando subindo pela luz
+    for (let i = 0; i < 18; i++) {
+      const q = ((t * 0.05 + i / 18) % 1); const y = cy - (cy - topY) * q; const x = cx + Math.sin(t * 0.7 + i * 2.1) * W * 0.03 * (1 - q);
+      g.fillStyle = `rgba(250,252,255,${0.5 * rise * (1 - q)})`; g.fillRect(x, y, 1.5 * k, 1.5 * k);
+    }
     g.restore();
   }
   function drawRipples(cx, cy, rx, ry, t, dt) {

@@ -1,3 +1,5 @@
+> **Atualização 02/12/2026:** os enigmas das placas deixaram de ser anos. Agora são no estilo da Tela Preta e formam a frase que abre a porta lá em cima da escada (que agora sobe). Ver `docs/ENIGMAS_SANTUARIO.md`. As respostas em ano descritas abaixo valem só como histórico.
+
 # Ato do Santuário — plano de desenvolvimento
 
 > Fechado com o dono em 30/11/2026.

@@ -233,6 +233,99 @@ def make_fresta(text, W=900, H=260):
     return img.point(lambda v: min(255, int(v * 1.25)))
 
 
+# ================================================================ SANTUÁRIO (placas das estátuas)
+OUT_S = os.path.join(os.path.dirname(__file__), '..', 'client', 'public', 'santuario', 'enigmas')
+os.makedirs(OUT_S, exist_ok=True)
+
+
+# ---------------------------------------------------------------- estátua V: duas fotos de chuvisco (criptografia visual)
+# cada pixel do segredo vira um bloquinho 2×2 com 2 pretos. Branco: as duas fotos têm o mesmo bloquinho.
+# Preto: bloquinhos opostos. Uma por cima da outra (escurecer/multiplicar), o texto aparece. Sozinhas, são só chuvisco.
+def make_cripto(text, W=380, H=96):
+    sec = Image.new('L', (W, H), 255)
+    d = ImageDraw.Draw(sec)
+    font = ImageFont.truetype(FONT_BOLD, 46)
+    bb = d.textbbox((0, 0), text, font=font)
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], (H - (bb[3] - bb[1])) // 2 - bb[1]), text, fill=0, font=font)
+    sp = sec.load()
+    a = Image.new('L', (W * 2, H * 2), 255)
+    b = Image.new('L', (W * 2, H * 2), 255)
+    ap, bp = a.load(), b.load()
+    rnd = random.Random(51)
+    pats = [((0, 0), (1, 1)), ((1, 0), (0, 1)), ((0, 0), (1, 0)), ((0, 1), (1, 1)), ((0, 0), (0, 1)), ((1, 0), (1, 1))]
+    cells = [(0, 0), (1, 0), (0, 1), (1, 1)]
+    for y in range(H):
+        for x in range(W):
+            pa = rnd.choice(pats)
+            comp = tuple(c for c in cells if c not in pa)
+            pb = pa if sp[x, y] > 127 else comp
+            for (cx, cy) in pa:
+                ap[x * 2 + cx, y * 2 + cy] = 0
+            for (cx, cy) in pb:
+                bp[x * 2 + cx, y * 2 + cy] = 0
+    return a, b
+
+
+# ---------------------------------------------------------------- estátua VI: cartão perfurado (código Hollerith, 80 colunas)
+HOLLERITH = {}
+for i, ch in enumerate('ABCDEFGHI'):
+    HOLLERITH[ch] = ('12', str(i + 1))
+for i, ch in enumerate('JKLMNOPQR'):
+    HOLLERITH[ch] = ('11', str(i + 1))
+for i, ch in enumerate('STUVWXYZ'):
+    HOLLERITH[ch] = ('0', str(i + 2))
+for i in range(10):
+    HOLLERITH[str(i)] = (str(i),)
+
+
+def make_cartao(text, start_col=4):
+    S = 3  # escala
+    W, H = 738 * S // 3, 330 * S // 3  # proporção do cartão de verdade (7 3/8 × 3 1/4 pol)
+    img = Image.new('RGB', (W, H), (0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # cartão creme com o canto cortado
+    d.polygon([(18, 0), (W, 0), (W, H), (0, H), (0, 18)], fill=(236, 226, 196))
+    rows = ['12', '11'] + [str(i) for i in range(10)]
+    top = 26
+    rh = (H - top - 10) / 12
+    cw = (W - 30) / 80
+    fnt = ImageFont.truetype('C:/Windows/Fonts/consola.ttf', 9)
+    for ri, r in enumerate(rows):
+        if ri < 2:
+            continue
+        for c in range(80):
+            x = 15 + c * cw + cw / 2
+            y = top + ri * rh + rh / 2
+            d.text((x - 2.5, y - 5), r, fill=(150, 130, 100), font=fnt)
+    for c in range(80):
+        if c % 10 == 9:
+            d.text((15 + c * cw - 2, H - 12), str(c + 1), fill=(150, 130, 100), font=fnt)
+    for k, ch in enumerate(text.upper()):
+        if ch == ' ':
+            continue
+        c = start_col + k
+        for r in HOLLERITH[ch]:
+            ri = rows.index(r)
+            x = 15 + c * cw + cw / 2
+            y = top + ri * rh + rh / 2
+            d.rectangle((x - cw * 0.3, y - rh * 0.33, x + cw * 0.3, y + rh * 0.33), fill=(6, 6, 6))
+    # manchas de tempo
+    rnd = random.Random(61)
+    for _ in range(14):
+        x, y, r = rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(8, 40)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=None, outline=(222, 208, 170))
+    return img
+
+
+def make_santuario():
+    a, b = make_cripto('A LUZ ACESA')
+    a.save(os.path.join(OUT_S, 'v_foto1.png'), optimize=True)
+    b.save(os.path.join(OUT_S, 'v_foto2.png'), optimize=True)
+    print('ok v_foto1.png v_foto2.png')
+    make_cartao('PRA VOCE').save(os.path.join(OUT_S, 'vi_cartao.png'), optimize=True)
+    print('ok vi_cartao.png')
+
+
 if __name__ == '__main__':
     write_wav(os.path.join(OUT, 'r05.wav'), make_ligacao('minha voz'))
     write_wav(os.path.join(OUT, 'r07.wav'), make_parede('trancado'))
@@ -241,3 +334,4 @@ if __name__ == '__main__':
     print('ok r10.png')
     make_fresta('voce abriu').save(os.path.join(OUT, 'r11.png'), optimize=True)
     print('ok r11.png')
+    make_santuario()

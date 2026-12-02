@@ -10,7 +10,8 @@ const W = 240; const H = 180;
 const COLS = 10; const ROWS = 18; const C = 9;
 const BX = 18; const BY = 8;
 const GOAL = 5;
-const WORDS = ['Академия', 'наук', 'Москва', '06.06', '1984'];
+// cada linha fechada deixa duas sílabas iguais no ar: a língua do pê (pista da placa IV)
+const WORDS = ['BLO-PO', 'CO-PO', 'CA-PA', 'I-PI', 'U-PU'];
 const PIECES = {
   I: { cells: [[0, 1], [1, 1], [2, 1], [3, 1]], shape: 'ret', color: '#8fd3f4' },
   O: { cells: [[1, 0], [2, 0], [1, 1], [2, 1]], shape: 'quad', color: '#f6d365' },

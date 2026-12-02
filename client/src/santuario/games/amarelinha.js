@@ -11,11 +11,12 @@ import { makeScreen } from './_tela.js';
 import { tone, noise } from '../sfx.js';
 
 const W = 320; const H = 200;
-const LABELS = [73, 1, 2, 116, 3, 84, 4, 71, 5, 81]; // casa 0 (embaixo) até a 9 (o céu)
+// casa 0 (embaixo) até a 9 (o céu): a menina canta "amarelinha" na língua do pê (pista da placa IV)
+const LABELS = ['A', 'PA', 'MA', 'PA', 'RE', 'PE', 'LI', 'PI', 'NHA', 'PA'];
 // fileiras da amarelinha: casa sozinha, par, sozinha, par, sozinha, par, céu
 const ROWS = [[0], [1, 2], [3], [4, 5], [6], [7, 8], [9]];
 // em que casa cai cada pedra e o algarismo dela (ordem das rodadas ≠ ordem do giz)
-const ROUNDS = [{ pos: 6, digit: 4 }, { pos: 1, digit: 1 }, { pos: 8, digit: 8 }, { pos: 3, digit: 9 }];
+const ROUNDS = [{ pos: 6, digit: 'pê' }, { pos: 1, digit: 'pê' }, { pos: 8, digit: 'pê' }, { pos: 3, digit: 'pê' }];
 const RH = 24; const BASE_Y = 186; const CXM = 130; const SW = 30;
 
 function rowOf(pos) { return ROWS.findIndex((r) => r.includes(pos)); }
@@ -113,7 +114,7 @@ export default function start({ mount, win, lose }) {
       if (phase === 'aim' && aimPos() === pos) { g.fillStyle = 'rgba(80,160,255,0.35)'; g.fillRect(r.x, r.y, r.w, r.h); }
       if (pos === 9) { g.beginPath(); g.moveTo(r.x, r.y + r.h); g.lineTo(r.x, r.y + 10); g.quadraticCurveTo(CXM, r.y - 10, r.x + r.w, r.y + 10); g.lineTo(r.x + r.w, r.y + r.h); g.stroke(); }
       else g.strokeRect(r.x, r.y, r.w, r.h);
-      g.fillStyle = '#f4f2ea'; g.fillText(pos === 9 ? `CÉU ${LABELS[pos]}` : String(LABELS[pos]), r.x + r.w / 2, r.y + r.h / 2 + 3);
+      g.fillStyle = '#f4f2ea'; g.fillText(String(LABELS[pos]), r.x + r.w / 2, r.y + r.h / 2 + 3);
     }
     // pedras (com o algarismo quando já lido)
     for (const s of stones) {
