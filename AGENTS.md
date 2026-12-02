@@ -149,6 +149,12 @@ Toda validação sensível de senhas/enigmas fica em `server/src/index.js`.
 - **Ato V Pós-Caverna (Preparado e Sanitizado em `client/public/arcade/`):**
   - Hub de contenção cognitiva baseado na TV `lcd-tv` (`AV1 / No Signal`) + 4 benchmarks mentais 100% livres de URLs externas/rastreadores (`tic-tac-toe`, `rock-paper-scissors`, `snake`, `tetris` — `drive-mad` descartado por binário WASM externo).
 
+### A Tela Preta — enigmas a cada 37 minutos (o jogo inteiro, desde a 1ª visita)
+- A cada **37 min de relógio** desde a 1ª vez que o jogador abriu o site (`firstSeenAt`; conta tempo parado e aba fechada), num momento seguro (`isRiddleSafe` no main.js: fora de conto, minijogo, abertura de livro, vídeo, cena e fala do `log`), a página **cai** (`ERR_CONNECTION_CLOSED`) → Recarregar → **página preta** com uma frase, sem instrução. Preso até acertar (F5 volta pra ela); acertou = a tela fecha numa linha branca e o jogo segue **exatamente onde estava** (tudo por cima, sem recarregar; teclado e som do jogo congelados enquanto ela está aberta). Só 1 enigma espera por vez. Respostas só no servidor (sem acento/espaço).
+- Inspirado no estudo de *Do Not Believe His Lies: The Unforgiving Riddle* (o nome certo do jogo; `docs/pesquisa/reports/`). As respostas em ordem contam uma confissão de quem ficou no escuro, numa casa que era dele, enquanto 'ele' atende com a voz dele (dá a entender o segredo do `log` sem entregar). A voz da tela preta NÃO é o `log` (calma, minúscula, sem palavrão). **O 37 fica guardado pra ser resposta de um enigma futuro.**
+- 11 enigmas: texto preto no preto (Ctrl+A) · Morse num pontinho · frase no título da aba · romano de uma letra (mil) · tons de telefone + teclado de celular antigo (minha voz) · horário Unix (13 de setembro) · batidas dos presos (trancado) · números atômicos (não conta) · espectrograma (eu lembro de tudo) · olho mágico (era minha) · braile em estrelas (você abriu). Tudo em `docs/ENIGMAS_TELA_PRETA.md`.
+- Código: `server/src/riddles.js` + `riddlesData.js`, `client/src/riddleGate.js` + `.css`, `tools/make_riddles.py` (gera `client/public/riddles/`). DEV: 'Tela preta (enigmas a cada 37 min)'.
+
 ---
 
 ## 4. Arquitetura Técnica, Portas & Sincronização Git

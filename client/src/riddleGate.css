@@ -1,0 +1,255 @@
+/* ===================================================================== A TELA PRETA (riddleGate.js) */
+.rg-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  cursor: auto;
+}
+.rg-root,
+.rg-root * {
+  cursor: auto;
+}
+.rg-root button,
+.rg-root a {
+  cursor: pointer;
+}
+
+/* 1) a página caiu: o mesmo erro de navegador do resto do jogo, só que por cima de tudo */
+.rg-error {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+  color: #5f6368;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 75%;
+  display: flow-root;
+}
+@media (prefers-color-scheme: dark) {
+  .rg-error { background: #202124; color: #9aa0a6; }
+  .rg-error .neterror-title { color: #e8eaed; }
+  .rg-error .neterror-btn-reload { background-color: #8ab4f8; color: #202124; }
+  .rg-error .neterror-btn-details { border-color: #5f6368; color: #8ab4f8; }
+}
+.rg-root.rg-blink .rg-error {
+  animation: rgBlink 0.65s steps(1) forwards;
+}
+@keyframes rgBlink {
+  0% { opacity: 1; }
+  20% { opacity: 0; background: #fff; }
+  100% { opacity: 0; }
+}
+.rg-root.rg-blink {
+  background: #000;
+}
+
+/* 2) a página preta */
+.rg-black {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  color: #e9e6df;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.4dvh, 22px);
+  padding: 6dvh 7vw;
+  box-sizing: border-box;
+  text-align: center;
+  overflow: hidden;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+.rg-black::after {
+  /* grão quase invisível, pra tela não parecer morta */
+  content: '';
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 3px 3px;
+  animation: rgGrain 0.5s steps(4) infinite;
+}
+@keyframes rgGrain {
+  25% { transform: translate(1px, -2px); }
+  50% { transform: translate(-2px, 1px); }
+  75% { transform: translate(2px, 2px); }
+}
+.rg-lines {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.6dvh, 14px);
+  max-width: min(760px, 86vw);
+}
+.rg-line {
+  margin: 0;
+  font-size: clamp(17px, 3.2dvh, 30px);
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  animation: rgIn 1.6s ease forwards;
+  animation-delay: calc(0.6s + var(--i) * 0.9s);
+}
+.rg-line em {
+  font-style: italic;
+}
+.rg-line small {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.55em;
+  letter-spacing: 0.18em;
+  opacity: 0.6;
+}
+@keyframes rgIn {
+  from { opacity: 0; filter: blur(6px); }
+  to { opacity: 1; filter: none; }
+}
+.rg-assets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  max-width: 90vw;
+  opacity: 0;
+  animation: rgIn 1.6s ease forwards;
+  animation-delay: calc(0.6s + var(--i) * 0.9s);
+}
+.rg-img {
+  max-width: min(520px, 80vw);
+  max-height: 38dvh;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.rg-audio {
+  width: min(360px, 80vw);
+  filter: invert(1) grayscale(1) contrast(0.9);
+  opacity: 0.8;
+}
+.rg-link {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: #9a968e;
+}
+.rg-form {
+  margin-top: clamp(8px, 3dvh, 28px);
+  opacity: 0;
+  animation: rgIn 1.2s ease forwards;
+  animation-delay: calc(0.6s + var(--i) * 0.9s);
+}
+.rg-in {
+  width: min(380px, 76vw);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #4a4741;
+  color: #f4f1ea;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(15px, 2.4dvh, 20px);
+  letter-spacing: 0.2em;
+  text-align: center;
+  padding: 6px 4px;
+  outline: none;
+  caret-color: #f4f1ea;
+  text-transform: lowercase;
+}
+.rg-in:focus {
+  border-bottom-color: #8a867d;
+}
+.rg-near {
+  min-height: 1.4em;
+  font-style: italic;
+  font-size: clamp(13px, 2dvh, 17px);
+  color: #7d796f;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.rg-near.on {
+  opacity: 1;
+}
+/* errou: a tela treme de leve e a linha da resposta pisca em vermelho */
+.rg-black.rg-wrong .rg-form {
+  animation: rgShake 0.42s ease;
+  opacity: 1;
+}
+.rg-black.rg-wrong .rg-in {
+  border-bottom-color: #8a1c1c;
+  transition: border-color 1.4s;
+}
+@keyframes rgShake {
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+/* acertou: as frases somem uma por uma, a resposta acende */
+.rg-black.rg-right .rg-line,
+.rg-black.rg-right .rg-assets {
+  animation: rgFade 0.9s ease forwards;
+  animation-delay: calc(var(--i) * 0.08s);
+}
+.rg-black.rg-right .rg-in {
+  color: #fff;
+  border-bottom-color: transparent;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+  transition: all 0.6s;
+}
+@keyframes rgFade {
+  from { opacity: 1; }
+  to { opacity: 0; filter: blur(8px); transform: translateY(-8px); }
+}
+.rg-after {
+  margin: 0;
+  max-width: min(700px, 84vw);
+  font-size: clamp(18px, 3.4dvh, 32px);
+  font-style: italic;
+  opacity: 0;
+  animation: rgIn 1.4s ease forwards;
+}
+/* 3) volta pro jogo: a tela preta fecha numa linha branca, como TV de tubo ao contrário, e o jogo aparece */
+.rg-root.rg-out {
+  animation: rgOut 1.5s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+}
+.rg-root.rg-out .rg-black {
+  animation: rgLine 1.5s ease forwards;
+}
+@keyframes rgOut {
+  0% { clip-path: inset(0 0 0 0); }
+  45% { clip-path: inset(49.6% 0 49.6% 0); }
+  100% { clip-path: inset(50% 50% 50% 50%); }
+}
+@keyframes rgLine {
+  0%, 35% { background: #000; }
+  45% { background: #fff; }
+  100% { background: #fff; }
+}
+
+/* número do enigma, bem apagado no canto */
+.rg-num {
+  position: absolute;
+  left: 18px;
+  top: 14px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #2a2824;
+}
+/* texto preto no preto (enigma da luz): só aparece com brilho no máximo ou selecionando */
+.rg-ghost {
+  color: #060606;
+}
+.rg-black ::selection {
+  background: #e9e6df;
+  color: #000;
+}
+/* o pontinho que pisca (enigma em Morse) */
+.rg-led {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #1a1815;
+}
+.rg-led.on {
+  background: #fffaf0;
+  box-shadow: 0 0 6px rgba(255, 250, 240, 0.9);
+}

@@ -2,6 +2,7 @@ import './stories.css';
 import { BOOKS_META, openBookReaderModal, openFinalShelfModal, launchStory, stopActiveStory } from './stories/storyRegistry.js';
 import { createTroteScope, TROTE_RUNNERS } from './trote.js';
 import { renderSantuarioScreen, stopSantuario } from './santuario/santuario.js';
+import { initRiddleGate } from './riddleGate.js';
 import {
   mountClutter,
   syncClutter,
@@ -5545,6 +5546,15 @@ const DEV_TREE = [
     ],
   },
   {
+    cap: 'Tela preta (enigmas a cada 37 min)',
+    items: [
+      ['rg_soon', 'a próxima cai em 8s (espera um momento seguro)'],
+      ['rg_now', 'o próximo enigma agora (preso)'],
+      ['rg_clear', 'tirar o enigma da tela'],
+      ['rg_reset', 'zerar os enigmas resolvidos'],
+    ],
+  },
+  {
     cap: 'Contos & Livros',
     items: [1, 2, 3, 4, 5, 6].flatMap((n) => [
       [`story_${n}`, `📖 Conto ${n} — jogar`],
@@ -5662,6 +5672,12 @@ function mountDevTestPanel() {
         window.location.href = '/';
         return;
       }
+      if (action.startsWith('rg_')) {
+        const mode = action.slice(3);
+        await apiPost('/api/_dev/action', { action: 'riddle', mode: mode === 'now' ? undefined : mode });
+        window.location.href = '/';
+        return;
+      }
       if (action.startsWith('ret_')) {
         await apiPost('/api/_dev/action', { action: 'sim_return', awayMs: Number(action.slice(4)) });
         window.location.href = '/';
@@ -5745,6 +5761,16 @@ function mountDevTestPanel() {
 // ============================================================================
 // BOOT
 // ============================================================================
+// a tela preta só cai quando não estraga nada: fora de conto, minijogo, abertura de livro, vídeo, cena e fala do `log`
+function isRiddleSafe() {
+  if (document.visibilityState !== 'visible') return false;
+  if (document.body?.className?.includes('story-mode-')) return false;
+  if (['awakening_error', 'crashed', 'shitty_loading'].includes(currentStage)) return false;
+  if (document.querySelector('.bk2, .si, .csb-intro, .lb-overlay, .sn-battle, .sn-juncao, .sn-plaque, .fs-scene')) return false;
+  if (isLogBusy()) return false;
+  return true;
+}
+
 async function init() {
   setupPsychologicalTraps();
   mountDevTestPanel();
@@ -5789,6 +5815,9 @@ async function init() {
   } else {
     renderInitialButtonScreen(data.buttonLabel || 'Botão');
   }
+
+  // a tela preta: a cada 37 min de relógio desde a 1ª visita cai um enigma (só num momento seguro)
+  initRiddleGate({ apiPost, riddle: data.riddle, isSafe: isRiddleSafe });
 
   // fechou o site e voltou: o `log` comenta quanto tempo ficou fora e onde tinha parado (o servidor escolhe)
   if (Array.isArray(data.returnRemark) && data.returnRemark.length) {

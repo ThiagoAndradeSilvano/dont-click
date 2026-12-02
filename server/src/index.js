@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { registerSantuarioRoutes, publicSanctuary, devSetSanctuary, pickReturnVisit } from './santuario.js';
+import { registerRiddleRoutes, riddleClient, devRiddle } from './riddles.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '..', 'data');
@@ -516,7 +517,7 @@ app.post('/api/session', (req, res) => {
   const returnRemark = pickReturnVisit(player, prevSeenAt, req.body?.timezone);
 
   saveDb(db);
-  return res.json({ ...buildClientPayload(player), returnRemark });
+  return res.json({ ...buildClientPayload(player), returnRemark, riddle: riddleClient(player) });
 });
 
 // Avança uma etapa do trote. O cliente diz qual etapa terminou; se não for a atual, nada muda
@@ -1426,6 +1427,7 @@ app.post('/api/behavior', (req, res) => {
 });
 
 registerSantuarioRoutes(app, { resolvePlayer, saveDb });
+registerRiddleRoutes(app, { resolvePlayer, saveDb });
 
 // Sinal de vida (a cada minuto, com a aba visível): mantém o `lastSeenAt` certo pra volta do jogador
 // não confundir "ficou 10 min pensando na placa e deu F5" com "fechou o site e voltou".
@@ -1934,6 +1936,11 @@ if (process.env.NODE_ENV !== 'production') {
       player.subsoloSolved = true;
       player.stage = 'santuario';
       devSetSanctuary(player, req.body?.statue || 1, req.body?.step || 'g1');
+    } else if (action === 'riddle') {
+      // DEV: enigma da tela preta (id = um específico; mode = 'soon' | 'clear' | 'reset')
+      devRiddle(player, { id: req.body?.id, mode: req.body?.mode });
+      saveDb(db);
+      return res.json({ ok: true, stage: player.stage });
     } else if (action === 'sim_return') {
       // finge que o jogador sumiu por X ms (a próxima /api/session vê a ausência)
       const ms = Math.max(0, Number(req.body?.awayMs) || 0);
