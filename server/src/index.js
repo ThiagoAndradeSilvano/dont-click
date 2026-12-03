@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { registerSantuarioRoutes, publicSanctuary, devSetSanctuary, pickReturnVisit } from './santuario.js';
-import { registerRiddleRoutes, riddleClient, devRiddle } from './riddles.js';
+import { registerRiddleRoutes, riddleClient, devRiddle, tickRiddleClock, clearDevRiddleLock } from './riddles.js';
 import { registerArquivoRoutes, publicArquivo, devSetArquivo } from './arquivo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1458,7 +1458,8 @@ registerArquivoRoutes(app, { resolvePlayer, saveDb });
 // Sinal de vida (a cada minuto, com a aba visível): mantém o `lastSeenAt` certo pra volta do jogador
 // não confundir "ficou 10 min pensando na placa e deu F5" com "fechou o site e voltou".
 app.post('/api/ping', (req, res) => {
-  const { db } = resolvePlayer(req, res, req.body);
+  const { db, player } = resolvePlayer(req, res, req.body);
+  tickRiddleClock(player);
   saveDb(db);
   res.json({ ok: true });
 });
@@ -1885,6 +1886,7 @@ if (process.env.NODE_ENV !== 'production') {
       player.lampBroken = false;
       player.subsoloSolved = false;
       player.flags = [];
+      clearDevRiddleLock(player);
     };
 
     if (action === 'goto_page_1_button') {
