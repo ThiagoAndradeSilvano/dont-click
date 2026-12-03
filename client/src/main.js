@@ -5525,144 +5525,206 @@ function typeLogNow(steps) {
 // Regra living-world-standard #8: TODA página/sub-estado/conto novo entra aqui + ação em /api/_dev/action.
 // Tipos de item: ação do servidor (recarrega em "/"), `fx_*` (efeito no cliente), `story_N`, `book_N`, `route_/x`.
 // ============================================================================
-const DEV_TREE = [
+// ============================================================================
+// PAINEL DE TESTES (DEV ONLY — Canto Superior Direito)
+// Busca instantânea sem acento + 4 abas organizadas + matrizes compactas por estátua/conto/gaveta!
+// Atalho de teclado: Alt+D abre/fecha de qualquer tela.
+// ============================================================================
+const DEV_SECTIONS = [
   {
-    cap: 'Cap. 1 — A Porta (mudo)',
-    items: [
-      ['goto_page_1_button', '1.1 Botão 1ª vez (cai no 9º clique)'],
-      ['dev_crash_1', '1.2 Erro da 1ª queda (Recarregar → loading)'],
-      ['dev_crash_counting', '1.3 Erro "contando no dedinho"'],
-      ['goto_page_1_button_2nd', '1.4 Botão 2ª vez (cai no 5º)'],
+    tab: 'campanha',
+    label: '🗺️ Fases',
+    groups: [
+      {
+        title: 'Cap. 1 — A Porta ("Não clique")',
+        cols: 2,
+        items: [
+          ['goto_page_1_button', '1.1 Botão 1ª vez (9 cliques)'],
+          ['dev_crash_1', '1.2 Queda #1 (Erro)'],
+          ['dev_crash_counting', '1.3 Easter egg "contando"'],
+          ['goto_page_1_button_2nd', '1.4 Botão 2ª vez (5 cliques)'],
+        ],
+      },
+      {
+        title: 'Cap. 1½ — O Trote (11 pegadinhas)',
+        cols: 2,
+        items: [
+          ['trote_foge', 'T1 Foge e espia'],
+          ['trote_multidao', 'T2 Multidão (24 botões)'],
+          ['trote_carregando', 'T3 Barra 99%'],
+          ['trote_certeza', 'T4 Tem certeza?'],
+          ['trote_captcha', 'T5 Captcha robô'],
+          ['trote_parado', 'T6 Manutenção (parado)'],
+          ['trote_bloquinhos', 'T7 Bloquinhos secos'],
+          ['trote_quadrado', 'T8 Buraco quadrado'],
+          ['trote_torre', 'T9 Torre de blocos'],
+          ['trote_pontos', 'T10 Ligue os pontos'],
+          ['trote_fim', 'T11 FIM + pós-créditos'],
+          ['dev_crash_shapes', 'T✕ Queda final → Clicker'],
+        ],
+      },
+      {
+        title: 'Cap. 2 & 3 — Clicker Mudo → Despertar → Incêndio',
+        cols: 2,
+        items: [
+          ['goto_page_3_clicker_start', '2.1 Clicker 0/16 (mudo)'],
+          ['goto_page_3_clicker_pre_awake', '2.2 Clicker 12/16 (pré-Backup)'],
+          ['goto_page_4_awakening_error', '3.1 Despertar (voz + mão azul)'],
+          ['goto_page_5_awakened_13', '3.2 Acordado 13/16'],
+          ['goto_page_5_clicker_end', '3.3 16/16 (23°C liberado)'],
+          ['goto_page_5_meltdown', '3.4 Incêndio 99°C (subsolo)'],
+        ],
+      },
+      {
+        title: 'Cap. 4 & 5 — Subsolo & Caverna dos Contos',
+        cols: 2,
+        items: [
+          ['goto_page_6_loading', '4.1 Loading Win98 + chat'],
+          ['goto_page_7_subsolo', '4.2 Subsolo 2D (senha 2585)'],
+          ['goto_page_8_cave', '5.1 Queda + Intro da Caverna'],
+          ['cave_ready_0', '5.2 Mina aberta (Livro I)'],
+          ['goto_cave_shelf_ready', '5.3 Estante Final (6 livros)'],
+          ['goto_cave_escaped', '5.4 Escada pós-caverna'],
+        ],
+      },
+      {
+        title: 'Cap. 6 — Santuário (6 Estátuas + Junção + Porta)',
+        matrix: [
+          ['Estátua I (6a · dorme)', [['sant_1_g1', 'Tênis'], ['sant_1_g2', 'Esconde'], ['sant_1_enigma', '🪨 Placa']]],
+          ['Estátua II (9a · lá em cima)', [['sant_2_g1', 'Naves'], ['sant_2_g2', 'Pipa'], ['sant_2_enigma', '🪨 Placa']]],
+          ['Estátua III (12a · deixa)', [['sant_3_g1', 'Labirinto'], ['sant_3_g2', 'Varetas'], ['sant_3_enigma', '🪨 Placa']]],
+          ['Estátua IV (15a · que o papai)', [['sant_4_g1', 'Blocos'], ['sant_4_g2', 'Amarelinha'], ['sant_4_enigma', '🪨 Placa']]],
+          ['Estátua V (18a · a luz acesa)', [['sant_5_g1', 'Luta'], ['sant_5_g2', 'Gude'], ['sant_5_enigma', '🪨 Placa']]],
+          ['Estátua VI (25a · pra você)', [['sant_6_g1', 'Velha'], ['sant_6_g2', 'Garra'], ['sant_6_enigma', '🪨 Placa']]],
+        ],
+        cols: 2,
+        items: [
+          ['sant_7_final', '6.7 A Junção (estátua de jaleco)'],
+          ['sant_8_final', '6.8 Escada Branca + Porta Final'],
+        ],
+      },
+      {
+        title: 'Cap. 7 — O Arquivo (23°C · 5 Gavetas · 3 Finais)',
+        cols: 2,
+        items: [
+          ['arq_start', '7.1 Sala Branca (Gaveta I)'],
+          ['arq_d2', '7.2 Tranca II (37°C)'],
+          ['arq_d3', '7.3 Tranca III (20:42)'],
+          ['arq_d4', '7.4 Tranca IV (CASA)'],
+          ['arq_d5', '7.5 Tranca V (LUCIO)'],
+          ['arq_all_open', '7.6 Tudo aberto ([lúcio])'],
+          ['arq_choice', '7.7 Porta-retrato + 3 Finais'],
+        ],
+      },
     ],
   },
   {
-    cap: 'Cap. 1½ — O Trote (mudo)',
-    items: [
-      ['trote_foge', 'T1 Botão que foge, cai e espia'],
-      ['trote_multidao', 'T2 Multidão de botões (→ ERR_TIMED_OUT)'],
-      ['trote_carregando', 'T3 Carregando 99%'],
-      ['trote_certeza', 'T4 Tem certeza?'],
-      ['trote_captcha', 'T5 Captcha (→ ERR_TOO_MANY_REDIRECTS)'],
-      ['trote_parado', 'T6 Em manutenção (não mexe)'],
-      ['trote_bloquinhos', 'T7 Formas secas (bloquinhos)'],
-      ['trote_quadrado', 'T8 Tudo no buraco quadrado'],
-      ['trote_torre', 'T9 Torre de blocos'],
-      ['trote_pontos', 'T10 Ligue os pontos'],
-      ['trote_fim', 'T11 FIM falso + créditos'],
-      ['dev_crash_shapes', 'T✕ Erro final do trote (→ clicker)'],
+    tab: 'enigmas',
+    label: '📖 Contos & Enigmas',
+    groups: [
+      {
+        title: 'Os 6 Contos & Última Página de Cada Livro',
+        matrix: [
+          ['I · Fronteira da Burocracia (1680)', [['story_1', '▶ Jogar'], ['book_1', '🔐 Livro']]],
+          ['II · A Princesa de Papelão (1139)', [['story_2', '▶ Jogar'], ['book_2', '🔐 Livro']]],
+          ['III · Hotel Serra Gelada (237)', [['story_3', '▶ Jogar'], ['book_3', '🔐 Livro']]],
+          ['IV · O Aposentado (1912)', [['story_4', '▶ Jogar'], ['book_4', '🔐 Livro']]],
+          ['V · TOCA...! (1945)', [['story_5', '▶ Jogar'], ['book_5', '🔐 Livro']]],
+          ['VI · Tá Chegando? (101)', [['story_6', '▶ Jogar'], ['book_6', '🔐 Livro']]],
+        ],
+      },
+      {
+        title: 'As 11 Telas Pretas (abrir qualquer uma na hora)',
+        cols: 2,
+        items: [
+          ['rg_id_luz', '#01 Ctrl+A (a luz ficou acesa)'],
+          ['rg_id_ninguem', '#02 Morse (ninguém)'],
+          ['rg_id_dias', '#03 Aba (eu contei os dias)'],
+          ['rg_id_mil', '#04 URL /rascunho (mil)'],
+          ['rg_id_voz', '#05 DTMF (minha voz)'],
+          ['rg_id_treze', '#06 Unix (13 de setembro)'],
+          ['rg_id_parede', '#07 Parede (trancado)'],
+          ['rg_id_quimica', '#08 Química (não conta)'],
+          ['rg_id_chiado', '#09 Espectrograma (lembro)'],
+          ['rg_id_olho', '#10 Olho Mágico (era minha)'],
+          ['rg_id_fresta', '#11 Braile (você abriu)'],
+          ['rg_soon', '⏱️ Cair próxima em 8s'],
+          ['rg_clear', '✕ Fechar tela preta ativa'],
+          ['rg_reset', '↺ Zerar progresso das 11'],
+        ],
+      },
     ],
   },
   {
-    cap: 'Cap. 2 — Clicker Mudo',
-    items: [
-      ['goto_page_3_clicker_start', '2.1 Início 0/16 (mouse normal)'],
-      ['goto_page_3_clicker_pre_awake', '2.2 12/16 (próxima compra = Backup)'],
+    tab: 'urls',
+    label: '🔗 URLs',
+    groups: [
+      {
+        title: 'Rotas da Lore Principal & Enigmas Novos',
+        cols: 2,
+        items: [
+          ['route_/apresentacao', '/apresentacao (13/09 · 20h42)'],
+          ['route_/sofia', '/sofia (Desenho cabaninha)'],
+          ['route_/helena', '/helena (Caixa postal 18h54)'],
+          ['route_/latas', '/latas (Santuário III · hex)'],
+          ['route_/rascunho', '/rascunho (Tela Preta #04)'],
+          ['route_/log', '/log (recusa do operador)'],
+        ],
+      },
+      {
+        title: 'Rotas do Subsolo & dos 6 Livros',
+        cols: 2,
+        items: [
+          ['route_/tesla', '/tesla (Hotel New Yorker)'],
+          ['route_/3327', '/3327 (Quarto Tesla)'],
+          ['route_/2585', '/2585 (Senha porão na URL)'],
+          ['route_/subsolo', '/subsolo (Acesso negado)'],
+          ['route_/schabowski', '/schabowski (Livro I)'],
+          ['route_/1697', '/1697 (Livro II → /talia)'],
+          ['route_/talia', '/talia (Livro II · Nápoles)'],
+          ['route_/timberline', '/timberline (Livro III)'],
+          ['route_/touros', '/touros (Livro VI · KM 0)'],
+          ['route_/rosinha', '/rosinha (Livro VI · 1974)'],
+          ['route_/naoclique', '/naoclique'],
+          ['route_/qualquercoisa', '/qualquercoisa (404 vivo)'],
+        ],
+      },
     ],
   },
   {
-    cap: 'Cap. 3 — O Despertar',
-    items: [
-      ['goto_page_4_awakening_error', '3.1 Erro: ele fala (voz + mão azul)'],
-      ['goto_page_5_awakened_13', '3.2 Clicker acordado 13/16'],
-      ['goto_page_5_clicker_end', '3.3 16/16 (enigma do termômetro)'],
-      ['goto_page_5_meltdown', '3.4 Incêndio 99°C (digitar subsolo)'],
-    ],
-  },
-  {
-    cap: 'Cap. 4 — Subsolo',
-    items: [
-      ['goto_page_6_loading', '4.1 Loading Win98 + chat'],
-      ['goto_page_7_subsolo', '4.2 Porão 2D (Morse + vapor → 2585)'],
-    ],
-  },
-  {
-    cap: 'Cap. 5 — Caverna dos Contos',
-    items: [
-      ['goto_page_8_cave', '5.1 Queda + vídeo de intro'],
-      ['cave_ready_0', '5.2 Caverna livre (portal do Livro I)'],
-      ['goto_cave_shelf_ready', '5.3 Estante final (6 livros resolvidos)'],
-      ['goto_cave_escaped', '5.4 Pós-caverna (fuga)'],
-    ],
-  },
-  {
-    cap: 'Cap. 6 — Santuário',
-    items: [
-      ['goto_cave_escaped', '6.0 Escada (saída da mina)'],
-      ...[1, 2, 3, 4, 5, 6].flatMap((n) => [
-        [`sant_${n}_g1`, `${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n]} · 1º jogo`],
-        [`sant_${n}_g2`, `${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n]} · 2º jogo`],
-        [`sant_${n}_enigma`, `${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n]} · placa (enigma)`],
-      ]),
-      ['sant_7_final', '6.7 As 6 resolvidas → a Junção (clica numa estátua)'],
-      ['sant_8_final', '6.8 Depois da Junção (escada branca + porta)'],
-    ],
-  },
-  {
-    cap: 'Cap. 7 — O Arquivo (Ato Final)',
-    items: [
-      ['arq_start', '7.1 Entrada na sala branca (Gaveta I aberta)'],
-      ['arq_all_open', '7.2 As 5 gavetas abertas ([log] → [lúcio])'],
-      ['arq_choice', '7.3 Porta-retrato + Escolha dos 3 Finais'],
-    ],
-  },
-  {
-    cap: 'Volta do jogador (log)',
-    items: [
-      ['ret_300000', 'fora 5 min'],
-      ['ret_5400000', 'fora 1h30'],
-      ['ret_25200000', 'fora 7h (mesmo dia*)'],
-      ['ret_93600000', 'fora 26h (ontem)'],
-      ['ret_259200000', 'fora 3 dias'],
-      ['ret_1209600000', 'fora 2 semanas'],
-      ['ret_3456000000', 'fora 40 dias'],
-    ],
-  },
-  {
-    cap: 'Tela preta (enigmas a cada 23 min)',
-    items: [
-      ['rg_soon', 'a próxima cai em 8s (espera um momento seguro)'],
-      ['rg_now', 'o próximo enigma agora (preso)'],
-      ['rg_clear', 'tirar o enigma da tela'],
-      ['rg_reset', 'zerar os enigmas resolvidos'],
-    ],
-  },
-  {
-    cap: 'Contos & Livros',
-    items: [1, 2, 3, 4, 5, 6].flatMap((n) => [
-      [`story_${n}`, `📖 Conto ${n} — jogar`],
-      [`book_${n}`, `🔐 Livro ${n} — enigma da última página`],
-    ]),
-  },
-  {
-    cap: 'Rotas secretas (URL)',
-    items: [
-      ['route_/tesla', '/tesla (ficha do hotel)'],
-      ['route_/3327', '/3327 (quarto, pós-subsolo)'],
-      ['route_/2585', '/2585 (senha no lugar errado)'],
-      ['route_/subsolo', '/subsolo (acesso negado)'],
-      ['route_/log', '/log (recusa)'],
-      ['route_/1697', '/1697 (pista Paris → /talia)'],
-      ['route_/talia', '/talia (Nápoles 1634, pós-caverna)'],
-      ['route_/schabowski', '/schabowski (Berlim 1989)'],
-      ['route_/rascunho', '/rascunho (Tela Preta #04)'],
-      ['route_/latas', '/latas (Santuário III)'],
-      ['route_/apresentacao', '/apresentacao (13/09 — Auditório)'],
-      ['route_/sofia', '/sofia (Desenho da cabaninha)'],
-      ['route_/helena', '/helena (Caixa postal 18h54)'],
-      ['route_/naoclique', '/naoclique'],
-      ['route_/qualquercoisa', '/qualquercoisa (404 vivo)'],
-    ],
-  },
-  {
-    cap: 'Ferramentas',
-    items: [
-      ['reset', '🔄 Resetar tudo do zero'],
-      ['add_points_big', '💎 +500.000 pts (clicker)'],
-      ['spawn_event', '🪰 Evento aleatório (clicker)'],
-      ['fx_loading', '▭ Barra de loading (próxima variação)'],
-      ['fx_loading_blue', '▭ Barra de loading (mão azul)'],
-      ['fx_wild', '🖱️ Simular cliques no vazio'],
-      ['fx_tab', '🏷️ Simular troca de aba (volta)'],
+    tab: 'tools',
+    label: '🛠️ Extras',
+    groups: [
+      {
+        title: 'Atalhos Rápidos & Gatilhos Visuais',
+        cols: 2,
+        items: [
+          ['add_points_big', '💎 +500.000 pts (clicker)'],
+          ['spawn_event', '🪰 Evento aleatório'],
+          ['fx_loading', '▭ Loading Superliminal'],
+          ['fx_loading_blue', '▭ Loading (mão azul)'],
+          ['fx_wild', '🖱️ Cliques no vazio'],
+          ['fx_tab', '🏷️ Simular volta de aba'],
+        ],
+      },
+      {
+        title: 'Simular Tempo Fora do Site (Volta do Jogador)',
+        cols: 2,
+        items: [
+          ['ret_300000', '⏱️ Fora 5 min'],
+          ['ret_5400000', '⏱️ Fora 1h30'],
+          ['ret_25200000', '⏱️ Fora 7h'],
+          ['ret_93600000', '⏱️ Fora 26h (ontem)'],
+          ['ret_259200000', '⏱️ Fora 3 dias'],
+          ['ret_1209600000', '⏱️ Fora 2 semanas'],
+          ['ret_3456000000', '⏱️ Fora 40 dias'],
+        ],
+      },
+      {
+        title: 'Zona de Reset',
+        cols: 1,
+        items: [['reset', '🔄 Resetar TODO o progresso do zero']],
+      },
     ],
   },
 ];
@@ -5672,44 +5734,160 @@ function mountDevTestPanel() {
   if (document.getElementById('dev-test-panel')) return;
 
   const isClickerNow = () => currentStage === 'mundane_clicker' || currentStage === 'awakened_clicker';
-  let openCap = '';
+  const normSearch = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  let activeTab = 'campanha';
   try {
-    openCap = localStorage.getItem('dev_open_cap') || '';
+    activeTab = localStorage.getItem('dev_active_tab') || 'campanha';
   } catch {}
+  if (!DEV_SECTIONS.some((s) => s.tab === activeTab)) activeTab = 'campanha';
+
+  // Índice plano para busca instantânea em todas as categorias
+  const allEntries = [];
+  DEV_SECTIONS.forEach((sec) => {
+    sec.groups.forEach((g) => {
+      (g.matrix || []).forEach(([rowTitle, btns]) => {
+        btns.forEach(([act, lbl]) => {
+          allEntries.push({ act, text: `${rowTitle} → ${lbl}`, cat: sec.label, key: normSearch(`${sec.label} ${g.title} ${rowTitle} ${lbl} ${act}`) });
+        });
+      });
+      (g.items || []).forEach(([act, lbl]) => {
+        allEntries.push({ act, text: lbl, cat: sec.label, key: normSearch(`${sec.label} ${g.title} ${lbl} ${act}`) });
+      });
+    });
+  });
 
   const panel = document.createElement('div');
   panel.id = 'dev-test-panel';
   panel.className = 'dev-panel';
   panel.innerHTML = `
-    <button class="dev-toggle" id="dev-toggle-btn">⚙️ DEV</button>
+    <button class="dev-toggle" id="dev-toggle-btn" title="Abrir/fechar navegação DEV (Alt+D)">⚙️ DEV</button>
     <div class="dev-menu" id="dev-menu">
-      <div class="dev-menu-title">🗺️ Capítulos do Jogo</div>
-      ${DEV_TREE.map(
-        (c) => `
-        <details class="dev-cap" data-cap="${c.cap}" ${openCap === c.cap ? 'open' : ''}>
-          <summary>${c.cap}</summary>
-          <div class="dev-cap-items">
-            ${c.items.map(([a, l]) => `<button class="dev-btn ${a === 'reset' ? 'danger' : ''}" data-dev="${a}">${l}</button>`).join('')}
-          </div>
-        </details>`
-      ).join('')}
+      <div class="dev-head-bar">
+        <span class="dev-stage-badge" id="dev-stage-badge">📍 —</span>
+        <span class="dev-shortcut-hint">Alt+D</span>
+      </div>
+      <div class="dev-search-wrap">
+        <input type="search" id="dev-search-in" class="dev-search-in" placeholder="🔍 Buscar fase, conto, placa, /url..." autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="dev-tabs" id="dev-tabs">
+        ${DEV_SECTIONS.map((s) => `<button type="button" class="dev-tab ${s.tab === activeTab ? 'active' : ''}" data-tab="${s.tab}">${s.label}</button>`).join('')}
+      </div>
+      <div class="dev-body" id="dev-body"></div>
     </div>
   `;
   document.body.appendChild(panel);
 
   const menu = document.getElementById('dev-menu');
-  document.getElementById('dev-toggle-btn')?.addEventListener('click', () => menu?.classList.toggle('open'));
+  const searchIn = document.getElementById('dev-search-in');
+  const bodyEl = document.getElementById('dev-body');
+  const badgeEl = document.getElementById('dev-stage-badge');
 
-  // Acordeão: abre um capítulo por vez e lembra o último aberto
-  panel.querySelectorAll('.dev-cap').forEach((d) => {
-    d.addEventListener('toggle', () => {
-      if (!d.open) return;
-      panel.querySelectorAll('.dev-cap').forEach((o) => {
-        if (o !== d) o.open = false;
-      });
-      try {
-        localStorage.setItem('dev_open_cap', d.getAttribute('data-cap'));
-      } catch {}
+  const updateBadge = () => {
+    const p = window.location.pathname;
+    if (badgeEl) badgeEl.textContent = p !== '/' && p !== '/index.html' ? `📍 URL ${p}` : `📍 ${currentStage}`;
+  };
+
+  const renderSectionHtml = (sec) =>
+    sec.groups
+      .map((g) => {
+        const matrixHtml = (g.matrix || [])
+          .map(
+            ([rowTitle, btns]) => `
+            <div class="dev-matrix-row">
+              <span class="dev-matrix-lbl">${rowTitle}</span>
+              <div class="dev-matrix-btns">
+                ${btns.map(([a, l]) => `<button type="button" class="dev-btn compact" data-dev="${a}">${l}</button>`).join('')}
+              </div>
+            </div>`
+          )
+          .join('');
+
+        const itemsHtml = (g.items || []).length
+          ? `<div class="dev-grid cols-${g.cols || 1}">
+              ${g.items.map(([a, l]) => `<button type="button" class="dev-btn ${a === 'reset' ? 'danger' : ''}" data-dev="${a}">${l}</button>`).join('')}
+            </div>`
+          : '';
+
+        const customUrlHtml =
+          sec.tab === 'urls' && g === sec.groups[0]
+            ? `<form class="dev-url-form" id="dev-url-form">
+                <input type="text" id="dev-url-in" class="dev-search-in" placeholder="Ir para /caminho..." />
+                <button type="submit" class="dev-btn compact">Ir</button>
+              </form>`
+            : '';
+
+        return `
+          <div class="dev-group">
+            <div class="dev-group-title">${g.title}</div>
+            ${customUrlHtml}
+            ${matrixHtml}
+            ${itemsHtml}
+          </div>`;
+      })
+      .join('');
+
+  const renderBody = () => {
+    updateBadge();
+    const q = normSearch(searchIn?.value || '');
+    const tabsWrap = document.getElementById('dev-tabs');
+    if (q) {
+      if (tabsWrap) tabsWrap.style.display = 'none';
+      const hits = allEntries.filter((e) => e.key.includes(q));
+      bodyEl.innerHTML = hits.length
+        ? `<div class="dev-group">
+            <div class="dev-group-title">${hits.length} resultado(s) para "${escHtml(searchIn.value.trim())}"</div>
+            <div class="dev-grid cols-1">
+              ${hits.map((h) => `<button type="button" class="dev-btn ${h.act === 'reset' ? 'danger' : ''}" data-dev="${h.act}"><small class="dev-hit-cat">${h.cat}</small> ${h.text}</button>`).join('')}
+            </div>
+          </div>`
+        : `<div class="dev-empty">Nada encontrado para "${escHtml(searchIn.value.trim())}".</div>`;
+    } else {
+      if (tabsWrap) tabsWrap.style.display = 'grid';
+      const sec = DEV_SECTIONS.find((s) => s.tab === activeTab) || DEV_SECTIONS[0];
+      bodyEl.innerHTML = renderSectionHtml(sec);
+    }
+
+    bodyEl.querySelector('#dev-url-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = bodyEl.querySelector('#dev-url-in')?.value?.trim();
+      if (!raw) return;
+      window.location.href = raw.startsWith('/') ? raw : `/${raw}`;
+    });
+
+    bodyEl.querySelectorAll('[data-dev]').forEach((btn) => {
+      btn.addEventListener('click', () => runDevAction(btn.getAttribute('data-dev')));
+    });
+  };
+
+  const toggleMenu = (force) => {
+    const open = typeof force === 'boolean' ? force : !menu?.classList.contains('open');
+    menu?.classList.toggle('open', open);
+    if (open) {
+      renderBody();
+      setTimeout(() => searchIn?.focus({ preventScroll: true }), 40);
+    }
+  };
+
+  document.getElementById('dev-toggle-btn')?.addEventListener('click', () => toggleMenu());
+  window.addEventListener('keydown', (e) => {
+    if (e.altKey && e.key.toLowerCase() === 'd') {
+      e.preventDefault();
+      toggleMenu();
+    } else if (e.key === 'Escape' && menu?.classList.contains('open')) {
+      toggleMenu(false);
+    }
+  });
+
+  searchIn?.addEventListener('input', renderBody);
+
+  panel.querySelectorAll('[data-tab]').forEach((tabBtn) => {
+    tabBtn.addEventListener('click', () => {
+      activeTab = tabBtn.getAttribute('data-tab');
+      panel.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b === tabBtn));
+      try { localStorage.setItem('dev_active_tab', activeTab); } catch {}
+      if (searchIn) searchIn.value = '';
+      renderBody();
     });
   });
 
@@ -5725,122 +5903,124 @@ function mountDevTestPanel() {
     returnToCave: (updatedCave, extra = {}) => renderCaveChapterScreen(updatedCave, extra),
   });
 
-  // Telas de erro são desenhadas pelo front: grava o estágio no servidor e desenha sem recarregar
   const crashActions = {
     dev_crash_1: ['goto_crash_1', { crashClickCount: 9 }],
     dev_crash_counting: ['goto_crash_1', { crashClickCount: 9, caughtCounting: true }],
     dev_crash_shapes: ['goto_shapes_crash', { crashClickCount: 5 }],
   };
 
-  panel.querySelectorAll('[data-dev]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const action = btn.getAttribute('data-dev');
-      menu?.classList.remove('open');
-      stopActiveStory(); // desliga o conto que estiver rodando (música, laço, teclas, tela de título)
-      stopSantuario();
-      stopArquivo();
+  async function runDevAction(action) {
+    if (!action) return;
+    toggleMenu(false);
+    stopActiveStory();
+    stopSantuario();
+    stopArquivo();
 
-      if (action.startsWith('arq_')) {
-        const mode = action.slice(4);
-        await apiPost('/api/_dev/action', { action: 'goto_arquivo', mode });
-        window.location.href = '/';
-        return;
-      }
-
-      if (action.startsWith('route_')) {
-        window.location.href = action.slice(6);
-        return;
-      }
-      if (action.startsWith('sant_')) {
-        const [, statue, step] = action.split('_');
-        await apiPost('/api/_dev/action', { action: 'goto_santuario', statue: Number(statue), step });
-        window.location.href = '/';
-        return;
-      }
-      if (action.startsWith('rg_')) {
-        const mode = action.slice(3);
-        await apiPost('/api/_dev/action', { action: 'riddle', mode: mode === 'now' ? undefined : mode });
-        window.location.href = '/';
-        return;
-      }
-      if (action.startsWith('ret_')) {
-        await apiPost('/api/_dev/action', { action: 'sim_return', awayMs: Number(action.slice(4)) });
-        window.location.href = '/';
-        return;
-      }
-      if (crashActions[action]) {
-        const [srvAction, opts] = crashActions[action];
-        await apiPost('/api/_dev/action', { action: srvAction });
-        if (window.location.pathname !== '/') window.history.replaceState(null, '', '/');
-        renderFakeBrowserCrash({ awakening: false, ...opts });
-        return;
-      }
-      if (action.startsWith('trote_')) {
-        const step = action.slice(6);
-        const st = await apiPost('/api/_dev/action', { action: 'goto_trote', step });
-        if (window.location.pathname !== '/') window.history.replaceState(null, '', '/');
-        renderTroteScreen(st?.troteId || step);
-        return;
-      }
-      if (action.startsWith('story_')) {
-        const n = Number(action.split('_')[1]);
-        const st = await apiPost('/api/_dev/action', { action: 'goto_page_8_cave_ready', upToBook: n - 1 });
-        if (window.location.pathname !== '/') window.history.replaceState(null, '', '/');
-        currentStage = 'cave_2d';
-        launchStory(String(n), storyCtx(st?.caveState));
-        return;
-      }
-      if (action.startsWith('book_')) {
-        const n = Number(action.split('_')[1]);
-        const st = await apiPost('/api/_dev/action', { action: 'goto_page_8_cave_ready', upToBook: n - 1, giveBook: true });
-        if (window.location.pathname !== '/') window.history.replaceState(null, '', '/');
-        renderCaveChapterScreen(st?.caveState, { justEarnedBook: `book_${n}` });
-        return;
-      }
-      if (action === 'cave_ready_0') {
-        await apiPost('/api/_dev/action', { action: 'goto_page_8_cave_ready', upToBook: 0 });
-        window.location.href = '/';
-        return;
-      }
-      if (action === 'fx_loading' || action === 'fx_loading_blue') {
-        const blue = action === 'fx_loading_blue';
-        showSuperliminalLoading({ blueCursor: blue });
-        return;
-      }
-      if (action === 'fx_wild') {
-        lastWildAt = 0;
-        triggerWildClickReaction();
-        return;
-      }
-      if (action === 'fx_tab') {
-        lastBehaviorRemarkAt = 0;
-        if (getLivingStageKey()) sendBehaviorRemark('tab_return', { force: true });
-        else if (getMuteStageKey() === 'mute_clicker') showUselessAchievement('🏅 Conquista: Voltou para a Aba Certa');
-        return;
-      }
-      if (action === 'spawn_event') {
-        if (isClickerNow()) spawnRandomScreenEvent();
-        return;
-      }
-      if (action === 'add_points_big') {
-        if (!isClickerNow()) return;
-        const res = await apiPost('/api/_dev/action', { action });
-        if (res && latestState) {
-          latestState.points = res.points;
-          updatePointsAndCpsUI(res.points, latestState.cps || 0);
-          refreshShopAffordability();
-        }
-        return;
-      }
-      if (action === 'reset') {
-        try {
-          localStorage.removeItem(TOKEN_KEY);
-        } catch {}
-      }
-      await apiPost('/api/_dev/action', { action });
+    if (action.startsWith('arq_')) {
+      const mode = action.slice(4);
+      await apiPost('/api/_dev/action', { action: 'goto_arquivo', mode });
       window.location.href = '/';
-    });
-  });
+      return;
+    }
+    if (action.startsWith('route_')) {
+      window.location.href = action.slice(6);
+      return;
+    }
+    if (action.startsWith('sant_')) {
+      const [, statue, step] = action.split('_');
+      await apiPost('/api/_dev/action', { action: 'goto_santuario', statue: Number(statue), step });
+      window.location.href = '/';
+      return;
+    }
+    if (action.startsWith('rg_id_')) {
+      const id = action.slice(6);
+      await apiPost('/api/_dev/action', { action: 'riddle', id });
+      window.location.href = '/';
+      return;
+    }
+    if (action.startsWith('rg_')) {
+      const mode = action.slice(3);
+      await apiPost('/api/_dev/action', { action: 'riddle', mode: mode === 'now' ? undefined : mode });
+      window.location.href = '/';
+      return;
+    }
+    if (action.startsWith('ret_')) {
+      await apiPost('/api/_dev/action', { action: 'sim_return', awayMs: Number(action.slice(4)) });
+      window.location.href = '/';
+      return;
+    }
+    if (crashActions[action]) {
+      const [srvAction, opts] = crashActions[action];
+      await apiPost('/api/_dev/action', { action: srvAction });
+      if (window.location.pathname !== '/') window.history.replaceState(null, '', '/');
+      renderFakeBrowserCrash({ awakening: false, ...opts });
+      return;
+    }
+    if (action.startsWith('trote_')) {
+      const step = action.slice(6);
+      const st = await apiPost('/api/_dev/action', { action: 'goto_trote', step });
+      if (window.location.pathname !== '/') window.history.replaceState(null, '', '/');
+      renderTroteScreen(st?.troteId || step);
+      return;
+    }
+    if (action.startsWith('story_')) {
+      const n = Number(action.split('_')[1]);
+      const st = await apiPost('/api/_dev/action', { action: 'goto_page_8_cave_ready', upToBook: n - 1 });
+      if (window.location.pathname !== '/') window.history.replaceState(null, '', '/');
+      currentStage = 'cave_2d';
+      launchStory(String(n), storyCtx(st?.caveState));
+      return;
+    }
+    if (action.startsWith('book_')) {
+      const n = Number(action.split('_')[1]);
+      const st = await apiPost('/api/_dev/action', { action: 'goto_page_8_cave_ready', upToBook: n - 1, giveBook: true });
+      if (window.location.pathname !== '/') window.history.replaceState(null, '', '/');
+      renderCaveChapterScreen(st?.caveState, { justEarnedBook: `book_${n}` });
+      return;
+    }
+    if (action === 'cave_ready_0') {
+      await apiPost('/api/_dev/action', { action: 'goto_page_8_cave_ready', upToBook: 0 });
+      window.location.href = '/';
+      return;
+    }
+    if (action === 'fx_loading' || action === 'fx_loading_blue') {
+      const blue = action === 'fx_loading_blue';
+      showSuperliminalLoading({ blueCursor: blue });
+      return;
+    }
+    if (action === 'fx_wild') {
+      lastWildAt = 0;
+      triggerWildClickReaction();
+      return;
+    }
+    if (action === 'fx_tab') {
+      lastBehaviorRemarkAt = 0;
+      if (getLivingStageKey()) sendBehaviorRemark('tab_return', { force: true });
+      else if (getMuteStageKey() === 'mute_clicker') showUselessAchievement('🏅 Conquista: Voltou para a Aba Certa');
+      return;
+    }
+    if (action === 'spawn_event') {
+      if (isClickerNow()) spawnRandomScreenEvent();
+      return;
+    }
+    if (action === 'add_points_big') {
+      if (!isClickerNow()) return;
+      const res = await apiPost('/api/_dev/action', { action });
+      if (res && latestState) {
+        latestState.points = res.points;
+        updatePointsAndCpsUI(res.points, latestState.cps || 0);
+        refreshShopAffordability();
+      }
+      return;
+    }
+    if (action === 'reset') {
+      try {
+        localStorage.removeItem(TOKEN_KEY);
+      } catch {}
+    }
+    await apiPost('/api/_dev/action', { action });
+    window.location.href = '/';
+  }
 }
 
 // ============================================================================

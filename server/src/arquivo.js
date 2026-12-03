@@ -218,6 +218,10 @@ export function devSetArquivo(player, mode = 'start') {
     a.unlocked = [1, 2, 3, 4, 5];
     a.inspected = [1, 2, 3, 4, 5];
     a.photoTurned = true;
+  } else if (/^d[2-5]$/.test(mode)) {
+    const target = Number(mode[1]);
+    a.unlocked = Array.from({ length: target - 1 }, (_, i) => i + 1);
+    a.inspected = [...a.unlocked];
   } else {
     a.unlocked = [1];
     a.inspected = [];
