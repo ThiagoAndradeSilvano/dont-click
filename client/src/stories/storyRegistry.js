@@ -256,8 +256,8 @@ export function openBookReaderModal(
 
   const cluesHtml = Array.isArray(meta.recordedClues) && meta.recordedClues.length > 0
     ? `
-      <div style="background:rgba(0,0,0,0.08); border:1.5px dashed rgba(0,0,0,0.35); border-radius:6px; padding:10px 12px; font-family:monospace; font-size:12px; line-height:1.55;">
-        <div style="font-weight:bold; margin-bottom:4px; text-transform:uppercase; font-size:11px; opacity:0.85;">📌 Pistas Registradas na História:</div>
+      <div class="book-clues-box">
+        <div class="book-clues-hdr">📌 Pistas Registradas na História:</div>
         ${meta.recordedClues.map((c) => `<div>${c}</div>`).join('')}
         ${evidenceBtnHtml}
       </div>
