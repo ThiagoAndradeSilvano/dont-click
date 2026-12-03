@@ -5636,7 +5636,7 @@ const DEV_SECTIONS = [
       {
         title: 'Os 6 Contos & Última Página de Cada Livro',
         matrix: [
-          ['I · Fronteira da Burocracia (1680)', [['story_1', '▶ Jogar'], ['book_1', '🔐 Livro']]],
+          ['I · Fronteira da Burocracia (2013)', [['story_1', '▶ Jogar'], ['book_1', '🔐 Livro']]],
           ['II · A Princesa de Papelão (1139)', [['story_2', '▶ Jogar'], ['book_2', '🔐 Livro']]],
           ['III · Hotel Serra Gelada (237)', [['story_3', '▶ Jogar'], ['book_3', '🔐 Livro']]],
           ['IV · O Aposentado (1912)', [['story_4', '▶ Jogar'], ['book_4', '🔐 Livro']]],

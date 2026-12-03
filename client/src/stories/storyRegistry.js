@@ -43,10 +43,11 @@ export const BOOKS_META = {
     prologue: 'No inverno cinzento da fronteira dividida, você foi convocado às pressas para assumir o Posto 04. Cinco dias de nevasca, falsificadores e segredos de Estado aguardam do outro lado do vidro.',
     summary: 'Você sobreviveu a 5 dias na cabine do Posto 04 enfrentando falsificadores de brasão, contrabandistas, fugitivos procurados e mensageiros clandestinos.',
     recordedClues: [
-      '• Placa de chumbo na pasta do diplomata: 01001101 01010101 01010010 01001111',
-      '• Tinta invisível no passaporte do emissário: EHUOLP · III',
+      '• Raio-X na pasta do diplomata (Morse): .--.  .-  .--.  .  .-.',
+      '• Luz UV no passaporte ("3 passos pra trás"): SOHDVH · III',
+      '• Dica do Emissário: junte a 1ª palavra com a 2ª para achar o verdadeiro posto.',
     ],
-    riddle: '"O chumbo fala em zeros e uns e diz O QUE era. A tinta que ninguém vê anda três passos pra trás e diz ONDE ficava. Ele ficou de pé por alguns invernos, até uma noite de novembro em que um porta-voz leu um papel que não era pra ler e disse imediatamente. Conte os invernos em que ele ficou de pé. Depois conte quantos anos tinha a boca que o derrubou. Uma conta só, de vezes."',
+    riddle: 'Junte o que o chumbo bateu em pontos e traços com o que a tinta invisível escondeu três letras para trás.<br/><br/>Lá fora, essa obra levou o prêmio:<br/><strong>“The winner of Destructoid’s Best of [ xxxx ] PC Exclusive.”</strong>',
   },
   book_2: {
     id: 'book_2',
@@ -295,7 +296,7 @@ export function openBookReaderModal(
             ? `<div class="book-solved-box">Enigma já decifrado! Guarde este livro na mochila — você vai precisar da resposta numérica dele lá na Estante Final da caverna.</div>`
             : `
               <div class="book-answer-row">
-                <input type="text" id="book-riddle-input" class="book-input" placeholder="Digite o número final..." autocomplete="off" />
+                <input type="text" id="book-riddle-input" class="book-input" placeholder="Sua resposta..." autocomplete="off" />
                 <button type="button" id="book-riddle-submit" class="book-submit-btn">Validar</button>
               </div>
               <div class="book-feedback" id="book-riddle-feedback"></div>

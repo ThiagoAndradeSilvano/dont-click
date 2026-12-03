@@ -1118,7 +1118,7 @@ app.post('/api/cave/complete-story', (req, res) => {
 
 // Valida o Enigma da Última Página de cada Livro (100% no servidor!)
 const BOOK_RIDDLE_ANSWERS = {
-  book_1: '1680', // Binário "MURO" + César+3 "EHUOLP" ("BERLIM"): (1989 - 1961) = 28 * idade de Günter Schabowski em 09/11/1989 (60 anos) = 1680!
+  book_1: '2013', // Morse ".--. .- .--. . .-." ("PAPER") + César -3 "SOHDVH" ("PLEASE") -> Papers, Please -> "The winner of Destructoid's Best of 2013 PC Exclusive"!
   book_2: '1139', // DBHL Multi-Camadas (negativo_torre_02.png): [A]=1634 (1º vol. Lo cunto de li cunti / Sole, Luna e Talia, Nápoles), [B]=0x2F=47 (Coleira do Dragão), [C]=7 (Fadas Boas em Perrault 1697) -> (1634 - 47) - (7 * 64) = 1139!
   book_3: '237',  // Hotel Serra Gelada: espelho mostra 217 ao contrário + folhas soletram TIMBERLINE -> o Timberline Lodge pediu pra trocar o 217 do livro; o filme usou 237
   book_4: '1912', // moeda 14·IV + Santos (o Peixe) 14/04/1912 + Titanic achou o gelo em 14/04/1912
@@ -1128,6 +1128,15 @@ const BOOK_RIDDLE_ANSWERS = {
 
 // Quase-acertos: resposta própria pra quem chegou perto (sem entregar nada)
 const BOOK_NEAR_MISS = {
+  book_1: {
+    paper: 'achou a primeira metade no morse! agora volta três letras na tinta UV, junta as duas e olha o [ xxxx ] da frase em inglês.',
+    papers: 'achou a primeira metade! agora junta com a tinta UV e descobre o [ xxxx ] da frase em inglês.',
+    please: 'essa é a segunda palavra! junta com o morse da pasta e vê qual é o [ xxxx ] do prêmio.',
+    paperplease: 'matou o nome do jogo! agora olha o [ xxxx ] na frase da Destructoid: ela pede os quatro dígitos.',
+    papersplease: 'matou o nome do jogo! agora olha o [ xxxx ] na frase da Destructoid: ela pede os quatro dígitos.',
+    lucaspope: 'esse é o gênio que fez o jogo sozinho. mas olha o [ xxxx ] no meio da frase da Destructoid.',
+    arstotzka: 'glória a Arstotzka kkkkk mas a página tá pedindo o [ xxxx ] da frase em inglês.',
+  },
   book_6: {
     '116': 'essa é a do interior, ouvinte.',
     '1994': 'isso é a data da foto. a foto não muda nunca.',
@@ -1149,22 +1158,28 @@ const BOOK_NEAR_MISS = {
 app.post('/api/cave/solve-book', (req, res) => {
   const { db, player } = resolvePlayer(req, res, req.body);
   const bookId = String(req.body?.bookId || '').trim();
-  let answer = String(req.body?.answer || '').trim().toLowerCase();
-  // "BR-101", "br 101", "Br101" valem como 101 (só os dígitos contam)
-  const digits = answer.replace(/[^0-9]/g, '');
-  if (digits) answer = digits;
-
-  if (!BOOK_RIDDLE_ANSWERS[bookId]) {
+  const rawAns = String(req.body?.answer || '')
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  const expectedAns = BOOK_RIDDLE_ANSWERS[bookId];
+  if (!expectedAns) {
     return res.status(400).json({ ok: false, error: 'Livro inválido' });
   }
   if (!player.caveState.booksOwned.includes(bookId)) {
     return res.status(403).json({ ok: false, error: 'Livro ainda não coletado' });
   }
 
-  if (answer !== BOOK_RIDDLE_ANSWERS[bookId]) {
+  const cleanAlphaNum = rawAns.replace(/[^a-z0-9]/g, '');
+  const digits = rawAns.replace(/[^0-9]/g, '');
+  // Se a resposta esperada for numérica, aceita "BR-101" -> "101"; se for palavra/texto, compara alfanumérico limpo!
+  const answer = /^\d+$/.test(expectedAns) && digits ? digits : cleanAlphaNum;
+
+  if (answer !== expectedAns.toLowerCase().replace(/[^a-z0-9]/g, '')) {
     player.bookFailCount = (player.bookFailCount || 0) + 1;
     saveDb(db);
-    const near = BOOK_NEAR_MISS[bookId]?.[answer.replace(/[^0-9]/g, '')];
+    const near = BOOK_NEAR_MISS[bookId]?.[cleanAlphaNum] || BOOK_NEAR_MISS[bookId]?.[digits];
     if (near) return res.json({ ok: false, remark: near });
     const wrongPool = [
       `digitou "${answer.slice(0, 12)}" no chute? lê a última página direito pô.`,
@@ -1219,7 +1234,7 @@ app.post('/api/cave/solve-shelf', (req, res) => {
     });
   }
 
-  const expected = ['book_6', 'book_3', 'book_2', 'book_1', 'book_4', 'book_5'];
+  const expected = ['book_6', 'book_3', 'book_2', 'book_4', 'book_5', 'book_1'];
   const matches = order.length === 6 && expected.every((b, idx) => order[idx] === b);
 
   if (!matches) {
