@@ -43,11 +43,10 @@ export const BOOKS_META = {
     prologue: 'No inverno cinzento da fronteira dividida, você foi convocado às pressas para assumir o Posto 04. Cinco dias de nevasca, falsificadores e segredos de Estado aguardam do outro lado do vidro.',
     summary: 'Você sobreviveu a 5 dias na cabine do Posto 04 enfrentando falsificadores de brasão, contrabandistas, fugitivos procurados e mensageiros clandestinos.',
     recordedClues: [
-      '• Raio-X na pasta do diplomata (Morse): .--.  .-  .--.  .  .-.',
-      '• Luz UV no passaporte ("3 passos pra trás"): SOHDVH · III',
-      '• Dica do Emissário: junte a 1ª palavra com a 2ª para achar o verdadeiro posto.',
+      '• Raio-X:  .--.  .-  .--.  .  .-.',
+      '• Alfabeto (3 casas para trás em cada letra):  SOHDVH',
     ],
-    riddle: 'Junte o que o chumbo bateu em pontos e traços com o que a tinta invisível escondeu três letras para trás.<br/><br/>Lá fora, essa obra levou o prêmio:<br/><strong>“The winner of Destructoid’s Best of [ xxxx ] PC Exclusive.”</strong>',
+    riddle: '<strong>[ Raio-X + Alfabeto ]</strong><br/>foi o vencedor de:<br/><br/><em>“Destructoid’s Best of <strong>____</strong> PC Exclusive.”</em>',
   },
   book_2: {
     id: 'book_2',

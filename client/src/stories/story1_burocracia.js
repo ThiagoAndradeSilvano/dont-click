@@ -833,10 +833,10 @@ export function runStory1Burocracia({
           weightReal: 75,
           forgedSeal: false,
           entryTicket: { code: 'TK-004', validYear: '2026', purpose: 'DIPLOMÁTICO' },
-          speech: 'psiu. meus papéis estão limpos, inspetor. a pasta... a pasta é outra conversa. olhe por dentro antes de carimbar.',
-          replyApproved: 'pontos e traços não pesam nada, mas dizem o começo de tudo. amanhã alguém traz a segunda palavra.',
+          speech: 'psiu. meus papéis estão limpos, inspetor. mas passe a pasta no Raio-X antes de carimbar.',
+          replyApproved: 'pontos e traços dizem a primeira metade. amanhã trazem o resto.',
           replyDenied: 'você acabou de barrar um diplomata legítimo com imunidade, seu tolo!',
-          xrayDesc: '📄 PLACA DE CHUMBO NA PASTA (PARTE 1/2):\n.--.   .-   .--.   .   .-.',
+          xrayDesc: '📄 RAIO-X:\n.--.   .-   .--.   .   .-.',
           xrayBad: false,
           isLoreSecret1: true,
           valid: true,
@@ -990,11 +990,11 @@ export function runStory1Burocracia({
           weightPass: 72,
           weightReal: 72,
           forgedSeal: false,
-          uvText: 'AUTÊNTICO // SOHDVH · III', // PARTE 2 DO ENIGMA NA LUZ UV (SOHDVH três casas pra trás = PLEASE)
+          uvText: 'ALFABETO (-3): SOHDVH',
           entryTicket: { code: 'TK-000', validYear: '2026', purpose: 'CHANCELARIA' },
           vaccineCert: { status: 'IMUNIZADO (2026)', batch: 'LT-00' },
-          speech: '...o que o diplomata de ontem trouxe em chumbo, eu trago em tinta que não se vê. acenda a sua luz, inspetor.',
-          replyApproved: '...o imperador lia as cartas dele andando três passos pra trás no alfabeto. junte as duas palavras e saberá onde estamos de verdade. boa noite, inspetor.',
+          speech: '...acenda a luz roxa no meu passaporte, inspetor. falta a segunda palavra.',
+          replyApproved: '...volte 3 casas para trás em cada letra e junte com o Raio-X de ontem. boa noite, inspetor.',
           replyDenied: '...sem a minha passagem, a fronteira nunca termina.',
           xrayDesc: '🔐 Pasta lacrada da Chancelaria. Dentro, uma única folha em branco... branca demais.',
           xrayBad: false,
@@ -1329,8 +1329,8 @@ export function runStory1Burocracia({
             ? '<em style="opacity:0.75;">Nada anotado. Por enquanto.</em>'
             : ''
         }
-        ${capturedClue1 ? `<div style="margin-bottom:6px;"><strong>Placa de chumbo (pasta do diplomata):</strong><br/><code style="color:#7c2d12; font-weight:bold;">.--.  .-  .--.  .  .-.</code></div>` : ''}
-        ${capturedClue2 ? `<div><strong>Tinta invisível (passaporte do emissário):</strong><br/><code style="color:#581c87; font-weight:bold;">SOHDVH · III</code></div>` : ''}
+        ${capturedClue1 ? `<div style="margin-bottom:6px;"><strong>Raio-X:</strong><br/><code style="color:#7c2d12; font-weight:bold;">.--.  .-  .--.  .  .-.</code></div>` : ''}
+        ${capturedClue2 ? `<div><strong>Alfabeto (3 casas para trás em cada letra):</strong><br/><code style="color:#581c87; font-weight:bold;">SOHDVH</code></div>` : ''}
       `;
     }
 
@@ -2216,8 +2216,8 @@ export function runStory1Burocracia({
             <p class="pp-paper-art">${FINAL_PAPER.article}</p>
             <div class="pp-paper-box">
               <div class="pp-paper-box-title">CADERNO DO INSPETOR</div>
-              <div>Placa de chumbo: <code>.--.  .-  .--.  .  .-.</code></div>
-              <div>Tinta invisível: <code>SOHDVH · III</code></div>
+              <div>Raio-X: <code>.--.  .-  .--.  .  .-.</code></div>
+              <div>Alfabeto (3 casas p/ trás): <code>SOHDVH</code></div>
             </div>
             <button type="button" class="pp-megaphone-btn" id="pp-claim-book1" style="background:linear-gradient(180deg,#16a34a,#14532d); border-color:#052e16;">📕 FECHAR O LIVRO</button>
           </div>
