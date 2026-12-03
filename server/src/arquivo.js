@@ -20,11 +20,15 @@ const DRAWER_DATA = {
     lockType: 'none',
     doc: {
       code: 'INVENTÁRIO DOMÉSTICO // SUBSOLO CLIMATIZADO (23,0 °C)',
-      title: 'Planta da Sala Branca & Caixa do Canto',
+      title: 'Planta da Sala Branca & Gravador da Cabaninha',
       imageUrl: '/arquivo/gaveta1_placa_sofia.webp',
+      audioPlayer: {
+        label: '▶ Fita K7 da Cabaninha — Sofia (00:23)',
+        urls: ['/voices/sofia_cabaninha.mp3'],
+      },
       paragraphs: [
         'Unidade residencial térrea + subsolo isolado termicamente a 23,0 °C constantes para refrigeração do rack experimental.',
-        'Conteúdo recolhido na caixa de papelão ao pé da escada: dois lençóis de elástico, prendedores de madeira, seis livros de histórias gastos na lombada e uma lanterna amarela sem pilha.',
+        'Conteúdo recolhido na caixa de papelão ao pé da escada: dois lençóis de elástico, prendedores de madeira, seis livros gastos na lombada, um mini-gravador K7 e uma lanterna amarela sem pilha.',
         'Colada na tampa com fita crepe velha, uma cartolina escrita com giz de cera: "NÃO CLIQUE — CAVERNA DOS CONTOS (SÓ PAPAI E SOFIA)".',
         'Preso por um clipe enferrujado na borda da pasta, um canhoto rasgado de auditório com o endereço interno: /apresentacao',
       ],
@@ -87,16 +91,23 @@ const DRAWER_DATA = {
       title: 'Recorte Dobrado — Trevo Sul, km 14',
       imageUrl: '/arquivo/gaveta3_recorte_jornal.webp',
       voiceUrl: '/voices/lucio_gaveta3_quebra.mp3',
+      voiceSteps: [
+        { pause: 1100 },
+        { text: 'Não... fecha isso... pelo amor de Deus, fecha essa gaveta! ', durationMs: 4900 },
+        { pause: 2400 },
+        { text: 'Tava chovendo tanto naquela noite... e tinha gente batendo palma pra mim, cara. ', durationMs: 5000 },
+        { text: 'Eu tava sorrindo num palco, falando em vencer a morte, enquanto o carro delas... ', durationMs: 5000 },
+        { pause: 1300 },
+        { text: 'Quando eu abri a porta de casa, o sapatinho da Sofia ainda tava virado no tapete... e o forno ainda tava morno do bolo da Helena. ', durationMs: 7400 },
+        { pause: 1100 },
+        { text: 'Eu não aguentei ficar vivo dentro daquela casa silenciosa... me perdoa, meu amor... me perdoa...', durationMs: 6500 },
+      ],
       paragraphs: [
         'Colisão na rodovia sob pista molhada, a catorze quilômetros do Auditório Central, interrompeu o tráfego às 20h15 da noite de quinta-feira (13/09).',
         'O veículo de passeio seguia no sentido da apresentação aberta de neurociência. Não houve sobreviventes entre as duas ocupantes: Helena M. G. (34) e a filha, Sofia M. G. (7).',
-        'Pertences recolhidos no banco traseiro e entregues à família às 22h10: uma bolsa tiracolo, um desenho dobrado e uma lanterna plástica amarela que permanecia acesa.',
+        'Pertences recolhidos no banco traseiro e entregues à família às 22h10: uma bolsa tiracolo, um pote com maçã cortada sem casca e uma lanterna plástica amarela que permanecia acesa.',
       ],
-      logReaction: [
-        'para.',
-        'para por favor.',
-        'eu lembrei por que eu tranquei. elas iam sentar na primeira fila, cara.',
-      ],
+      logReaction: null,
     },
   },
   4: {
@@ -117,14 +128,17 @@ const DRAWER_DATA = {
       lena: 'Quatro letras também... mas a chave é o lugar onde vocês três moravam.',
     },
     doc: {
-      code: 'FOLHA DE CADERNO // MESA DA COZINHA — 13/09, 18h20',
-      title: 'O Último Bilhete Antes da Estrada',
+      code: 'FOLHA DE CADERNO & CAIXA POSTAL // 13/09, 18h20 – 18h54',
+      title: 'O Último Bilhete & A Ligação na Chuva',
       imageUrl: '/arquivo/gaveta4_bilhete_helena.webp',
+      audioPlayer: {
+        label: '▶ Caixa Postal (18h54) — Helena & Sofia no carro',
+        urls: ['/voices/helena_audio_url.mp3', '/voices/sofia_carro_recado.mp3'],
+      },
       paragraphs: [
-        '"Lúcio, deixei bolo de cenoura no forno desligado pra quando a gente voltar. Não esquece de comer nem uma maçã antes de entrar no auditório."',
-        '"A Sofia enfiou a lanterna amarela na mochila porque cismou que hoje, depois da sua apresentação, vai ter Caverna dos Contos debaixo do lençol pra comemorar."',
-        '"Respira fundo lá na frente. Ninguém trabalhou tanto por esse dia quanto você. A gente já tá pegando a estrada. Guarda dois lugares na primeira fila. Te amo muito — Helena."',
-        '[embaixo, em canetinha azul torta:] "BOA SORTE PAPAI!! NÃO ESQUECE DE DEIXAR A LUZ ACESA LÁ EM CIMA PRA MIM!! — SOFIA"',
+        '"Lúcio, deixei bolo de cenoura no forno desligado pra quando a gente voltar. A Sofia enfiou a lanterna amarela na mochila porque cismou que hoje, depois da sua apresentação, vai ter a maior Caverna dos Contos do mundo lá na sala."',
+        '"Lembra quando a gente dividia café frio naquela quitinete e ninguém acreditava em você? Eu já acreditava. Tenho tanto orgulho do homem que você é. Já já tô aí na primeira fila pra te olhar nos olhos. Te amo — Helena."',
+        '[embaixo, em canetinha azul torta:] "PAPAI!! GUARDEI MAÇÃ PICADINHA PRA VOCÊ!! PROMETE DE DEDINHO NÃO APAGAR A LUZ LÁ EM CIMA!! TE AMO DO TAMANHO DO CÉU — SOFIA"',
       ],
       logReaction: [
         '...o bolo ainda tava em cima do fogão quando eu cheguei do auditório.',

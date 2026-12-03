@@ -1785,15 +1785,16 @@ function buildSecretRoute(player, rawPath) {
       found: true,
       kind: 'pergaminho',
       tab: 'caverna dos contos',
-      title: 'CARTOLINA DOBRADA COM FITA CREPE',
+      title: 'CARTOLINA DOBRADA & FITA DA CABANINHA',
       imageUrl: '/arquivo/desenho_cabaninha_sofia.webp',
+      audioUrl: '/voices/sofia_cabaninha.mp3',
       lines: [
-        '[ dois lençóis presos nas cadeiras da sala com prendedor de madeira ]',
-        '[ lá dentro: dois bonequinhos de palito, uma lanterna amarela e seis livrinhos empilhados ]',
-        'escrito com giz de cera azul: "CAVERNA DOS CONTOS — SÓ ENTRA QUEM TROUXER HISTÓRIA"',
-        'no verso, em letra torta: "NÃO CLIQUE — O PAPAI TÁ TRABALHANDO PRA APRESENTAÇÃO!"',
+        '"Psiu... tá gravando, papai? Aqui dentro do lençol parece que o mundo inteiro ficou lá fora, né?"',
+        '"Papai... se um dia a pilha da lanterna acabar e você não tiver perto... como é que eu acho o caminho no escuro?"',
+        '"Promete de dedinho que você nunca apaga a luz lá em cima? Boa noite, papai..."',
+        '[ no verso da cartolina, em giz de cera azul: "NÃO CLIQUE — CAVERNA DOS CONTOS" ]',
       ],
-      remark: prog.arquivo ? null : ['...', 'para de fuçar onde não foi chamado.'],
+      remark: prog.arquivo ? null : ['...', 'desliga essa fita. por favor.'],
     };
   }
 
@@ -1803,15 +1804,16 @@ function buildSecretRoute(player, rawPath) {
       found: true,
       kind: 'ficha',
       tab: '18h54 — 13/09',
-      title: 'CAIXA POSTAL — 1 MENSAGEM ARQUIVADA (NUNCA APAGADA)',
+      title: 'CAIXA POSTAL — 1 MENSAGEM SALVA (13/09/2007 · 18h54)',
       audioUrl: '/voices/helena_audio_url.mp3',
+      audioFollowUrl: '/voices/sofia_carro_recado.mp3',
       lines: [
-        'recebida em 13/09/2007 às 18h54 · duração: 00:08',
-        '"Oi amor, a gente já pegou a estrada. Tá caindo uma chuvinha fina aqui no trevo, mas dá tempo tranquilo pra sua apresentação."',
-        '"A Sofia trouxe a lanterna no banco de trás porque cismou que hoje de noite tem Caverna dos Contos pra comemorar."',
-        '"Vê se come alguma coisa antes de subir no palco, tá? Guarda dois lugares na frente. Te amo."',
+        '[Helena]: "Oi, meu amor... caiu na caixa de novo, você já deve tá com a mão gelada aí nos bastidores, né? Eu te conheço, Lúcio... aposto que você já mexeu nessa gravata dez vezes."',
+        '[Helena]: "Lembra quando a gente dividia um café frio naquela quitinete e ninguém acreditava em você? Eu já acreditava. Eu tenho tanto orgulho do homem que você é..."',
+        '[Helena]: "Aguenta só mais um pouquinho que a chuva apertou aqui no trevo, mas já já eu tô aí na primeira fila pra te olhar nos olhos. Espera... tem alguém aqui atrás morrendo de ciúme querendo falar com você—"',
+        '[Sofia, no banco de trás]: "Papai!! Ô papai, a mamãe deixou eu trazer a lanterna amarela! Quando a sua apresentação acabar a gente vai fazer a maior Caverna dos Contos do mundo lá na sala, tá?! Eu guardei maçã picadinha pra você não ficar com fome... Não demora, papai! Te amo do tamanho do céu!"',
       ],
-      remark: prog.arquivo ? null : ['...desliga isso.', 'eu mandei apagar essa caixa postal faz anos.'],
+      remark: prog.arquivo ? null : ['...para.', 'eu mandei apagar essa caixa postal faz anos.'],
     };
   }
 

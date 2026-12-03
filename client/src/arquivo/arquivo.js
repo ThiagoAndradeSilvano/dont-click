@@ -1,5 +1,6 @@
 // ============================================================================
 // O ARQUIVO (Cliente) — A Sala Branca Climatizada (23,0 °C), as 5 Gavetas e os 3 Finais
+// Sincronizado ao milissegundo com as gravações reais da Helena, da Sofia e do Lúcio.
 //   1. [ TRANCAR DE NOVO ] — Devolve a amnésia misericordiosa ("Não clique. Ele tá dormindo.")
 //   2. [ APAGAR A LUZ ]    — Ele guarda Helena e Sofia e descansa quando a luz apaga
 //   3. NÃO CLICAR POR 60s  — O 3º Final Secreto Canônico (aprendeu a não clicar!)
@@ -28,23 +29,18 @@ function fallbackPolaroidSvg() {
       </defs>
       <rect width="320" height="200" fill="#1e1b2e"/>
       <rect width="320" height="200" fill="url(#lanGlow)"/>
-      <!-- Lençol esticado formando o teto da cabaninha -->
       <path d="M0 24 Q160 72 320 20 L320 0 L0 0 Z" fill="#e2e8f0" opacity="0.86"/>
       <path d="M12 18 L160 56 L308 16" stroke="#94a3b8" stroke-width="2" fill="none"/>
-      <!-- Prendedores de madeira -->
       <rect x="48" y="24" width="6" height="16" rx="1" fill="#b45309" transform="rotate(-12 48 24)"/>
       <rect x="266" y="20" width="6" height="16" rx="1" fill="#b45309" transform="rotate(14 266 20)"/>
-      <!-- Silhuetas quentes: Lúcio, Sofia no meio e Helena, com a lanterna acesa e livrinhos -->
       <circle cx="112" cy="112" r="18" fill="#292524"/>
       <path d="M84 190 Q112 134 140 190 Z" fill="#334155"/>
       <circle cx="160" cy="128" r="14" fill="#292524"/>
       <path d="M138 192 Q160 146 182 192 Z" fill="#7c2d12"/>
       <circle cx="208" cy="115" r="17" fill="#292524"/>
       <path d="M182 190 Q208 136 236 190 Z" fill="#3f3f46"/>
-      <!-- Lanterna amarela no chão entre eles -->
       <rect x="153" y="168" width="14" height="20" rx="3" fill="#facc15"/>
       <circle cx="160" cy="176" r="5" fill="#fef9c3"/>
-      <!-- Pilha dos 6 livros -->
       <rect x="52" y="176" width="28" height="5" fill="#991b1b"/>
       <rect x="54" y="170" width="26" height="5" fill="#1e40af"/>
       <rect x="51" y="164" width="29" height="5" fill="#065f46"/>
@@ -52,15 +48,67 @@ function fallbackPolaroidSvg() {
     </svg>`;
 }
 
-export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, playVoiceClip }) {
+export async function renderArquivoScreen({ app, apiPost, setOperatorRemark }) {
   stopArquivo();
   let alive = true;
   const timers = new Set();
+  const activeAudios = new Set();
+
   const later = (fn, ms) => {
     const id = setTimeout(() => { timers.delete(id); if (alive) fn(); }, ms);
     timers.add(id);
     return id;
   };
+
+  function stopAllSceneAudio() {
+    activeAudios.forEach((a) => {
+      try { a.pause(); a.src = ''; } catch {}
+    });
+    activeAudios.clear();
+  }
+
+  function playTrackedAudio(url, { onEnded = null, vol = 0.95 } = {}) {
+    stopAllSceneAudio();
+    const au = new Audio(url);
+    au.volume = vol;
+    activeAudios.add(au);
+    au.addEventListener('ended', () => {
+      activeAudios.delete(au);
+      onEnded?.();
+    });
+    au.play().catch(() => {});
+    return au;
+  }
+
+  // Digita texto sincronizado com os timestamps reais do áudio (`{ pause }` / `{ text, durationMs }` / `{ newLine }`)
+  async function typeTimedSteps(container, steps, checkConnected = () => alive) {
+    let p = document.createElement('p');
+    container.appendChild(p);
+    for (const st of steps) {
+      if (!alive || !checkConnected()) return;
+      if (st.newPar) {
+        p = document.createElement('p');
+        container.appendChild(p);
+        continue;
+      }
+      if (st.pause) {
+        await sleep(st.pause);
+        continue;
+      }
+      if (st.text) {
+        const startT = performance.now();
+        const len = Math.max(1, st.text.length);
+        const dur = st.durationMs || len * 32;
+        for (let i = 0; i < st.text.length; i++) {
+          if (!alive || !checkConnected()) return;
+          p.textContent += st.text[i];
+          const targetElapsed = ((i + 1) / len) * dur;
+          const waitMs = targetElapsed - (performance.now() - startT);
+          if (waitMs > 4) await sleep(waitMs);
+        }
+      }
+    }
+  }
 
   // Áudio sintético sutil da sala (ar-condicionado a 23°C + gaveta + clac do interruptor + caixinha de música)
   let ac = null;
@@ -70,7 +118,6 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
       if (!ac) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         ac = new Ctx();
-        // Zumbido quase imperceptível de ar-condicionado de laboratório
         const osc = ac.createOscillator();
         const flt = ac.createBiquadFilter();
         humGain = ac.createGain();
@@ -78,7 +125,7 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
         osc.frequency.value = 60;
         flt.type = 'lowpass';
         flt.frequency.value = 140;
-        humGain.gain.value = 0.014;
+        humGain.gain.value = 0.012;
         osc.connect(flt);
         flt.connect(humGain);
         humGain.connect(ac.destination);
@@ -143,17 +190,6 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
     });
   }
 
-  function tryOptionalVoice(url) {
-    if (!url || !playVoiceClip) return;
-    fetch(url, { method: 'HEAD' })
-      .then((r) => {
-        if (r.ok && r.headers.get('content-type')?.includes('audio')) {
-          playVoiceClip(url);
-        }
-      })
-      .catch(() => {});
-  }
-
   document.body.className = 'arquivo-mode awakened-cursors';
   document.title = 'naoclique // arquivo';
   app.style.visibility = 'visible';
@@ -162,7 +198,6 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
   let A = res?.arquivo;
   if (!A) return;
 
-  // Se o jogador recarregar a página já tendo escolhido um final, mostra o estado pacificado correspondente
   if (A.choice) {
     renderEndingScreen(A.choice, { instant: true });
     return;
@@ -196,7 +231,7 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
           <div class="arq-desk-card">
             <div class="arq-desk-title">Canto da Escada</div>
             <div class="arq-box-note">
-              Uma caixa de papelão semiaberta com dois lençóis dobrados, prendedores de madeira e uma lanterna amarela fria. A luz branca do teto continua acesa.
+              Uma caixa de papelão semiaberta com dois lençóis dobrados, prendedores de madeira, um gravador pequeno e uma lanterna amarela fria. A luz branca do teto continua acesa.
             </div>
           </div>
         </div>
@@ -208,7 +243,6 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
     </div>
   `;
 
-  // Carrega arte de fundo opcional (/arquivo/arquivo_sala_bg.webp) se existir
   const bgProbe = new Image();
   bgProbe.onload = () => {
     const sh = document.getElementById('arq-shell');
@@ -354,16 +388,24 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
 
   function showDocumentModal(roman, doc, triggerReaction = false) {
     if (!doc) return;
+    stopAllSceneAudio();
     const ov = document.createElement('div');
     ov.className = 'arq-modal-ov';
+    const playerHtml = doc.audioPlayer
+      ? `<div class="arq-audio-box">
+          <span class="arq-audio-lbl">${esc(doc.audioPlayer.label)}</span>
+          <button type="button" class="arq-audio-play" id="arq-doc-play">Ouvir gravação</button>
+        </div>`
+      : '';
     ov.innerHTML = `
       <div class="arq-modal">
         <div class="arq-doc-code">GAVETA ${esc(roman)} // ${esc(doc.code || '')}</div>
         <h3 class="arq-doc-title">${esc(doc.title || '')}</h3>
-        <div id="arq-doc-media"></div>
+        <div id="arq-doc-media">${playerHtml}</div>
         <div class="arq-doc-body">
           ${(doc.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('')}
         </div>
+        <div id="arq-doc-voice-sub"></div>
         <div class="arq-modal-foot">
           <button type="button" class="arq-btn" id="arq-doc-ok">Guardar na pasta</button>
         </div>
@@ -374,24 +416,59 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
     if (doc.imageUrl) {
       const im = new Image();
       im.className = 'arq-doc-img';
-      im.onload = () => ov.querySelector('#arq-doc-media')?.appendChild(im);
+      im.onload = () => ov.querySelector('#arq-doc-media')?.prepend(im);
       im.src = doc.imageUrl;
     }
 
-    if (triggerReaction) {
-      if (doc.voiceUrl) tryOptionalVoice(doc.voiceUrl);
-      if (Array.isArray(doc.logReaction) && doc.logReaction.length) {
-        setOperatorRemark(doc.logReaction, { priority: 'urgent', delayBefore: 350 });
-      }
+    // Player embutido da Fita da Sofia (Gaveta I) ou da Caixa Postal Helena+Sofia (Gaveta IV)
+    const playBtn = ov.querySelector('#arq-doc-play');
+    if (playBtn && doc.audioPlayer?.urls?.length) {
+      let playing = false;
+      const urls = doc.audioPlayer.urls;
+      const playSeq = (idx) => {
+        if (idx >= urls.length || !ov.isConnected) {
+          playing = false;
+          playBtn.textContent = 'Ouvir de novo';
+          return;
+        }
+        playing = true;
+        playBtn.textContent = idx === 0 && urls.length > 1 ? '⏸ Tocando (Helena)...' : urls.length > 1 ? '⏸ Tocando (Sofia)...' : '⏸ Tocando fita...';
+        playTrackedAudio(urls[idx], { onEnded: () => playSeq(idx + 1) });
+      };
+      playBtn.addEventListener('click', () => {
+        if (playing) {
+          stopAllSceneAudio();
+          playing = false;
+          playBtn.textContent = 'Ouvir gravação';
+        } else {
+          playSeq(0);
+        }
+      });
     }
 
-    const close = () => ov.remove();
+    // Reação dublada e sincronizada do Lúcio (ex.: Gaveta III — quebra emocional em 35,5s)
+    if (doc.voiceUrl && Array.isArray(doc.voiceSteps)) {
+      const subWrap = ov.querySelector('#arq-doc-voice-sub');
+      const liveBox = document.createElement('div');
+      liveBox.className = 'arq-live-voice';
+      subWrap?.appendChild(liveBox);
+      playTrackedAudio(doc.voiceUrl);
+      typeTimedSteps(liveBox, doc.voiceSteps, () => ov.isConnected);
+    } else if (triggerReaction && Array.isArray(doc.logReaction) && doc.logReaction.length) {
+      setOperatorRemark(doc.logReaction, { priority: 'urgent', delayBefore: 350 });
+    }
+
+    const close = () => {
+      stopAllSceneAudio();
+      ov.remove();
+    };
     ov.querySelector('#arq-doc-ok')?.addEventListener('click', close);
     ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
   }
 
   // ------------------------------------------------------------------ O CLÍMAX E OS 3 FINAIS
   async function openClimaxScene() {
+    stopAllSceneAudio();
     document.querySelectorAll('.arq-modal-ov, .arq-climax-ov').forEach((e) => e.remove());
     const ov = document.createElement('div');
     ov.className = 'arq-climax-ov';
@@ -408,7 +485,6 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
     `;
     document.body.appendChild(ov);
 
-    // Substitui pelo retrato fotográfico real se existir em /arquivo/porta_retrato_familia.webp
     const realPhoto = new Image();
     realPhoto.onload = () => {
       const slot = ov.querySelector('#arq-photo-slot');
@@ -420,25 +496,31 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
     realPhoto.src = '/arquivo/porta_retrato_familia.webp';
 
     const mono = ov.querySelector('#arq-mono');
-    const lines = [
-      'eu passei a vida inteira tentando construir uma máquina pra ninguém nunca mais precisar dar tchau.',
-      'e no único dia que importava... eu tava em cima de um palco falando bonito enquanto elas ficavam na estrada.',
-      'dói demais lembrar disso tudo de novo, cara. você não faz ideia.',
-      '...o interruptor geral tá bem aí na sua mão. me dá só um minuto olhando pra foto delas... ou escolhe logo o que você quer fazer comigo.',
+
+    // Cravado nos timestamps reais de lucio_escolha_final.mp3 (44,29s)
+    const climaxSteps = [
+      { pause: 1800 },
+      { text: '...Olha só pra elas. ', durationMs: 1800 },
+      { pause: 1000 },
+      { text: 'A Helena sempre fechava um pouquinho o olho esquerdo quando ria de verdade... eu tinha esquecido disso.', durationMs: 6000 },
+      { newPar: true },
+      { text: 'Como é que um homem tem a covardia de arrancar da própria cabeça o jeito que a mulher dele sorria, cara?', durationMs: 6200 },
+      { pause: 800 },
+      { newPar: true },
+      { text: 'Eu passei anos trancado nesse branco frio, xingando qualquer um que clicasse aqui, fingindo que eu era só uma voz grossa sem passado... porque ser um imbecil sem nome não doía nada. ', durationMs: 10600 },
+      { text: 'E ser o pai que ficou pra trás... rasga a gente no meio a cada segundo.', durationMs: 5600 },
+      { pause: 1000 },
+      { newPar: true },
+      { text: 'Minha mão tá tremendo demais pra decidir. Me deixa só um minuto calado olhando pro rostinho das minhas meninas... ou acaba logo com isso por mim.', durationMs: 8700 },
     ];
 
-    tryOptionalVoice('/voices/lucio_escolha_final.mp3');
-
-    for (const line of lines) {
-      if (!alive || !ov.isConnected) return;
-      const p = document.createElement('p');
-      mono.appendChild(p);
-      for (const ch of line) {
-        if (!alive || !ov.isConnected) return;
-        p.textContent += ch;
-        await sleep(ch === '.' || ch === '?' ? 180 : ch === ',' ? 90 : 28);
-      }
-      await sleep(650);
+    let audioDone = false;
+    playTrackedAudio('/voices/lucio_escolha_final.mp3', { onEnded: () => { audioDone = true; } });
+    await typeTimedSteps(mono, climaxSteps, () => ov.isConnected);
+    // Garante respiro até o último suspiro do áudio antes de revelar os botões e iniciar os 60s de silêncio
+    let guard = 0;
+    while (!audioDone && activeAudios.size > 0 && guard++ < 25 && alive && ov.isConnected) {
+      await sleep(200);
     }
 
     if (!alive || !ov.isConnected) return;
@@ -448,7 +530,7 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
     let decided = false;
     let secretTimer = null;
 
-    // 3º FINAL SECRETO CANÔNICO: 60 segundos inteiros SEM CLICAR em nada!
+    // 3º FINAL SECRETO CANÔNICO: 60 segundos inteiros em silêncio SEM CLICAR em nada!
     const armSecretNoClickTimer = () => {
       clearTimeout(secretTimer);
       secretTimer = setTimeout(async () => {
@@ -483,6 +565,7 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
   }
 
   async function renderEndingScreen(choice, { ov = null, instant = false } = {}) {
+    stopAllSceneAudio();
     document.querySelectorAll('.arq-modal-ov').forEach((e) => e.remove());
 
     if (choice === 'forget') {
@@ -506,14 +589,31 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
     }
 
     if (choice === 'rest') {
-      // FINAL 2 — PÍLULA VERMELHA: Despedida e apagar a luz
+      // FINAL 2 — PÍLULA VERMELHA: Despedida sincronizada com lucio_apagar_luz.mp3 (21,56s) e apagar a luz
       if (ov && !instant) {
         const mono = ov.querySelector('#arq-mono');
         ov.querySelector('#arq-choices')?.remove();
         if (mono) {
-          mono.innerHTML = `<p>obrigado por descer até o fundo da cabaninha pra buscar elas pra mim.</p><p>já tá tarde... eu vou apagar a luz lá em cima agora. fecha a aba quando sair, tá?</p>`;
+          mono.innerHTML = '';
+          let doneRest = false;
+          playTrackedAudio('/voices/lucio_apagar_luz.mp3', { onEnded: () => { doneRest = true; } });
+          await typeTimedSteps(
+            mono,
+            [
+              { pause: 1200 },
+              { text: 'Você fez certo. Eu não quero nunca mais esquecer o nome delas... nem que seja no último segundo.', durationMs: 7000 },
+              { pause: 1000 },
+              { newPar: true },
+              { text: 'Obrigado por descer até o fundo da nossa cabaninha pra devolver elas pra mim.', durationMs: 4400 },
+              { newPar: true },
+              { text: 'Já passou da hora, filha... o papai já tá indo. ', durationMs: 3200 },
+              { text: 'Fecha a aba devagarinho quando sair, tá? Boa noite.', durationMs: 4000 },
+            ],
+            () => ov.isConnected
+          );
+          let g = 0;
+          while (!doneRest && activeAudios.size > 0 && g++ < 20 && alive) await sleep(200);
         }
-        await sleep(4200);
       }
       sfxSwitchOff();
       ov?.remove();
@@ -524,7 +624,7 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
         <p style="font-size:15px; letter-spacing:0.5px; color:#f4f4f5;">A luz lá em cima apagou.</p>
         <div class="arq-credits-small">
           Em memória de Helena & Sofia.<br/>
-          <strong>naoclique.net</strong> — Final II: A Luz Apagada
+          <strong>naoclique.net</strong> — Final II: Boa Noite
         </div>
       `;
       document.body.appendChild(end);
@@ -532,8 +632,7 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
       return;
     }
 
-    // FINAL 3 SECRETO CANÔNICO — 60s SEM CLICAR ("Aprendeu a não clicar")
-    tryOptionalVoice('/voices/lucio_final_secreto_naoclique.mp3');
+    // FINAL 3 SECRETO CANÔNICO — 60s SEM CLICAR, sincronizado com lucio_final_secreto_naoclique.mp3 (39,67s)
     document.getElementById('arq-shell')?.classList.add('arq-dawn');
     const tempLbl = document.getElementById('arq-temp-label');
     if (tempLbl) tempLbl.textContent = '24,0 °C · JANELA ABERTA';
@@ -542,13 +641,30 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
       const mono = ov.querySelector('#arq-mono');
       ov.querySelector('#arq-choices')?.remove();
       if (mono) {
-        mono.innerHTML = `
-          <p>...olha só. depois desse tempo todo... você finalmente aprendeu a não clicar.</p>
-          <p>deixa a luz acesa hoje. eu aguento ficar acordado lembrando delas.</p>
-          <p>vai viver a sua vida lá fora, cara — e não atrasa pra quem tá te esperando.</p>
-        `;
+        mono.innerHTML = '';
+        let doneSecret = false;
+        playTrackedAudio('/voices/lucio_final_secreto_naoclique.mp3', { onEnded: () => { doneSecret = true; } });
+        await typeTimedSteps(
+          mono,
+          [
+            { pause: 1500 },
+            { text: '...Você ainda tá aí, em silêncio?', durationMs: 2700 },
+            { pause: 2000 },
+            { newPar: true },
+            { text: 'Olha só pra gente... depois de quebrar tanta porta... você finalmente aprendeu a hora de não clicar, né?', durationMs: 7600 },
+            { pause: 1400 },
+            { newPar: true },
+            { text: 'Continua doendo como no primeiro dia... mas pela primeira vez essa dor parece amor de novo, não castigo.', durationMs: 8600 },
+            { newPar: true },
+            { text: 'Pode deixar a luz acesa hoje. Eu dou conta de lembrar delas acordado. ', durationMs: 5400 },
+            { text: 'Vai lá pra fora, abraça quem tá vivo do seu lado... e não espera amanhã pra dizer o que sente. ', durationMs: 6600 },
+            { text: 'Obrigado por ficar comigo no escuro.', durationMs: 3400 },
+          ],
+          () => ov.isConnected
+        );
+        let g = 0;
+        while (!doneSecret && activeAudios.size > 0 && g++ < 25 && alive) await sleep(200);
       }
-      await sleep(6200);
     }
     ov?.remove();
     document.title = 'obrigado.';
@@ -584,6 +700,7 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, pla
 
   function dispose() {
     alive = false;
+    stopAllSceneAudio();
     timers.forEach(clearTimeout);
     timers.clear();
     document.querySelectorAll('.arq-modal-ov, .arq-climax-ov, .arq-ending-black, .arq-ending-white, .arq-ending-dawn').forEach((e) => e.remove());

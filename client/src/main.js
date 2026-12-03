@@ -3056,9 +3056,18 @@ async function renderSecretRoute(path) {
   if (mediaEl && res.audioUrl) {
     const au = document.createElement('audio');
     au.controls = true;
-    au.preload = 'metadata';
+    au.preload = 'auto';
     au.style.cssText = 'display:none; width:100%; margin:10px 0;';
     au.addEventListener('loadedmetadata', () => { au.style.display = 'block'; });
+    if (res.audioFollowUrl) {
+      let playedFollow = false;
+      au.addEventListener('ended', () => {
+        if (playedFollow) return;
+        playedFollow = true;
+        au.src = res.audioFollowUrl;
+        au.play().catch(() => {});
+      });
+    }
     au.src = res.audioUrl;
     mediaEl.appendChild(au);
   }
