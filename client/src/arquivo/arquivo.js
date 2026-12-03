@@ -416,6 +416,14 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark }) {
     if (doc.imageUrl) {
       const im = new Image();
       im.className = 'arq-doc-img';
+      im.title = 'Clique para ampliar';
+      im.addEventListener('click', () => {
+        const z = document.createElement('div');
+        z.className = 'arq-zoom-ov';
+        z.innerHTML = `<img src="${esc(doc.imageUrl)}" alt="" />`;
+        z.addEventListener('click', () => z.remove());
+        document.body.appendChild(z);
+      });
       im.onload = () => ov.querySelector('#arq-doc-media')?.prepend(im);
       im.src = doc.imageUrl;
     }
@@ -672,7 +680,7 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark }) {
     end.className = 'arq-ending-dawn';
     end.innerHTML = `
       <div class="arq-polaroid" style="transform:rotate(0deg);">
-        <div>${fallbackPolaroidSvg()}</div>
+        <div id="arq-dawn-photo">${fallbackPolaroidSvg()}</div>
         <div class="arq-polaroid-cap">A luz ficou acesa.</div>
       </div>
       <p style="max-width:460px; font-size:13.5px; line-height:1.65;">
@@ -683,6 +691,15 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark }) {
       </div>
     `;
     document.body.appendChild(end);
+    const dawnImg = new Image();
+    dawnImg.onload = () => {
+      const slot = end.querySelector('#arq-dawn-photo');
+      if (slot) {
+        slot.innerHTML = '';
+        slot.appendChild(dawnImg);
+      }
+    };
+    dawnImg.src = '/arquivo/porta_retrato_familia.webp';
     playLullabyChime();
   }
 
@@ -703,7 +720,7 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark }) {
     stopAllSceneAudio();
     timers.forEach(clearTimeout);
     timers.clear();
-    document.querySelectorAll('.arq-modal-ov, .arq-climax-ov, .arq-ending-black, .arq-ending-white, .arq-ending-dawn').forEach((e) => e.remove());
+    document.querySelectorAll('.arq-modal-ov, .arq-climax-ov, .arq-ending-black, .arq-ending-white, .arq-ending-dawn, .arq-zoom-ov').forEach((e) => e.remove());
     try { ac?.close(); } catch {}
   }
 

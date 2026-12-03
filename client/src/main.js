@@ -3048,7 +3048,9 @@ async function renderSecretRoute(path) {
   if (mediaEl && res.imageUrl) {
     const im = new Image();
     im.onload = () => {
-      im.style.cssText = 'display:block; max-width:100%; max-height:220px; margin:10px auto; border:1px solid rgba(0,0,0,0.2); border-radius:4px;';
+      im.style.cssText = 'display:block; max-width:100%; max-height:min(380px, 46dvh); margin:10px auto; border:1px solid rgba(0,0,0,0.2); border-radius:4px; cursor:zoom-in;';
+      im.title = 'Clique para ampliar';
+      im.addEventListener('click', () => window.open(res.imageUrl, '_blank'));
       mediaEl.appendChild(im);
     };
     im.src = res.imageUrl;
