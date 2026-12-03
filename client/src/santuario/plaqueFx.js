@@ -95,20 +95,28 @@ export function startPlaqueFx(fx, mount, { shake } = {}) {
   if (fx.type === 'storm') {
     const W = 480; const H = 170;
     const [, g] = makeCanvas(mount, W, H, 'sn-fx-storm');
-    let flash = 0; let rumble = 0;
+    let flash = 0; let rumble = 0; let calm = false;
     const draw = () => {
       if (!alive) return;
       raf = requestAnimationFrame(draw);
       flash = Math.max(0, flash - 0.06); rumble = Math.max(0, rumble - 0.02);
-      // a janela de casa à noite, chovendo
-      g.fillStyle = flash > 0.05 ? `rgba(${200 + 55 * flash},${210 + 45 * flash},255,1)` : '#0a1424'; g.fillRect(0, 0, W, H);
+      // a janela de casa à noite, chovendo (entre ciclos a chuva estia e as estrelas aparecem)
+      g.fillStyle = flash > 0.05 ? `rgba(${200 + 55 * flash},${210 + 45 * flash},255,1)` : calm ? '#071120' : '#0a1424';
+      g.fillRect(0, 0, W, H);
+      if (calm && flash < 0.05) {
+        g.fillStyle = 'rgba(235,240,255,0.75)';
+        [[64, 28], [132, 46], [204, 22], [310, 34], [388, 25], [430, 52]].forEach(([sx, sy]) => g.fillRect(sx, sy, 2, 2));
+        g.beginPath(); g.arc(412, 34, 10, 0, TAU); g.fillStyle = 'rgba(245,242,220,0.22)'; g.fill();
+      }
       if (flash < 0.05) {
         g.fillStyle = '#060b16'; for (let i = 0; i < 9; i++) g.fillRect(i * 56, H - 40 - (i % 3) * 18, 50, 60);
       }
-      g.strokeStyle = 'rgba(160,180,220,0.35)'; g.lineWidth = 1; g.beginPath();
-      const t = performance.now() / 1000;
-      for (let i = 0; i < 70; i++) { const x = (i * 71 + t * 60) % W; const y = (i * 37 + t * 420) % H; g.moveTo(x, y); g.lineTo(x - 3, y + 10); }
-      g.stroke();
+      if (!calm) {
+        g.strokeStyle = 'rgba(160,180,220,0.35)'; g.lineWidth = 1; g.beginPath();
+        const t = performance.now() / 1000;
+        for (let i = 0; i < 70; i++) { const x = (i * 71 + t * 60) % W; const y = (i * 37 + t * 420) % H; g.moveTo(x, y); g.lineTo(x - 3, y + 10); }
+        g.stroke();
+      }
       // a cruz da janela
       g.fillStyle = '#2a2018'; g.fillRect(W / 2 - 4, 0, 8, H); g.fillRect(0, H / 2 - 4, W, 8);
       g.strokeStyle = '#2a2018'; g.lineWidth = 10; g.strokeRect(5, 5, W - 10, H - 10);
@@ -117,7 +125,14 @@ export function startPlaqueFx(fx, mount, { shake } = {}) {
     raf = requestAnimationFrame(draw);
     const waits = fx.waits || [];
     const run = (i) => {
-      if (i >= waits.length) { later(() => run(0), 7000); return; }
+      if (i >= waits.length) {
+        // fim das 8 letras: a chuva para, um sino distante bate duas vezes e a tempestade recomeça do zero
+        calm = true;
+        tone(523.25, 520, 1.4, { type: 'sine', vol: 0.035 });
+        later(() => tone(392.0, 390, 1.6, { type: 'sine', vol: 0.03 }), 900);
+        later(() => { calm = false; later(() => run(0), 2200); }, 4500);
+        return;
+      }
       flash = 1; noise(0.25, { f: 3000, type: 'highpass', vol: 0.08 });
       later(() => { flash = 0.8; }, 110);
       later(() => {

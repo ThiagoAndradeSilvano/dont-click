@@ -8,7 +8,7 @@
 // ============================================================================
 import { RIDDLES } from './riddlesData.js';
 
-export const RIDDLE_PERIOD_MS = 37 * 60 * 1000;
+export const RIDDLE_PERIOD_MS = 23 * 60 * 1000;
 
 const norm = (v) => String(v ?? '')
   .normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -111,6 +111,18 @@ export function devRiddle(player, { id, mode } = {}) {
   }
   const x = RIDDLES.find((q) => q.id === id) || nextRiddle(r);
   if (x) { r.pending = x.id; r.solved = r.solved.filter((s) => s !== x.id); }
+}
+
+// Se o jogador estiver avançando rápido no Santuário com muitas Telas Pretas para trás,
+// adianta suavemente a próxima marca para não terminar o jogo sem ouvir o resto da confissão.
+export function nudgeRiddleIfBehind(player, minSolved = 6) {
+  const r = stateOf(player);
+  if (r.pending || r.solved.length >= minSolved || r.solved.length >= RIDDLES.length) return;
+  const now = Date.now();
+  const targetAt = startOf(player) + (r.lastMark + 1) * RIDDLE_PERIOD_MS;
+  if (targetAt - now > 45000) {
+    player.firstSeenAt = new Date(now - (r.lastMark + 1) * RIDDLE_PERIOD_MS + 35000).toISOString();
+  }
 }
 
 export { RIDDLES };

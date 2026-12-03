@@ -1020,3 +1020,56 @@ body.sn-red-hand * {
   70% { background: rgba(255, 255, 255, 0.6); }
   100% { background: #fff; }
 }
+
+/* Estátua V: mesa de luz tátil para sobrepor as duas transparências de chuvisco */
+.sn-overlap-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.sn-overlap-desk {
+  position: relative;
+  width: min(100%, 420px);
+  aspect-ratio: 760 / 192;
+  background: #f5f0e4;
+  border: 2px solid #5e564a;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.18);
+  overflow: visible;
+  margin: 8px auto 14px;
+  touch-action: none;
+}
+.sn-overlap-desk .sn-ov-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  object-fit: contain;
+  image-rendering: pixelated;
+  mix-blend-mode: multiply;
+  user-select: none;
+}
+.sn-overlap-desk .sn-ov-top {
+  cursor: grab;
+  outline: 1px dashed rgba(90, 72, 48, 0.55);
+}
+.sn-overlap-desk .sn-ov-top:active {
+  cursor: grabbing;
+}
+.sn-overlap-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: monospace;
+  font-size: 11px;
+  color: #b7afa2;
+}
+.sn-overlap-links a {
+  color: #e6d7b2;
+  text-decoration: underline;
+}

@@ -1,0 +1,595 @@
+// ============================================================================
+// O ARQUIVO (Cliente) — A Sala Branca Climatizada (23,0 °C), as 5 Gavetas e os 3 Finais
+//   1. [ TRANCAR DE NOVO ] — Devolve a amnésia misericordiosa ("Não clique. Ele tá dormindo.")
+//   2. [ APAGAR A LUZ ]    — Ele guarda Helena e Sofia e descansa quando a luz apaga
+//   3. NÃO CLICAR POR 60s  — O 3º Final Secreto Canônico (aprendeu a não clicar!)
+// ============================================================================
+import './arquivo.css';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let current = null;
+export function stopArquivo() {
+  current?.dispose();
+  current = null;
+}
+
+// Polaroid ilustrada em SVG caso a arte fotográfica /arquivo/porta_retrato_familia.webp ainda não esteja na pasta
+function fallbackPolaroidSvg() {
+  return `
+    <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-label="Foto da cabaninha">
+      <defs>
+        <radialGradient id="lanGlow" cx="50%" cy="68%" r="55%">
+          <stop offset="0%" stop-color="#fde68a" stop-opacity="0.95"/>
+          <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.92"/>
+        </radialGradient>
+      </defs>
+      <rect width="320" height="200" fill="#1e1b2e"/>
+      <rect width="320" height="200" fill="url(#lanGlow)"/>
+      <!-- Lençol esticado formando o teto da cabaninha -->
+      <path d="M0 24 Q160 72 320 20 L320 0 L0 0 Z" fill="#e2e8f0" opacity="0.86"/>
+      <path d="M12 18 L160 56 L308 16" stroke="#94a3b8" stroke-width="2" fill="none"/>
+      <!-- Prendedores de madeira -->
+      <rect x="48" y="24" width="6" height="16" rx="1" fill="#b45309" transform="rotate(-12 48 24)"/>
+      <rect x="266" y="20" width="6" height="16" rx="1" fill="#b45309" transform="rotate(14 266 20)"/>
+      <!-- Silhuetas quentes: Lúcio, Sofia no meio e Helena, com a lanterna acesa e livrinhos -->
+      <circle cx="112" cy="112" r="18" fill="#292524"/>
+      <path d="M84 190 Q112 134 140 190 Z" fill="#334155"/>
+      <circle cx="160" cy="128" r="14" fill="#292524"/>
+      <path d="M138 192 Q160 146 182 192 Z" fill="#7c2d12"/>
+      <circle cx="208" cy="115" r="17" fill="#292524"/>
+      <path d="M182 190 Q208 136 236 190 Z" fill="#3f3f46"/>
+      <!-- Lanterna amarela no chão entre eles -->
+      <rect x="153" y="168" width="14" height="20" rx="3" fill="#facc15"/>
+      <circle cx="160" cy="176" r="5" fill="#fef9c3"/>
+      <!-- Pilha dos 6 livros -->
+      <rect x="52" y="176" width="28" height="5" fill="#991b1b"/>
+      <rect x="54" y="170" width="26" height="5" fill="#1e40af"/>
+      <rect x="51" y="164" width="29" height="5" fill="#065f46"/>
+      <text x="248" y="188" fill="#fb923c" font-family="monospace" font-size="10" opacity="0.85">09 · '07</text>
+    </svg>`;
+}
+
+export async function renderArquivoScreen({ app, apiPost, setOperatorRemark, playVoiceClip }) {
+  stopArquivo();
+  let alive = true;
+  const timers = new Set();
+  const later = (fn, ms) => {
+    const id = setTimeout(() => { timers.delete(id); if (alive) fn(); }, ms);
+    timers.add(id);
+    return id;
+  };
+
+  // Áudio sintético sutil da sala (ar-condicionado a 23°C + gaveta + clac do interruptor + caixinha de música)
+  let ac = null;
+  let humGain = null;
+  function getAudio() {
+    try {
+      if (!ac) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        ac = new Ctx();
+        // Zumbido quase imperceptível de ar-condicionado de laboratório
+        const osc = ac.createOscillator();
+        const flt = ac.createBiquadFilter();
+        humGain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 60;
+        flt.type = 'lowpass';
+        flt.frequency.value = 140;
+        humGain.gain.value = 0.014;
+        osc.connect(flt);
+        flt.connect(humGain);
+        humGain.connect(ac.destination);
+        osc.start();
+      }
+      if (ac.state === 'suspended') ac.resume();
+      return ac;
+    } catch {
+      return null;
+    }
+  }
+
+  function sfxSlide() {
+    const c = getAudio();
+    if (!c) return;
+    const t0 = c.currentTime;
+    const buf = c.createBuffer(1, Math.floor(c.sampleRate * 0.18), c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.06));
+    const s = c.createBufferSource();
+    const f = c.createBiquadFilter();
+    const g = c.createGain();
+    s.buffer = buf;
+    f.type = 'bandpass';
+    f.frequency.value = 680;
+    g.gain.value = 0.14;
+    s.connect(f); f.connect(g); g.connect(c.destination);
+    s.start(t0);
+  }
+
+  function sfxSwitchOff() {
+    const c = getAudio();
+    if (!c) return;
+    if (humGain) humGain.gain.setTargetAtTime(0.0001, c.currentTime, 0.04);
+    const t0 = c.currentTime;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(190, t0);
+    o.frequency.exponentialRampToValueAtTime(52, t0 + 0.065);
+    g.gain.setValueAtTime(0.24, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.07);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + 0.08);
+  }
+
+  function playLullabyChime() {
+    const c = getAudio();
+    if (!c) return;
+    const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 523.25];
+    notes.forEach((freq, i) => {
+      const t0 = c.currentTime + 0.6 + i * 0.68;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.045, t0 + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.4);
+      o.connect(g); g.connect(c.destination);
+      o.start(t0); o.stop(t0 + 1.45);
+    });
+  }
+
+  function tryOptionalVoice(url) {
+    if (!url || !playVoiceClip) return;
+    fetch(url, { method: 'HEAD' })
+      .then((r) => {
+        if (r.ok && r.headers.get('content-type')?.includes('audio')) {
+          playVoiceClip(url);
+        }
+      })
+      .catch(() => {});
+  }
+
+  document.body.className = 'arquivo-mode awakened-cursors';
+  document.title = 'naoclique // arquivo';
+  app.style.visibility = 'visible';
+
+  const res = await apiPost('/api/arquivo/state');
+  let A = res?.arquivo;
+  if (!A) return;
+
+  // Se o jogador recarregar a página já tendo escolhido um final, mostra o estado pacificado correspondente
+  if (A.choice) {
+    renderEndingScreen(A.choice, { instant: true });
+    return;
+  }
+
+  app.innerHTML = `
+    <div class="arq-shell" id="arq-shell">
+      <div class="arq-ceiling-lamp"></div>
+      <div class="arq-top">
+        <div class="operator-feed arq-feed" id="arq-feed">
+          <span class="operator-tag ${A.identityRevealed ? 'is-lucio' : ''}" id="arq-op-tag">${A.identityRevealed ? 'lúcio' : 'log'}</span>
+          <span id="operator-msg"></span>
+        </div>
+        <div class="arq-thermo" title="Climatização cirúrgica da sala">
+          <i class="arq-thermo-led"></i>
+          <span id="arq-temp-label">23,0 °C · ESTÁVEL</span>
+        </div>
+      </div>
+
+      <div class="arq-stage">
+        <div class="arq-cabinet">
+          <div class="arq-cab-head">ARQUIVO METÁLICO // L.O.G.</div>
+          <div id="arq-drawers"></div>
+        </div>
+
+        <div class="arq-desk-col">
+          <div class="arq-desk-card">
+            <div class="arq-desk-title">Escrivaninha</div>
+            <button type="button" class="arq-frame-btn" id="arq-photo-btn"></button>
+          </div>
+          <div class="arq-desk-card">
+            <div class="arq-desk-title">Canto da Escada</div>
+            <div class="arq-box-note">
+              Uma caixa de papelão semiaberta com dois lençóis dobrados, prendedores de madeira e uma lanterna amarela fria. A luz branca do teto continua acesa.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arq-foot" id="arq-foot">
+        Sala branca acima da escada · A porta ficou encostada atrás de você.
+      </div>
+    </div>
+  `;
+
+  // Carrega arte de fundo opcional (/arquivo/arquivo_sala_bg.webp) se existir
+  const bgProbe = new Image();
+  bgProbe.onload = () => {
+    const sh = document.getElementById('arq-shell');
+    if (sh) {
+      sh.style.setProperty('--arq-room-bg', `url(${bgProbe.src})`);
+      sh.classList.add('has-room-art');
+    }
+  };
+  bgProbe.src = '/arquivo/arquivo_sala_bg.webp';
+
+  function updateTagIdentity(animate = false) {
+    const tag = document.getElementById('arq-op-tag');
+    if (!tag || !A.identityRevealed) return;
+    if (!animate) {
+      tag.textContent = 'lúcio';
+      tag.classList.add('is-lucio');
+      return;
+    }
+    later(() => { tag.textContent = 'l.o.g.'; }, 450);
+    later(() => {
+      tag.textContent = 'lúcio';
+      tag.classList.add('is-lucio');
+    }, 1550);
+  }
+
+  function renderDrawers() {
+    const wrap = document.getElementById('arq-drawers');
+    if (!wrap) return;
+    wrap.innerHTML = A.drawers
+      .map((d) => {
+        const cls = ['arq-drawer', d.unlocked ? 'is-open' : '', d.inspected ? 'is-read' : ''].filter(Boolean).join(' ');
+        const status = d.unlocked ? (d.inspected ? 'ABERTA ✓' : 'DESTRANCADA') : '🔒 TRANCADA';
+        return `
+          <button type="button" class="${cls}" data-drawer="${d.n}">
+            <span class="arq-drw-slot">
+              <span class="arq-drw-roman">${esc(d.roman)}</span>
+              <span class="arq-drw-tag">${esc(d.tag)}</span>
+            </span>
+            <span class="arq-drw-lock">${status}</span>
+          </button>`;
+      })
+      .join('');
+
+    wrap.querySelectorAll('[data-drawer]').forEach((btn) => {
+      btn.addEventListener('click', () => openDrawerModal(Number(btn.dataset.drawer)));
+    });
+
+    const photoBtn = document.getElementById('arq-photo-btn');
+    if (photoBtn) {
+      if (A.allUnlocked) {
+        photoBtn.disabled = false;
+        photoBtn.className = 'arq-frame-btn ready';
+        photoBtn.innerHTML = `🖼️ <strong>Porta-retrato destravado</strong><br/><span>Virar a moldura para cima</span>`;
+      } else {
+        photoBtn.disabled = true;
+        photoBtn.className = 'arq-frame-btn';
+        photoBtn.innerHTML = `🖼️ Porta-retrato virado com o vidro para baixo.<br/><small>(destrava quando todas as 5 gavetas forem abertas)</small>`;
+      }
+    }
+  }
+
+  document.getElementById('arq-photo-btn')?.addEventListener('click', async () => {
+    if (!A.allUnlocked) return;
+    sfxSlide();
+    const r = await apiPost('/api/arquivo/turn-photo');
+    if (r?.arquivo) A = r.arquivo;
+    openClimaxScene();
+  });
+
+  async function openDrawerModal(n) {
+    getAudio();
+    sfxSlide();
+    const d = A.drawers.find((x) => x.n === n);
+    if (!d) return;
+
+    if (d.unlocked) {
+      const r = await apiPost('/api/arquivo/inspect', { drawer: n });
+      if (r?.arquivo) A = r.arquivo;
+      renderDrawers();
+      showDocumentModal(d.roman, r?.doc || d.doc, r?.firstInspect);
+      return;
+    }
+
+    const ov = document.createElement('div');
+    ov.className = 'arq-modal-ov';
+    const placeholder =
+      d.lockType === 'digits2' ? '__' : d.lockType === 'time4' ? 'HH:MM' : d.lockType === 'cipher4' ? '_ _ _ _' : '_ _ _ _ _';
+    ov.innerHTML = `
+      <div class="arq-modal" id="arq-lock-box">
+        <div class="arq-doc-code">GAVETA ${esc(d.roman)} // TRANCA MECÂNICA</div>
+        <h3 class="arq-doc-title">${esc(d.tag)}</h3>
+        <div class="arq-lock-prompt">
+          ${(d.prompt || []).map((p) => `<p>${esc(p)}</p>`).join('')}
+        </div>
+        ${d.hintSub ? `<div class="arq-lock-sub">${esc(d.hintSub)}</div>` : ''}
+        ${d.cipherPreview ? `<div class="arq-cipher-box">${esc(d.cipherPreview)}</div>` : ''}
+        <form class="arq-lock-form" id="arq-lock-form" autocomplete="off">
+          <input class="arq-lock-in" id="arq-lock-in" maxlength="20" placeholder="${placeholder}" spellcheck="false" autocapitalize="off" />
+          <button type="submit" class="arq-btn">DESTRANCAR</button>
+        </form>
+        <div class="arq-lock-reply" id="arq-lock-reply"></div>
+        <div class="arq-modal-foot">
+          <button type="button" class="arq-btn ghost" id="arq-lock-close">Fechar</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+    const inp = ov.querySelector('#arq-lock-in');
+    later(() => inp?.focus(), 80);
+
+    const close = () => ov.remove();
+    ov.querySelector('#arq-lock-close')?.addEventListener('click', close);
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+
+    let busy = false;
+    ov.querySelector('#arq-lock-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const answer = inp.value.trim();
+      if (!answer) return;
+      busy = true;
+      const r = await apiPost('/api/arquivo/unlock', { drawer: n, answer });
+      busy = false;
+      if (!r) return;
+      if (r.correct) {
+        A = r.arquivo;
+        sfxSlide();
+        close();
+        renderDrawers();
+        if (n === 5) updateTagIdentity(true);
+        showDocumentModal(d.roman, r.doc, true);
+        return;
+      }
+      const box = ov.querySelector('#arq-lock-box');
+      box?.classList.remove('shake');
+      void box?.offsetWidth;
+      box?.classList.add('shake');
+      const rep = ov.querySelector('#arq-lock-reply');
+      if (rep) rep.textContent = r.near || 'Nada. A tranca continua presa.';
+      inp.select();
+    });
+  }
+
+  function showDocumentModal(roman, doc, triggerReaction = false) {
+    if (!doc) return;
+    const ov = document.createElement('div');
+    ov.className = 'arq-modal-ov';
+    ov.innerHTML = `
+      <div class="arq-modal">
+        <div class="arq-doc-code">GAVETA ${esc(roman)} // ${esc(doc.code || '')}</div>
+        <h3 class="arq-doc-title">${esc(doc.title || '')}</h3>
+        <div id="arq-doc-media"></div>
+        <div class="arq-doc-body">
+          ${(doc.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('')}
+        </div>
+        <div class="arq-modal-foot">
+          <button type="button" class="arq-btn" id="arq-doc-ok">Guardar na pasta</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+
+    if (doc.imageUrl) {
+      const im = new Image();
+      im.className = 'arq-doc-img';
+      im.onload = () => ov.querySelector('#arq-doc-media')?.appendChild(im);
+      im.src = doc.imageUrl;
+    }
+
+    if (triggerReaction) {
+      if (doc.voiceUrl) tryOptionalVoice(doc.voiceUrl);
+      if (Array.isArray(doc.logReaction) && doc.logReaction.length) {
+        setOperatorRemark(doc.logReaction, { priority: 'urgent', delayBefore: 350 });
+      }
+    }
+
+    const close = () => ov.remove();
+    ov.querySelector('#arq-doc-ok')?.addEventListener('click', close);
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+  }
+
+  // ------------------------------------------------------------------ O CLÍMAX E OS 3 FINAIS
+  async function openClimaxScene() {
+    document.querySelectorAll('.arq-modal-ov, .arq-climax-ov').forEach((e) => e.remove());
+    const ov = document.createElement('div');
+    ov.className = 'arq-climax-ov';
+    ov.innerHTML = `
+      <div class="arq-polaroid" id="arq-polaroid">
+        <div id="arq-photo-slot">${fallbackPolaroidSvg()}</div>
+        <div class="arq-polaroid-cap">Caverna dos Contos — Lúcio, Helena & Sofia</div>
+      </div>
+      <div class="arq-monologue" id="arq-mono"></div>
+      <div class="arq-choices" id="arq-choices">
+        <button type="button" class="arq-choice-btn" data-c="forget">[ TRANCAR DE NOVO ]</button>
+        <button type="button" class="arq-choice-btn" data-c="rest">[ APAGAR A LUZ ]</button>
+      </div>
+    `;
+    document.body.appendChild(ov);
+
+    // Substitui pelo retrato fotográfico real se existir em /arquivo/porta_retrato_familia.webp
+    const realPhoto = new Image();
+    realPhoto.onload = () => {
+      const slot = ov.querySelector('#arq-photo-slot');
+      if (slot) {
+        slot.innerHTML = '';
+        slot.appendChild(realPhoto);
+      }
+    };
+    realPhoto.src = '/arquivo/porta_retrato_familia.webp';
+
+    const mono = ov.querySelector('#arq-mono');
+    const lines = [
+      'eu passei a vida inteira tentando construir uma máquina pra ninguém nunca mais precisar dar tchau.',
+      'e no único dia que importava... eu tava em cima de um palco falando bonito enquanto elas ficavam na estrada.',
+      'dói demais lembrar disso tudo de novo, cara. você não faz ideia.',
+      '...o interruptor geral tá bem aí na sua mão. me dá só um minuto olhando pra foto delas... ou escolhe logo o que você quer fazer comigo.',
+    ];
+
+    tryOptionalVoice('/voices/lucio_escolha_final.mp3');
+
+    for (const line of lines) {
+      if (!alive || !ov.isConnected) return;
+      const p = document.createElement('p');
+      mono.appendChild(p);
+      for (const ch of line) {
+        if (!alive || !ov.isConnected) return;
+        p.textContent += ch;
+        await sleep(ch === '.' || ch === '?' ? 180 : ch === ',' ? 90 : 28);
+      }
+      await sleep(650);
+    }
+
+    if (!alive || !ov.isConnected) return;
+    const choicesEl = ov.querySelector('#arq-choices');
+    choicesEl?.classList.add('on');
+
+    let decided = false;
+    let secretTimer = null;
+
+    // 3º FINAL SECRETO CANÔNICO: 60 segundos inteiros SEM CLICAR em nada!
+    const armSecretNoClickTimer = () => {
+      clearTimeout(secretTimer);
+      secretTimer = setTimeout(async () => {
+        if (decided || !alive || !ov.isConnected) return;
+        decided = true;
+        window.removeEventListener('pointerdown', onAnyClickReset, true);
+        choicesEl?.classList.remove('on');
+        await apiPost('/api/arquivo/choose', { choice: 'dont_click' });
+        renderEndingScreen('dont_click', { ov });
+      }, 60000);
+    };
+
+    const onAnyClickReset = (ev) => {
+      if (decided) return;
+      if (ev.target?.closest?.('[data-c]')) return;
+      armSecretNoClickTimer();
+    };
+    window.addEventListener('pointerdown', onAnyClickReset, true);
+    armSecretNoClickTimer();
+
+    ov.querySelectorAll('[data-c]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (decided) return;
+        decided = true;
+        clearTimeout(secretTimer);
+        window.removeEventListener('pointerdown', onAnyClickReset, true);
+        const choice = btn.getAttribute('data-c');
+        await apiPost('/api/arquivo/choose', { choice });
+        renderEndingScreen(choice, { ov });
+      });
+    });
+  }
+
+  async function renderEndingScreen(choice, { ov = null, instant = false } = {}) {
+    document.querySelectorAll('.arq-modal-ov').forEach((e) => e.remove());
+
+    if (choice === 'forget') {
+      // FINAL 1 — PÍLULA AZUL: Misericórdia pelo esquecimento
+      sfxSlide();
+      ov?.remove();
+      document.title = 'naoclique';
+      const end = document.createElement('div');
+      end.className = 'arq-ending-white';
+      end.innerHTML = `
+        <div class="box-button" style="pointer-events:none; opacity:0.92;">
+          <div class="button"><span>Não clique. Ele tá dormindo.</span></div>
+        </div>
+        <div class="arq-credits-small">
+          As cinco gavetas foram trancadas de novo · 23,0 °C.<br/>
+          <strong>naoclique.net</strong> — Final I: Misericórdia
+        </div>
+      `;
+      document.body.appendChild(end);
+      return;
+    }
+
+    if (choice === 'rest') {
+      // FINAL 2 — PÍLULA VERMELHA: Despedida e apagar a luz
+      if (ov && !instant) {
+        const mono = ov.querySelector('#arq-mono');
+        ov.querySelector('#arq-choices')?.remove();
+        if (mono) {
+          mono.innerHTML = `<p>obrigado por descer até o fundo da cabaninha pra buscar elas pra mim.</p><p>já tá tarde... eu vou apagar a luz lá em cima agora. fecha a aba quando sair, tá?</p>`;
+        }
+        await sleep(4200);
+      }
+      sfxSwitchOff();
+      ov?.remove();
+      document.title = ' ';
+      const end = document.createElement('div');
+      end.className = 'arq-ending-black';
+      end.innerHTML = `
+        <p style="font-size:15px; letter-spacing:0.5px; color:#f4f4f5;">A luz lá em cima apagou.</p>
+        <div class="arq-credits-small">
+          Em memória de Helena & Sofia.<br/>
+          <strong>naoclique.net</strong> — Final II: A Luz Apagada
+        </div>
+      `;
+      document.body.appendChild(end);
+      playLullabyChime();
+      return;
+    }
+
+    // FINAL 3 SECRETO CANÔNICO — 60s SEM CLICAR ("Aprendeu a não clicar")
+    tryOptionalVoice('/voices/lucio_final_secreto_naoclique.mp3');
+    document.getElementById('arq-shell')?.classList.add('arq-dawn');
+    const tempLbl = document.getElementById('arq-temp-label');
+    if (tempLbl) tempLbl.textContent = '24,0 °C · JANELA ABERTA';
+
+    if (ov && !instant) {
+      const mono = ov.querySelector('#arq-mono');
+      ov.querySelector('#arq-choices')?.remove();
+      if (mono) {
+        mono.innerHTML = `
+          <p>...olha só. depois desse tempo todo... você finalmente aprendeu a não clicar.</p>
+          <p>deixa a luz acesa hoje. eu aguento ficar acordado lembrando delas.</p>
+          <p>vai viver a sua vida lá fora, cara — e não atrasa pra quem tá te esperando.</p>
+        `;
+      }
+      await sleep(6200);
+    }
+    ov?.remove();
+    document.title = 'obrigado.';
+    const end = document.createElement('div');
+    end.className = 'arq-ending-dawn';
+    end.innerHTML = `
+      <div class="arq-polaroid" style="transform:rotate(0deg);">
+        <div>${fallbackPolaroidSvg()}</div>
+        <div class="arq-polaroid-cap">A luz ficou acesa.</div>
+      </div>
+      <p style="max-width:460px; font-size:13.5px; line-height:1.65;">
+        Você não clicou. Pela primeira vez desde a primeira página, você só ficou do lado dele em silêncio.
+      </p>
+      <div class="arq-credits-small" style="color:#57534e;">
+        <strong>naoclique.net</strong> — Final Verdadeiro: Não Clique
+      </div>
+    `;
+    document.body.appendChild(end);
+    playLullabyChime();
+  }
+
+  renderDrawers();
+  updateTagIdentity(false);
+
+  if (A.photoTurned && A.allUnlocked) {
+    openClimaxScene();
+  } else if (A.inspected.length === 0) {
+    setOperatorRemark(
+      ['...como vc subiu até aqui?', 'não encosta nessas gavetas, mano. sério. deixa essa sala quieta.'],
+      { priority: 'urgent', delayBefore: 600 }
+    );
+  }
+
+  function dispose() {
+    alive = false;
+    timers.forEach(clearTimeout);
+    timers.clear();
+    document.querySelectorAll('.arq-modal-ov, .arq-climax-ov, .arq-ending-black, .arq-ending-white, .arq-ending-dawn').forEach((e) => e.remove());
+    try { ac?.close(); } catch {}
+  }
+
+  current = { dispose };
+  return current;
+}

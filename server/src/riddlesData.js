@@ -42,12 +42,13 @@ export const RIDDLES = [
     answers: ['eu contei os dias', 'contei os dias'],
     near: { 'os dias': 'quase.', dias: 'quase.' },
   },
-  // 4 — algarismos romanos: I V X L C D M. O maior que se escreve com uma letra só é M = mil.
+  // 4 — barra de endereço (/rascunho) + algarismos romanos: I V X L C D M -> M = mil.
   {
     id: 'mil',
-    lines: ['eu contei os dias.', 'parei no maior número', 'que eu sabia escrever com uma letra só.'],
+    lines: ['eu contei os dias.', 'anotei onde parei lá fora, depois da barra:', '<span class="rg-ghost">/rascunho</span>'],
     answers: ['mil', '1000', 'm', 'parei no mil', 'um mil'],
     near: {
+      rascunho: 'isso é onde ficou o papel. não o que está nele.',
       d: 'esse vem antes.', 500: 'esse vem antes.', quinhentos: 'esse vem antes.',
       c: 'mais.', cem: 'mais.', 100: 'mais.', x: 'mais.', dez: 'mais.', 10: 'mais.', l: 'mais.', 50: 'mais.',
       9: 'com letra. não com número.', nove: 'com letra. não com número.',

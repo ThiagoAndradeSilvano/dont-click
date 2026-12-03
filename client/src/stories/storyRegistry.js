@@ -37,7 +37,7 @@ export const BOOKS_META = {
       },
       {
         heading: 'Capítulo III — Sua Convocação Oficial',
-        text: 'Seu nome foi sorteado pelo Ministério da Ordem Territorial para assumir a cabine sob nevasca pelos próximos cinco dias. Lá fora, contrabandistas, desertores, diplomatas clandestinos e fugitivos já formam fila sob os holofotes. Ninguém cruza a grade sem o seu carimbo.',
+        text: 'Seu nome foi sorteado pelo Comitê Central — o mesmo que barrou sua apresentação de setembro — para assumir a cabine sob nevasca pelos próximos cinco dias. Lá fora, contrabandistas, desertores, diplomatas clandestinos e fugitivos já formam fila sob os holofotes. Ninguém cruza a grade sem o seu carimbo.',
       },
     ],
     prologue: 'No inverno cinzento da fronteira dividida, você foi convocado às pressas para assumir o Posto 04. Cinco dias de nevasca, falsificadores e segredos de Estado aguardam do outro lado do vidro.',
@@ -51,13 +51,13 @@ export const BOOKS_META = {
   book_2: {
     id: 'book_2',
     storyId: '2',
-    title: 'A Princesa de Plástico',
-    subtitle: 'Livro II // Bastidores de Papelão',
+    title: 'A Princesa de Papelão',
+    subtitle: 'Livro II // Bastidores de Fita Crepe',
     themeClass: 'book-theme-pink',
     prologuePages: [
       {
         heading: 'Era uma vez...',
-        text: 'Era uma vez, num cantinho escondido do mundo, um reino feito de papelão encantado. Lá, os castelos eram dobrados com todo o cuidado, as árvores eram pintadas com guache de estrela, e a lua, prateada e sonolenta, ficava pendurada num fio de barbante dourado.',
+        text: 'Era uma vez, debaixo de um céu baixo que parecia lençol esticado com prendedor, um reino inteiro feito de papelão encantado. Lá, os castelos eram dobrados com fita crepe e todo o cuidado, as árvores eram pintadas com guache de estrela, e a lua, prateada e sonolenta, ficava pendurada num fio de barbante dourado.',
       },
       {
         heading: 'A peça de todas as noites',
@@ -93,7 +93,7 @@ export const BOOKS_META = {
       },
     ],
     prologue: 'Um reino cenográfico em greve geral: atravesse 7 cenários interativos, use os itens do seu alforje e não deixe de investigar a câmara escura nos bastidores.',
-    summary: 'Você superou os 7 cenários do Reino de Plástico — do sindicato equino e do RH do Troll até o dragão asmático, os disjuntores 220V e a cobertura da Princesa.',
+    summary: 'Você superou os 7 cenários do Reino de Papelão — do sindicato equino e do RH do Troll até o dragão asmático, os disjuntores 220V e a cobertura da Princesa.',
     recordedClues: [
       '• Folha rasgada, Paris: « il s\'en trouva sept ».',
       '• Latão no pescoço do dragão: #0x2F.',
@@ -123,7 +123,7 @@ export const BOOKS_META = {
       },
       {
         heading: 'Capítulo III — A Estrada Fechou',
-        text: 'A nevasca fechou a serra na mesma tarde. O telefone não completa ligação nenhuma, só chia. Um molho de chaves pesado no bolso. O hotel está vazio. O hotel está sempre vazio. Mesmo assim, alguém pôs a mesa do jantar.',
+        text: 'A nevasca fechou a serra na mesma tarde. O telefone não completa ligação nenhuma, só chia. Um molho de chaves pesado no bolso e, atrás do balcão, um único retrato antigo de casal sorrindo na neve com os rostos gastos pelo tempo. O hotel está vazio. Mesmo assim, alguém pôs a mesa do jantar.',
       },
     ],
     prologue: 'Um hotel de serra fechado, neve até a janela e um único caseiro com um molho de chaves. O último que aceitou o serviço deixou uma pasta de folhas datilografadas e nenhum endereço.',
@@ -143,7 +143,7 @@ export const BOOKS_META = {
     prologuePages: [
       {
         heading: 'Capítulo I — O Homem que Parou',
-        text: 'Ele não é o Homem do Saco. Ele é quem você manda pra pegar o Homem do Saco. Ou era: faz cinco anos que guardou o terno, enterrou a Lúcia e ficou só com duas coisas dela — um Opala preto e um vira-lata caramelo chamado Moeda.',
+        text: 'Ele não é o Homem do Saco. Ele é quem você manda pra pegar o Homem do Saco. Ou era: faz cinco anos que guardou o terno, enterrou a Lena e ficou só com duas coisas dela — um Opala preto e um vira-lata caramelo chamado Moeda.',
       },
       {
         heading: 'Capítulo II — A Família Peixoto',
@@ -180,7 +180,7 @@ export const BOOKS_META = {
       },
       {
         heading: 'Até o Sol Nascer',
-        text: 'Lá fora, a rua inteira quer entrar. Não querem cérebro. Querem um pedido. Aqui dentro, uma porta de aço, uma jukebox com três fichas e uma estufa de coxinha. Segura, Nonato.',
+        text: 'Lá fora, a rua inteira quer entrar. Não querem cérebro. Querem um pedido. Aqui dentro, uma porta de aço trancada por dentro, uma jukebox com três fichas e uma estufa de coxinha. Segura a tranca, Nonato — quem abre a porta acaba lembrando da música inteira.',
       },
     ],
     prologue: 'Sexta-feira 13 num boteco cercado de zumbi. Uma porta de aço, uma jukebox e uma estufa de coxinha até o sol nascer.',
@@ -204,7 +204,7 @@ export const BOOKS_META = {
       },
       {
         heading: 'Capítulo II — O Atalho',
-        text: 'O pai não precisa de mapa. Ele conhece cada buraco dessa estrada, ele mesmo diz. Depois do pedágio tem um atalho que corta duas horas. A mãe pediu pra perguntar no posto. O pai disse que perguntar é pra quem não sabe.',
+        text: 'O pai não precisa de mapa. Ele conhece cada buraco dessa estrada, ele mesmo diz. Depois do pedágio tem um atalho que corta duas horas pra ninguém atrasar pra apresentação. A mãe pediu pra perguntar no posto. O pai disse que perguntar é pra quem não sabe.',
       },
       {
         heading: 'Capítulo III — Logo Ali',

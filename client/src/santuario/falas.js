@@ -88,6 +88,7 @@ export const STATUE_TALK = {
     chat: [
       'Os golpes dele parecem dança. Olha os braços, não o corpo.',
       'Tem foto que sozinha não mostra nada. Precisa da outra.',
+      'Conheci uma garota ontem na saída da aula. Chovia tanto que o limpador do carro travou e ela chorou de rir.',
       'Meu pai guardava tudo em duas vias. Dizia que uma via sozinha mente.',
     ],
     rude: { label: 'Xingar a estátua', reply: 'A estátua fecha o punho. A pedra estala. "...Não vale a pena."' },
@@ -106,6 +107,7 @@ export const STATUE_TALK = {
     chat: [
       'O menino do jogo da velha não perde nunca. Mas empatar com ele também ensina.',
       'Máquina de pelúcia mente. A pergunta é se ela sabe que mente.',
+      'Eu tô construindo uma coisa grande. Uma máquina pra ninguém nunca mais precisar dar tchau pra quem ama.',
       'Antes de ter tela, a gente conversava com a máquina furando papel. Ela lia os buracos.',
     ],
     rude: { label: 'Xingar a estátua', reply: 'A estátua olha pra você por muito tempo. "Você fala igual alguém que eu conheci."' },

@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { registerSantuarioRoutes, publicSanctuary, devSetSanctuary, pickReturnVisit } from './santuario.js';
 import { registerRiddleRoutes, riddleClient, devRiddle } from './riddles.js';
+import { registerArquivoRoutes, publicArquivo, devSetArquivo } from './arquivo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '..', 'data');
@@ -243,6 +244,8 @@ function normalizePlayer(player) {
     'cave_2d',
     'cave_escaped',
     'santuario',
+    'arquivo',
+    'arquivo_done',
   ];
   if (!validStages.includes(player.stage)) player.stage = 'button';
   if (typeof player.troteStep !== 'number' || player.troteStep < 0 || player.troteStep >= TROTE_STEPS.length) player.troteStep = 0;
@@ -461,9 +464,10 @@ function buildClientPayload(player) {
     subsoloSolved: player.subsoloSolved,
     caveState: player.caveState,
     sanctuary: player.stage === 'santuario' ? publicSanctuary(player) : null,
+    arquivo: player.stage === 'arquivo' || player.stage === 'arquivo_done' ? publicArquivo(player) : null,
     minutesPlayed: getMinutesInClicker(player),
     shop: buildShopState(player),
-    buttonLabel: 'Botão',
+    buttonLabel: 'Não clique',
   };
 }
 
@@ -860,6 +864,21 @@ app.post('/api/search', (req, res) => {
   } else if (['senha', 'resposta', 'codigo', 'código', 'segredo', 'ajuda', 'dica', 'enigma'].includes(query)) {
     remark = `kkkkkk o cara digitou "${query}" achando que eu vou dar colher de chá`;
     mood = 'middle';
+  } else if (['sofia', 'helena', 'lucio', 'lúcio', 'dr lucio', 'dr lúcio'].includes(query)) {
+    remark = '...de onde vc tirou esse nome? digita direito.';
+    mood = 'stop';
+  } else if (['familia', 'família', 'filha', 'esposa', 'mulher', 'pai', 'papai'].includes(query)) {
+    remark = '...que papo torto é esse do nada? volta a clicar aí.';
+    mood = 'stop';
+  } else if (['casa', 'sua casa', 'minha casa', 'quarto'].includes(query)) {
+    remark = 'é modo de falar porra, não tem casa nenhuma aqui. foca na barra.';
+    mood = 'stop';
+  } else if (['log', 'l.o.g', 'l.o.g.', '[log]'].includes(query)) {
+    remark = 'são só três letras no canto da tela, irmão. não é nome de ninguém.';
+    mood = 'stop';
+  } else if (['13/09', '1309', '13 de setembro', 'setembro', 'apresentacao', 'apresentação', 'cabaninha', 'lençol', 'lencol'].includes(query)) {
+    remark = '...para de jogar palavra aleatória na minha busca.';
+    mood = 'stop';
   } else if (['quem é vc', 'quem e vc', 'quem é você', 'oi', 'ola', 'olá', 'alo'].includes(query)) {
     remark = 'não te interessa quem eu sou irmão, termina teus cliques e vaza';
     mood = 'stop';
@@ -1082,7 +1101,7 @@ app.post('/api/cave/complete-story', (req, res) => {
   const remarksByCount = {
     1: 'caralho voltamos pro túnel... e vc ainda saiu daquele buraco com um livro na mão?! que merda foi aquela lá dentro mano?!',
     2: 'OUTRO LIVRO?! pqp quantos mundinhos malucos enfiaram debaixo dessa mina?!',
-    3: 'mais um livro pra mochila... namoral, parece que jogaram lixo de memória inteira dentro dessas páginas.',
+    3: 'mais um livro pra mochila... bizarro, essa musiquinha de entrada parece história contada com lanterna debaixo de lençol. sei lá pq falei isso.',
     4: 'quatro já... eu juro que não escrevi uma única linha dessas histórias, fica esperto com o que tem escrito aí.',
     5: 'quinto livro. falta só mais um pra gente descobrir o que aquela estante trancada lá em cima quer.',
     6: 'seis livros na mão!! agora leva tudo praquela estante bloqueada lá no corredor de cima e vamo sair dessa desgraça!',
@@ -1173,12 +1192,18 @@ app.post('/api/cave/solve-book', (req, res) => {
     5: 'mais um selo soltou.',
     6: 'seis de seis. ouvi uma trava pesada abrir lá no corredor.',
   };
+  const finalRemark =
+    bookId === 'book_6'
+      ? solvedCount === 6
+        ? '...odeio estrada à noite. ouvi a última trava abrir lá em cima... leva logo esses livros pra estante.'
+        : '...odeio estrada à noite. guarda isso e segue.'
+      : solveRemarks[solvedCount] || 'desbloqueado.';
 
   res.json({
     ok: true,
     bookId,
     caveState: player.caveState,
-    remark: solveRemarks[solvedCount] || 'desbloqueado.',
+    remark: finalRemark,
   });
 });
 
@@ -1428,6 +1453,7 @@ app.post('/api/behavior', (req, res) => {
 
 registerSantuarioRoutes(app, { resolvePlayer, saveDb });
 registerRiddleRoutes(app, { resolvePlayer, saveDb });
+registerArquivoRoutes(app, { resolvePlayer, saveDb });
 
 // Sinal de vida (a cada minuto, com a aba visível): mantém o `lastSeenAt` certo pra volta do jogador
 // não confundir "ficou 10 min pensando na placa e deu F5" com "fechou o site e voltou".
@@ -1458,6 +1484,8 @@ const STAGE_ORDER = [
   'cave_2d',
   'cave_escaped',
   'santuario',
+  'arquivo',
+  'arquivo_done',
 ];
 
 function routeProgress(player) {
@@ -1466,6 +1494,8 @@ function routeProgress(player) {
     awake: idx >= STAGE_ORDER.indexOf('awakening_error'),
     subsolo: idx >= STAGE_ORDER.indexOf('subsolo_2d') || player.subsoloSolved,
     cave: idx >= STAGE_ORDER.indexOf('cave_2d'),
+    santuario: idx >= STAGE_ORDER.indexOf('santuario'),
+    arquivo: idx >= STAGE_ORDER.indexOf('arquivo'),
   };
 }
 
@@ -1496,6 +1526,20 @@ const SECRET_ROUTE_ALIASES = {
   timberlinelodge: 'timberline',
   touros: 'touros',
   rosinha: 'rosinha',
+  rascunho: 'rascunho',
+  latas: 'latas',
+  tinta: 'latas',
+  tintas: 'latas',
+  apresentacao: 'apresentacao',
+  palestra: 'apresentacao',
+  simposio: 'apresentacao',
+  1309: 'apresentacao',
+  '13setembro': 'apresentacao',
+  sofia: 'sofia',
+  cabaninha: 'sofia',
+  cavernadoscontos: 'sofia',
+  helena: 'helena',
+  lena: 'helena',
 };
 
 const UNKNOWN_ROUTE_REMARKS = [
@@ -1516,6 +1560,27 @@ function buildSecretRoute(player, rawPath) {
   const shown = clean.replace(/[^a-z0-9/_.-]/g, '').slice(0, 24);
   const prog = routeProgress(player);
   const route = SECRET_ROUTE_ALIASES[key];
+
+  // /rascunho pertence à Tela Preta #04 (pode cair mesmo antes do despertar se o jogador demorar no começo!)
+  if (route === 'rascunho') {
+    const rSolved = player.riddles?.solved || [];
+    const canSee = player.riddles?.pending === 'mil' || rSolved.includes('mil') || rSolved.includes('dias') || prog.awake;
+    if (!canSee) return { found: false, remark: null, tab: '404' };
+    return {
+      found: true,
+      kind: 'pergaminho',
+      tab: 'rascunho',
+      title: 'FOLHA DE RASCUNHO — PAREDE DO FUNDO',
+      lines: [
+        'IIII/  IIII/  IIII/  IIII/  IIII/ ...',
+        'risquei de cinco em cinco até acabar o giz.',
+        'depois troquei pelas sete letras antigas: I, V, X, L, C, D...',
+        'parei na única letra que sozinha vale mais que todas as outras juntas.',
+        'quantos dias ela vale?',
+      ],
+      remark: prog.awake ? '...quem deixou esse rascunho velho pendurado na raiz do domínio?' : null,
+    };
+  }
 
   // Antes do despertar ninguém sabe que tem alguém olhando: só 404 seco.
   if (!prog.awake) return { found: false, remark: null, tab: '404' };
@@ -1672,6 +1737,81 @@ function buildSecretRoute(player, rawPath) {
         'procure mais fundo na penumbra de Nápoles: /talia',
       ],
       remark: 'mais uma página fantasma brotando sozinha nessa merda de domínio... lê logo e sai daí.',
+    };
+  }
+
+  if (route === 'latas') {
+    if (!prog.santuario) return { found: false, tab: '404', remark: 'latas? tá procurando reciclagem na minha url?' };
+    return {
+      found: true,
+      kind: 'ficha',
+      tab: 'mistura de tintas',
+      title: 'CASA DAS TINTAS — ETIQUETA DE FUNDO DE LATA',
+      lines: [
+        'sobra 1 (parede norte, cinza-ardósia): lote #646569',
+        'sobra 2 (rodapé, verde-oliva escuro): lote #786100',
+        'obs. à caneta na tampa: "corta de dois em dois, na tabela da máquina (base 16). os dois zeros no fim são só solvente."',
+      ],
+      remark: ['etiqueta de lata de tinta na minha url...', 'eu odiava aquela cor verde-oliva. pera, como eu sei disso?'],
+    };
+  }
+
+  if (route === 'apresentacao') {
+    if (!prog.santuario && !prog.cave) {
+      return { found: false, tab: '404', remark: '...não tem apresentação nenhuma marcada aqui. sai daí.' };
+    }
+    return {
+      found: true,
+      kind: 'ficha',
+      tab: '13 · 09 · 2007',
+      title: 'AUDITÓRIO CENTRAL — APRESENTAÇÃO ABERTA DE PROJETO',
+      lines: [
+        'data: 13 de setembro de 2007 · abertura dos portões: 19h30.',
+        'expositor titular: Dr. Lúcio O. G. (terminal interno: l.o.g.)',
+        'tema: "Mapeamento e Preservação Cortical: Para Ninguém Precisar Dizer Adeus"',
+        'observação da secretaria: protótipo experimental sem validação clínica em humanos.',
+        'registro de encerramento: sessão interrompida às 20h42 após aviso urgente da Polícia Rodoviária.',
+        'assentos reservados A-01 e A-02 permaneceram vazios.',
+      ],
+      remark: prog.arquivo
+        ? null
+        : ['...', 'tira isso da tela.', 'por favor, fecha essa página.'],
+    };
+  }
+
+  if (route === 'sofia') {
+    if (!prog.cave) return { found: false, tab: '404', remark: '...de onde vc tirou esse nome?' };
+    return {
+      found: true,
+      kind: 'pergaminho',
+      tab: 'caverna dos contos',
+      title: 'CARTOLINA DOBRADA COM FITA CREPE',
+      imageUrl: '/arquivo/desenho_cabaninha_sofia.webp',
+      lines: [
+        '[ dois lençóis presos nas cadeiras da sala com prendedor de madeira ]',
+        '[ lá dentro: dois bonequinhos de palito, uma lanterna amarela e seis livrinhos empilhados ]',
+        'escrito com giz de cera azul: "CAVERNA DOS CONTOS — SÓ ENTRA QUEM TROUXER HISTÓRIA"',
+        'no verso, em letra torta: "NÃO CLIQUE — O PAPAI TÁ TRABALHANDO PRA APRESENTAÇÃO!"',
+      ],
+      remark: prog.arquivo ? null : ['...', 'para de fuçar onde não foi chamado.'],
+    };
+  }
+
+  if (route === 'helena') {
+    if (!prog.cave) return { found: false, tab: '404', remark: '...não tem ninguém com esse nome aqui.' };
+    return {
+      found: true,
+      kind: 'ficha',
+      tab: '18h54 — 13/09',
+      title: 'CAIXA POSTAL — 1 MENSAGEM ARQUIVADA (NUNCA APAGADA)',
+      audioUrl: '/voices/helena_audio_url.mp3',
+      lines: [
+        'recebida em 13/09/2007 às 18h54 · duração: 00:08',
+        '"Oi amor, a gente já pegou a estrada. Tá caindo uma chuvinha fina aqui no trevo, mas dá tempo tranquilo pra sua apresentação."',
+        '"A Sofia trouxe a lanterna no banco de trás porque cismou que hoje de noite tem Caverna dos Contos pra comemorar."',
+        '"Vê se come alguma coisa antes de subir no palco, tá? Guarda dois lugares na frente. Te amo."',
+      ],
+      remark: prog.arquivo ? null : ['...desliga isso.', 'eu mandei apagar essa caixa postal faz anos.'],
     };
   }
 
@@ -1936,6 +2076,10 @@ if (process.env.NODE_ENV !== 'production') {
       player.subsoloSolved = true;
       player.stage = 'santuario';
       devSetSanctuary(player, req.body?.statue || 1, req.body?.step || 'g1');
+    } else if (action === 'goto_arquivo') {
+      cleanBase();
+      player.subsoloSolved = true;
+      devSetArquivo(player, req.body?.mode || 'start');
     } else if (action === 'riddle') {
       // DEV: enigma da tela preta (id = um específico; mode = 'soon' | 'clear' | 'reset')
       devRiddle(player, { id: req.body?.id, mode: req.body?.mode });

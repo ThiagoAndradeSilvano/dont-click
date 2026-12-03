@@ -817,7 +817,7 @@ export function runStory4Aposentado({ app, setOperatorRemark, resetIdleChillTime
         dog.spr = 'cao_andando';
         SFX.latido();
         G.clues.plaquinha = true;
-        msg('O MOEDA! A PLAQUINHA DA COLEIRA: "MOEDA · PRESENTE DA LÚCIA · FAZ ANIVERSÁRIO JUNTO COM O PEIXE".', 7000);
+        msg('O MOEDA! A PLAQUINHA DA COLEIRA: "MOEDA · PRESENTE DA LENA · FAZ ANIVERSÁRIO JUNTO COM O PEIXE".', 7000);
         return;
       }
     }

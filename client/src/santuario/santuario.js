@@ -31,7 +31,7 @@ export function stopSantuario() {
   current = null;
 }
 
-export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, typeLog, sanctuary, first = false }) {
+export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, typeLog, sanctuary, first = false, onEnterArquivo = null }) {
   stopSantuario();
   let S = sanctuary || null;
   if (!S) {
@@ -206,14 +206,19 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
         SFX.pedra();
         setTimeout(async () => {
           window.removeEventListener('keydown', kd);
+          if (onEnterArquivo) {
+            dispose();
+            onEnterArquivo();
+            return;
+          }
           ov.remove();
           talk.setSpeaker('', '', 6);
           talk.show();
-          await talk.lines(['A porta abriu sozinha, pra fora, sem barulho.', 'Do outro lado, só luz. E um cheiro de bolo.', '(o que tem depois dela chega numa próxima atualização)']);
+          await talk.lines(['A porta abriu sozinha, pra fora, sem barulho.', 'Do outro lado, só luz. E um cheiro de bolo.']);
           await talk.waitNext();
           talk.hide();
           busy = false;
-        }, 2600);
+        }, 2550);
         return;
       }
       SFX.erro();
@@ -333,7 +338,21 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
       const ov = document.createElement('div');
       ov.className = 'sn-plaque';
       const lines = Array.isArray(st.plaque) ? st.plaque : [st.plaque || ''];
-      const assets = (st.plaqueAssets || []).map((a) => (a.type === 'img' ? `<img src="${a.src}" alt="${a.alt || ''}" draggable="false" />` : a.type === 'audio' ? `<audio src="${a.src}" controls preload="auto"></audio>` : '')).join('');
+      const rawAssets = st.plaqueAssets || [];
+      const isDualPhoto = rawAssets.length === 2 && rawAssets.every((a) => a.type === 'img');
+      const assets = isDualPhoto
+        ? `<div class="sn-overlap-wrap">
+            <div class="sn-overlap-desk" id="sn-overlap-desk" title="arraste uma foto sobre a outra">
+              <img class="sn-ov-img sn-ov-base" src="${rawAssets[0].src}" alt="${rawAssets[0].alt || ''}" draggable="false" />
+              <img class="sn-ov-img sn-ov-top" id="sn-ov-top" src="${rawAssets[1].src}" alt="${rawAssets[1].alt || ''}" draggable="false" />
+            </div>
+            <div class="sn-overlap-links">
+              <a href="${rawAssets[0].src}" download="foto_1.png">⬇ foto 1</a>
+              <span>· arraste uma sobre a outra ·</span>
+              <a href="${rawAssets[1].src}" download="foto_2.png">⬇ foto 2</a>
+            </div>
+          </div>`
+        : rawAssets.map((a) => (a.type === 'img' ? `<img src="${a.src}" alt="${a.alt || ''}" draggable="false" />` : a.type === 'audio' ? `<audio src="${a.src}" controls preload="auto"></audio>` : '')).join('');
       const media = assets || st.plaqueFx;
       ov.innerHTML = `
         <div class="sn-plaque-stone ${media ? 'has-media' : ''}">
@@ -355,6 +374,28 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
       requestAnimationFrame(() => ov.classList.add('on'));
       const shake = () => { const s = ov.querySelector('.sn-plaque-stone'); s.classList.remove('rumble'); void s.offsetWidth; s.classList.add('rumble'); };
       const stopFx = st.plaqueFx ? startPlaqueFx(st.plaqueFx, ov.querySelector('#sn-plaque-media'), { shake }) : () => {};
+      // Mesa de luz tátil da Estátua V: permite arrastar a 2ª transparência por cima da 1ª (mouse e celular)
+      const topSheet = ov.querySelector('#sn-ov-top');
+      if (topSheet) {
+        let dx = 54; let dy = 18; let dragging = false; let sx = 0; let sy = 0;
+        const apply = () => { topSheet.style.transform = `translate(${dx}px, ${dy}px)`; };
+        apply();
+        topSheet.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          dragging = true; sx = e.clientX - dx; sy = e.clientY - dy;
+          try { topSheet.setPointerCapture(e.pointerId); } catch {}
+        });
+        topSheet.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const nx = e.clientX - sx; const ny = e.clientY - sy;
+          // Imã suave quando chega bem perto do alinhamento exato (0,0)
+          if (Math.hypot(nx, ny) < 7) { dx = 0; dy = 0; } else { dx = Math.max(-140, Math.min(140, nx)); dy = Math.max(-50, Math.min(50, ny)); }
+          apply();
+        });
+        const endDrag = () => { dragging = false; };
+        topSheet.addEventListener('pointerup', endDrag);
+        topSheet.addEventListener('pointercancel', endDrag);
+      }
       const input = ov.querySelector('#sn-plaque-in');
       setTimeout(() => input.focus({ preventScroll: true }), 400);
       const close = () => { stopFx(); window.removeEventListener('keydown', kd); ov.classList.remove('on'); setTimeout(() => ov.remove(), 300); busy = false; resolve(); };

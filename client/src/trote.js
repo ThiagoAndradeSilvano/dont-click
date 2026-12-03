@@ -54,7 +54,7 @@ const shuffle = (arr) => {
 };
 
 // O mesmo botão seco do começo (reusa .box-button/.button do style.css)
-const btnHtml = (label = 'Botão', attrs = '') =>
+const btnHtml = (label = 'Não clique', attrs = '') =>
   `<div class="box-button tr-btn" ${attrs}><div class="button"><span>${label}</span></div></div>`;
 
 // "Já pode fechar esta aba." + botãozinho que aparece num canto depois de um tempo
@@ -66,7 +66,7 @@ async function closeTabScreen(app, scope, beep, { corner = 'br', after = 5200 } 
   await scope.wait(after);
   const stage = app.querySelector('.tr-stage');
   if (!stage) return null;
-  stage.insertAdjacentHTML('beforeend', btnHtml('Botão', 'id="tr-corner-btn"'));
+  stage.insertAdjacentHTML('beforeend', btnHtml('Não clique', 'id="tr-corner-btn"'));
   const b = stage.querySelector('#tr-corner-btn');
   b.classList.add('tr-corner', `tr-corner-${corner}`, 'tr-tiny');
   return new Promise((resolve) => scope.on(b, 'click', () => { beep(); resolve(b); }, { once: true }));
@@ -76,7 +76,7 @@ async function closeTabScreen(app, scope, beep, { corner = 'br', after = 5200 } 
 // 1) FOGE — o botão foge do mouse, cansa, deixa clicar, cai da página e espia do rodapé
 // ----------------------------------------------------------------------------
 async function stepFoge({ app, scope, beep, done }) {
-  app.innerHTML = `<div class="tr-stage" id="tr-stage">${btnHtml('Botão', 'id="tr-run"')}</div>`;
+  app.innerHTML = `<div class="tr-stage" id="tr-stage">${btnHtml('Não clique', 'id="tr-run"')}</div>`;
   const stage = app.querySelector('#tr-stage');
   const btn = app.querySelector('#tr-run');
   const startedAt = Date.now();
@@ -175,7 +175,7 @@ async function stepFoge({ app, scope, beep, done }) {
   btn.remove();
 
   // Página vazia. Silêncio. Aí ele espia do rodapé e se esconde quando você chega perto.
-  stage.insertAdjacentHTML('beforeend', btnHtml('Botão', 'id="tr-peek"'));
+  stage.insertAdjacentHTML('beforeend', btnHtml('Não clique', 'id="tr-peek"'));
   const peek = stage.querySelector('#tr-peek');
   peek.classList.add('tr-peek');
   await scope.wait(60);
@@ -200,16 +200,17 @@ async function stepFoge({ app, scope, beep, done }) {
 }
 
 // ----------------------------------------------------------------------------
-// 2) MULTIDÃO — 24 botões. Só um se chama "Botão". Os falsos somem (e os primeiros se multiplicam)
+// 2) MULTIDÃO — 24 botões. Só um se chama "Não clique". Os falsos somem (e os primeiros se multiplicam)
 // ----------------------------------------------------------------------------
 const FAKE_LABELS = [
-  'Botâo', 'Bolão', 'Botão.', 'Btão', 'B0tão', 'Batão', 'Botõa', 'Botao', 'Botão,', 'Bo tão', 'Rotão',
-  'Botào', 'Bötão', 'Botãão', 'Botã', 'Botâõ', 'Boião', 'Botáo', 'botão', 'BOTÃO', 'Bot ão', 'Votão',
-  'Bodão', 'Botan', 'Botãø', 'Rótão', 'Bóião', 'Bortão',
+  'Não cliqe', 'Nâo clique', 'Nao clique', 'Não clique.', 'Não cliquê', 'Nã0 clique', 'Não cIique', 'Não clica',
+  'Não clique,', 'Não  clique', 'Sim clique', 'Não clqiue', 'Ñão clique', 'Não cliue', 'Não cliqeu', 'não clique',
+  'NÃO CLIQUE', 'Não cilque', 'Não-clique', 'Não cliq', 'Nào clique', 'Não clíque', 'Não cllque', 'Não clque',
+  'Nem clique', 'Não clique!', 'Naõ clique', 'Não cliqüe',
 ];
 
 async function stepMultidao({ app, scope, beep, done }) {
-  const labels = shuffle(FAKE_LABELS).slice(0, 23).concat(['Botão']);
+  const labels = shuffle(FAKE_LABELS).slice(0, 23).concat(['Não clique']);
   app.innerHTML = `<div class="tr-stage tr-crowd-wrap"><div class="tr-crowd" id="tr-crowd"></div></div>`;
   const grid = app.querySelector('#tr-crowd');
   let spawned = 0;
@@ -219,7 +220,7 @@ async function stepMultidao({ app, scope, beep, done }) {
     const el = document.createElement('div');
     el.innerHTML = btnHtml(label);
     const b = el.firstElementChild;
-    if (label === 'Botão') b.dataset.real = '1';
+    if (label === 'Não clique') b.dataset.real = '1';
     if (fresh) b.classList.add('tr-pop-in');
     grid.appendChild(b);
     return b;
@@ -454,7 +455,7 @@ function captchaTile(kind, i) {
   }
   const s = rand(0.55, 1.1).toFixed(2);
   const rot = rand(-28, 28).toFixed(0);
-  return `<span class="tr-mini-btn" style="scale:${s}; rotate:${rot}deg; left:${rand(12, 48)}%; top:${rand(18, 58)}%">${i % 4 === 3 ? 'Btão' : 'Botão'}</span>`;
+  return `<span class="tr-mini-btn" style="scale:${s}; rotate:${rot}deg; left:${rand(12, 48)}%; top:${rand(18, 58)}%">${i % 4 === 3 ? 'Não cliqe' : 'Não clique'}</span>`;
 }
 
 async function stepCaptcha({ app, scope, beep, done }) {
@@ -590,7 +591,7 @@ async function stepParado({ app, scope, beep, done }) {
   app.querySelector('.tr-maint-sub').textContent = '';
   timerEl.textContent = '';
   const slot = app.querySelector('#tr-slot');
-  slot.innerHTML = btnHtml('Botão', 'id="tr-back"');
+  slot.innerHTML = btnHtml('Não clique', 'id="tr-back"');
   beep();
   await new Promise((r) => scope.on(slot.querySelector('#tr-back'), 'click', r, { once: true }));
   beep();
@@ -827,7 +828,7 @@ async function stepPontos({ app, scope, beep, done }) {
   svg.classList.add('tr-dots-done');
   await scope.wait(700);
   const reveal = app.querySelector('#tr-reveal');
-  reveal.innerHTML = btnHtml('Botão', 'id="tr-dots-btn"');
+  reveal.innerHTML = btnHtml('Não clique', 'id="tr-dots-btn"');
   reveal.classList.add('on');
   await new Promise((r) => scope.on(reveal.querySelector('#tr-dots-btn'), 'click', r, { once: true }));
   beep();
@@ -844,15 +845,15 @@ async function stepPontos({ app, scope, beep, done }) {
 const CREDITS = [
   'naoclique.net',
   '',
-  'Direção — Botão',
-  'Roteiro — Botão',
-  'Produção — Botão',
+  'Direção — Não clique',
+  'Roteiro — Não clique',
+  'Produção — Não clique',
   '',
   'Elenco',
-  'Botão',
-  'Botão (dublê)',
-  'Bolão',
-  'Botâo',
+  'Não clique',
+  'Não clique (dublê)',
+  'Não cliqe',
+  'Nâo clique',
   'Um círculo que não entrou no círculo',
   'Bloco grande (não aceitou ficar embaixo)',
   '',
@@ -904,7 +905,7 @@ async function stepFim({ app, scope, beep, done }) {
   // O botão que caiu na 1ª pegadinha: deitado embaixo da página, só um risquinho aparecendo
   end.insertAdjacentHTML(
     'beforeend',
-    `<div class="tr-fallen-hit" id="tr-fallen-hit"></div>${btnHtml('Botão', 'id="tr-fallen"')}`,
+    `<div class="tr-fallen-hit" id="tr-fallen-hit"></div>${btnHtml('Não clique', 'id="tr-fallen"')}`,
   );
   const fallen = end.querySelector('#tr-fallen');
   const hit = end.querySelector('#tr-fallen-hit');

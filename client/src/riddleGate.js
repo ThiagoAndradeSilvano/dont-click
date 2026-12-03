@@ -220,16 +220,32 @@ function startFx(fx, black) {
   }
   if (fx.type === 'title') {
     const text = fx.text.map((c) => String.fromCharCode(c - 7)).join('');
+    const coarse = Boolean(window.matchMedia?.('(pointer: coarse)').matches);
     let i = 0;
     const type = () => {
       i += 1;
-      document.title = text.slice(0, i) || ' ';
+      const slice = text.slice(0, i) || ' ';
+      document.title = slice;
+      if (coarse) {
+        try { window.history.replaceState(null, '', '#' + slice.trim().replace(/\s+/g, '-')); } catch {}
+      }
       if (i < text.length) later(type, 520);
-      else later(() => { document.title = ' '; i = 0; later(type, 1800); }, 3200);
+      else later(() => {
+        document.title = ' ';
+        if (coarse) { try { window.history.replaceState(null, '', window.location.pathname); } catch {} }
+        i = 0;
+        later(type, 1800);
+      }, 3200);
     };
     later(type, 2600);
   }
-  fxStop = () => { alive = false; timers.forEach(clearTimeout); };
+  fxStop = () => {
+    alive = false;
+    timers.forEach(clearTimeout);
+    if (window.location.hash) {
+      try { window.history.replaceState(null, '', window.location.pathname); } catch {}
+    }
+  };
 }
 function stopFx() { fxStop?.(); fxStop = null; }
 

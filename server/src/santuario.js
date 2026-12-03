@@ -8,6 +8,8 @@
 // pista quando ganha o jogo e a placa quando chega na estátua (zero spoiler no bundle).
 // ============================================================================
 
+import { nudgeRiddleIfBehind } from './riddles.js';
+
 export const STATUES = [
   // As placas seguem o estilo da tela preta (Do Not Believe His Lies): sem instrução, imagem/som/tempo real.
   // Cada resposta é um pedaço de uma frase; juntando os 6 (em qualquer ordem que vierem), a frase abre a porta
@@ -140,7 +142,7 @@ export const CLUES = {
   },
   s3_kids: {
     title: 'As latas do quarto',
-    text: 'Embaixo da mesa das varetas, duas latas de tinta velhas. No fundo de cada uma, escrito à mão, um código começando com #.',
+    text: 'Embaixo da mesa das varetas, duas latas de tinta velhas. No fundo de cada uma, um código começando com # e o carimbo gasto da loja: /latas.',
   },
   s4_arcade: {
     title: 'As linhas fechadas',
@@ -298,6 +300,7 @@ export function registerSantuarioRoutes(app, { resolvePlayer, saveDb }) {
     if (player.stage !== 'santuario') return res.json({ ok: false });
     const s = normalizeSanctuary(player);
     if (s.step === 'final') { s.step = 'escada'; s.joinedAt = new Date().toISOString(); }
+    nudgeRiddleIfBehind(player, 11);
     saveDb(db);
     res.json({ ok: s.step === 'escada', sanctuary: publicSanctuary(player) });
   });
@@ -315,6 +318,7 @@ export function registerSantuarioRoutes(app, { resolvePlayer, saveDb }) {
       const wordId = `s${st.n}_word`;
       if (!s.clues.includes(wordId)) s.clues.push(wordId); // o pedaço da frase vai pro caderno
       nextStep(s);
+      if (st.n >= 2) nudgeRiddleIfBehind(player, Math.min(11, st.n + 4));
       saveDb(db);
       return res.json({ ok: true, correct: true, sanctuary: publicSanctuary(player) });
     }
@@ -334,8 +338,12 @@ export function registerSantuarioRoutes(app, { resolvePlayer, saveDb }) {
     if (a && a === norm(DOOR_PHRASE)) {
       s.step = 'subiu';
       s.doorAt = new Date().toISOString();
+      player.stage = 'arquivo';
+      if (!player.arquivo || typeof player.arquivo !== 'object') {
+        player.arquivo = { unlocked: [1], inspected: [], choice: null, enteredAt: new Date().toISOString() };
+      }
       saveDb(db);
-      return res.json({ ok: true, correct: true, sanctuary: publicSanctuary(player) });
+      return res.json({ ok: true, correct: true, nextStage: 'arquivo', sanctuary: publicSanctuary(player) });
     }
     s.doorWrong = (s.doorWrong || 0) + 1;
     saveDb(db);

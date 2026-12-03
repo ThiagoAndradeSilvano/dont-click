@@ -2,6 +2,7 @@ import './stories.css';
 import { BOOKS_META, openBookReaderModal, openFinalShelfModal, launchStory, stopActiveStory } from './stories/storyRegistry.js';
 import { createTroteScope, TROTE_RUNNERS } from './trote.js';
 import { renderSantuarioScreen, stopSantuario } from './santuario/santuario.js';
+import { renderArquivoScreen, stopArquivo } from './arquivo/arquivo.js';
 import { initRiddleGate } from './riddleGate.js';
 import {
   mountClutter,
@@ -725,6 +726,7 @@ const FAKE_SYNC_ERRORS = [
   ['Erro de pombo', 'Um pombo bicou o cabo de rede. Tente novamente após o milho.'],
   ['Erro 404 de porcentagem', 'O último 1% foi movido ou nunca existiu.'],
   ['Memória insuficiente', 'O sistema esqueceu o que estava fazendo.'],
+  ['Erro de partição', 'Setor /mem/13_09 isolado pelo próprio usuário. Não foi possível montar.'],
   ['Erro desconhecido', 'Nem a gente sabe. Clique em OK pra fingir que entendeu.'],
 ];
 
@@ -1280,7 +1282,7 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
         <div class="widgets-strip">
           ${
             hasWeather
-              ? `<div class="idiotic-widget"><span class="temp-hitbox" id="temp-hitbox"><span id="weather-sky">${WEATHER_SKY[weatherSkyIdx % WEATHER_SKY.length]}</span> <strong>Ambiente Interno:</strong> <span id="temp-slot"><span class="temp-editable-num" id="temp-display">${curTemp}</span></span>°C</span> | 🕒 <span id="live-clock">--:--:--</span></div>`
+              ? `<div class="idiotic-widget"><span class="temp-hitbox" id="temp-hitbox" title="climatização interna — trava manual ativa (não mexer)"><span id="weather-sky">${WEATHER_SKY[weatherSkyIdx % WEATHER_SKY.length]}</span> <strong>Ambiente Interno:</strong> <span id="temp-slot"><span class="temp-editable-num" id="temp-display">${curTemp}</span></span>°C</span> | 🕒 <span id="live-clock">--:--:--</span></div>`
               : ''
           }
           ${
@@ -1336,6 +1338,7 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
             <p><strong>Cláusula 7:</strong> Esta cláusula foi deixada em branco intencionalmente.</p>
             <p><strong>Cláusula 8:</strong> Ver Cláusula 7.</p>
             <p><strong>Cláusula 9:</strong> Desligue o forno.</p>
+            <p><strong>Cláusula 13.9:</strong> Fica vedado armar cabanas com lençol de elástico ou caixas de papelão nas dependências do servidor em dia de apresentação.</p>
             <p><strong>Cláusula 10:</strong> Se você leu até aqui, você já concordou. O botão abaixo é decorativo.</p>
           </div>
           <div class="terms-actions">
@@ -3034,11 +3037,31 @@ async function renderSecretRoute(path) {
       ${feed}
       <div class="secret-route-paper secret-kind-${escHtml(res.kind || 'ficha')}">
         <div class="secret-route-hdr">${escHtml(res.title)}</div>
+        <div id="secret-media"></div>
         <div id="secret-lines"></div>
       </div>
       <a href="/" class="secret-route-back">voltar</a>
     </div>
   `;
+
+  const mediaEl = document.getElementById('secret-media');
+  if (mediaEl && res.imageUrl) {
+    const im = new Image();
+    im.onload = () => {
+      im.style.cssText = 'display:block; max-width:100%; max-height:220px; margin:10px auto; border:1px solid rgba(0,0,0,0.2); border-radius:4px;';
+      mediaEl.appendChild(im);
+    };
+    im.src = res.imageUrl;
+  }
+  if (mediaEl && res.audioUrl) {
+    const au = document.createElement('audio');
+    au.controls = true;
+    au.preload = 'metadata';
+    au.style.cssText = 'display:none; width:100%; margin:10px 0;';
+    au.addEventListener('loadedmetadata', () => { au.style.display = 'block'; });
+    au.src = res.audioUrl;
+    mediaEl.appendChild(au);
+  }
 
   const linesEl = document.getElementById('secret-lines');
   const lines = Array.isArray(res.lines) ? res.lines : [];
@@ -3216,6 +3239,7 @@ function renderShittyLoadingScreen({ forcedByOperator = false } = {}) {
   let tipIdx = 0;
   let readyToTransition = false;
   let replyIdleTimer = null;
+  let flashedLockedDir = false;
 
   const appendChat = async (who, text, { voiceUrl = null, steps = null } = {}) => {
     const line = document.createElement('div');
@@ -3273,7 +3297,12 @@ function renderShittyLoadingScreen({ forcedByOperator = false } = {}) {
         if (statusEl) statusEl.textContent = `Opa caiu um arquivo, voltando... (${pct}%)`;
       } else {
         pct = Math.min(85, pct + Math.floor(Math.random() * 8) + 4);
-        if (statusEl) statusEl.textContent = `Improvisando colisão 2D nas coxas... (${pct}%)`;
+        if (!flashedLockedDir && pct >= 60 && pct <= 78) {
+          flashedLockedDir = true;
+          if (statusEl) statusEl.textContent = `Pulando pasta trancada C:\\casa\\quarto_pequeno\\... (acesso negado)`;
+        } else if (statusEl) {
+          statusEl.textContent = `Improvisando colisão 2D nas coxas... (${pct}%)`;
+        }
       }
     } else if (!readyToTransition) {
       pct = 69;
@@ -3756,6 +3785,20 @@ function renderSubsolo2DScreen(initialState = null) {
     ctx.fill();
     ctx.restore();
 
+    // 2.9 Pedaço gasto de fita crepe amarelada na parede perto do terminal (eco silencioso da plaquinha da Sofia)
+    ctx.save();
+    ctx.translate(544, 186);
+    ctx.rotate(-0.07);
+    ctx.fillStyle = 'rgba(219, 198, 138, 0.72)';
+    ctx.fillRect(-34, -10, 68, 20);
+    ctx.strokeStyle = 'rgba(120, 96, 48, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(-34, -10, 68, 20);
+    ctx.fillStyle = 'rgba(58, 42, 24, 0.68)';
+    ctx.font = 'bold 8.5px Comic Sans MS, cursive, sans-serif';
+    ctx.fillText('NÃO CLIQ...', -28, 3);
+    ctx.restore();
+
     // 3. TERMINAL DE SEGURANÇA COM VISOR DE VIDRO QUE EMBAÇA NO VAPOR (x=605..795, y=140..338)
     ctx.fillStyle = '#1f2633';
     ctx.strokeStyle = '#475569';
@@ -4035,7 +4078,7 @@ function renderSubsolo2DScreen(initialState = null) {
 // Convertido fielmente do mapa 4x12 original, agora com controle WASD e o Operador perdido com você!
 // ============================================================================
 const CAVE_INVENTORY_META = {
-  '0': { img: '/cave/apple.gif', altImg: '/cave/apple.gif', name: 'Maçã', details: 'Um lanche estranhamente intacto', hasToggle: true, onLabel: 'Mordida', offLabel: 'Morder', oneShot: true },
+  '0': { img: '/cave/apple.gif', altImg: '/cave/apple.gif', name: 'Maçã', details: 'Cortada sem casca, estranhamente intacta', hasToggle: true, onLabel: 'Mordida', offLabel: 'Morder', oneShot: true },
   'lantern': { img: '/cave/lantern_off.png', altImg: '/cave/lantern_on.png', name: 'Lanterna', details: 'Liga/desliga a luz na caverna (Tecla F)', hasToggle: true, onLabel: 'Desligar', offLabel: 'Ligar' },
   '2': { img: '/cave/pickInventory.gif', altImg: '/cave/pickInventory.gif', name: 'Picareta', details: 'Firme o bastante pra quebrar rocha', hasToggle: true, onLabel: 'Guardar', offLabel: 'Equipar' },
   '6': { img: '/cave/plankInventory.gif', altImg: '/cave/plankInventory.gif', name: 'Tábua', details: 'Tábua grossa de madeira', hasToggle: true, onLabel: 'Guardar', offLabel: 'Segurar' },
@@ -4079,7 +4122,7 @@ const CAVE_INVENTORY_META = {
   'cassette': { img: '/cave/cassette_base.png', altImg: '/cave/cassette_unspooled.png', name: 'Fita K7', details: 'Gravação antiga empoeirada', hasToggle: true, onLabel: 'Parar', offLabel: 'Tocar' },
   'shelf_key': { img: '/cave/shelf_key_base.png', altImg: '/cave/shelf_key_active.png', name: 'Chave Mestra', details: 'Chave antiga da estante', hasToggle: true, onLabel: 'Polida', offLabel: 'Limpar', oneShot: true },
   'book_1': { img: '/cave/book_1_closed.png', altImg: '/cave/book_1_open.png', name: 'Livro I', details: 'Conto 1: Fronteira da Burocracia', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
-  'book_2': { img: '/cave/book_2_closed.png', altImg: '/cave/book_2_open.png', name: 'Livro II', details: 'Conto 2: Princesa de Plástico', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
+  'book_2': { img: '/cave/book_2_closed.png', altImg: '/cave/book_2_open.png', name: 'Livro II', details: 'Conto 2: A Princesa de Papelão', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
   'book_3': { img: '/cave/book_3_closed.png', altImg: '/cave/book_3_open.png', name: 'Livro III', details: 'Conto 3: Hotel Serra Gelada', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
   'book_4': { img: '/cave/book_4_closed.png', altImg: '/cave/book_4_open.png', name: 'Livro IV', details: 'Conto 4: O Aposentado', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
   'book_5': { img: '/cave/book_5_closed.png', altImg: '/cave/book_5_open.png', name: 'Livro V', details: 'Conto 5: TOCA...!', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
@@ -4129,18 +4172,18 @@ const CAVE_DECOR_TILES = {
 // Objetos interativos nas salas (row, col, tile) — Caverna viva com os 6 Contos e Estante Final!
 const CAVE_OBJECTS = [
   { id: 'lantern', row: 1, col: 3, tile: 14, img: '/cave/lantern_off.png', kind: 'pickup', hideOnPick: true, msg: 'Você pegou uma Lanterna! A visão na caverna melhorou muito.', ev: 'got_lantern' },
-  { id: '1', row: 1, col: 4, tile: 15, img: '/cave/creepyCorridor-24.png', kind: 'junk', msg: 'Nada útil nessa caixa.' },
+  { id: '1', row: 1, col: 4, tile: 15, img: '/cave/creepyCorridor-24.png', kind: 'junk', msg: 'Debaixo da poeira de pedra parece... papelão dobrado com fita crepe?' },
   { id: 'story_1', row: 1, col: 6, tile: 14, img: '/cave/book_1_closed.png', kind: 'story_portal', storyId: '1', reqBook: null, msg: 'Livro I: Fronteira da Burocracia' },
   { id: '8', row: 1, col: 4, tile: 13, img: '/cave/creepyCorridor-_094.png', kind: 'pickup', msg: 'Achou a Nota 1/3 (Cadeado da Mina)! Veja na mochila.', ev: 'got_note' },
   { id: '3', row: 1, col: 7, tile: 15, img: '/cave/creepyCorridor-_062.png', kind: 'boulder', need: '2', blockMsg: 'Preciso de uma ferramenta pra quebrar essa rocha.', okMsg: 'Boa! Pedra destruída!', ev: 'broke_boulder' },
   { id: '4', row: 1, col: 8, tile: 15, img: '/cave/creepyCorridor-_166.png', kind: 'plunger', msg: 'Apertei o detonador... algo explodiu lá embaixo!', ev: 'armed_plunger' },
   { id: '9', row: 1, col: 10, tile: 13, img: '/cave/creepyCorridor-24.png', kind: 'pickup', msg: 'Outra nota estranha! (Na mochila)', ev: 'got_note' },
-  { id: '21', row: 1, col: 12, tile: 13, img: '/cave/creepyCorridor-25.png', kind: 'junk', msg: 'Só tranqueira velha.' },
+  { id: '21', row: 1, col: 12, tile: 13, img: '/cave/creepyCorridor-25.png', kind: 'junk', msg: 'Só tranqueira velha... e um prendedor de roupa de madeira perdido no canto.' },
   { id: '2', row: 1, col: 12, tile: 14, img: '/cave/creepyCorridor-_035.png', kind: 'pickup', hideOnPick: true, msg: 'Uma picareta! Vai quebrar um galho.', ev: 'got_pickaxe' },
 
-  { id: 'story_2', row: 2, col: 3, tile: 15, img: '/cave/book_2_closed.png', kind: 'story_portal', storyId: '2', reqBook: 'book_1', msg: 'Livro II: Castelo da Princesa de Plástico' },
+  { id: 'story_2', row: 2, col: 3, tile: 15, img: '/cave/book_2_closed.png', kind: 'story_portal', storyId: '2', reqBook: 'book_1', msg: 'Livro II: A Princesa de Papelão' },
   { id: '6', row: 2, col: 6, tile: 15, img: '/cave/creepyCorridor-_094.png', kind: 'pickup', msg: 'Uma tábua firme de madeira.', ev: 'got_plank' },
-  { id: '18', row: 2, col: 7, tile: 15, img: '/cave/creepyCorridor-24.png', kind: 'junk', msg: 'Vazia.' },
+  { id: '18', row: 2, col: 7, tile: 15, img: '/cave/creepyCorridor-24.png', kind: 'junk', msg: 'Vazia. Só uma ponta de lençol de elástico presa debaixo do cascalho.' },
   { id: 'story_3', row: 2, col: 9, tile: 15, img: '/cave/book_3_closed.png', kind: 'story_portal', storyId: '3', reqBook: 'book_2', msg: 'Livro III: Hotel Serra Gelada' },
   { id: '17', row: 2, col: 12, tile: 15, img: '/cave/shelf_map.png', onImg: '/cave/shelf_map_on.png', specialClass: 'special-shelf', kind: 'final_shelf', msg: 'Estante Final dos 6 Livros' },
 
@@ -5442,7 +5485,28 @@ function renderCaveEscapedScreen() {
 function renderSantuario(sanctuary, first = false) {
   clearTimers();
   currentStage = 'santuario';
-  renderSantuarioScreen({ app: document.getElementById('app'), apiPost, setOperatorRemark, typeLog: typeLogNow, sanctuary, first });
+  renderSantuarioScreen({
+    app: document.getElementById('app'),
+    apiPost,
+    setOperatorRemark,
+    typeLog: typeLogNow,
+    sanctuary,
+    first,
+    onEnterArquivo: () => renderArquivo(),
+  });
+}
+
+// O Arquivo (Ato Final — depois da porta branca lá em cima)
+function renderArquivo() {
+  clearTimers();
+  stopSantuario();
+  currentStage = 'arquivo';
+  renderArquivoScreen({
+    app: document.getElementById('app'),
+    apiPost,
+    setOperatorRemark,
+    playVoiceClip: playOperatorVoiceClip,
+  });
 }
 
 // digita na hora, com pausa e backspace (corta a fila do `log`). Usado em cena montada na mão (a Junção).
@@ -5530,7 +5594,15 @@ const DEV_TREE = [
         [`sant_${n}_enigma`, `${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n]} · placa (enigma)`],
       ]),
       ['sant_7_final', '6.7 As 6 resolvidas → a Junção (clica numa estátua)'],
-      ['sant_8_final', '6.8 Depois da Junção (escada branca)'],
+      ['sant_8_final', '6.8 Depois da Junção (escada branca + porta)'],
+    ],
+  },
+  {
+    cap: 'Cap. 7 — O Arquivo (Ato Final)',
+    items: [
+      ['arq_start', '7.1 Entrada na sala branca (Gaveta I aberta)'],
+      ['arq_all_open', '7.2 As 5 gavetas abertas ([log] → [lúcio])'],
+      ['arq_choice', '7.3 Porta-retrato + Escolha dos 3 Finais'],
     ],
   },
   {
@@ -5546,7 +5618,7 @@ const DEV_TREE = [
     ],
   },
   {
-    cap: 'Tela preta (enigmas a cada 37 min)',
+    cap: 'Tela preta (enigmas a cada 23 min)',
     items: [
       ['rg_soon', 'a próxima cai em 8s (espera um momento seguro)'],
       ['rg_now', 'o próximo enigma agora (preso)'],
@@ -5572,6 +5644,11 @@ const DEV_TREE = [
       ['route_/1697', '/1697 (pista Paris → /talia)'],
       ['route_/talia', '/talia (Nápoles 1634, pós-caverna)'],
       ['route_/schabowski', '/schabowski (Berlim 1989)'],
+      ['route_/rascunho', '/rascunho (Tela Preta #04)'],
+      ['route_/latas', '/latas (Santuário III)'],
+      ['route_/apresentacao', '/apresentacao (13/09 — Auditório)'],
+      ['route_/sofia', '/sofia (Desenho da cabaninha)'],
+      ['route_/helena', '/helena (Caixa postal 18h54)'],
       ['route_/naoclique', '/naoclique'],
       ['route_/qualquercoisa', '/qualquercoisa (404 vivo)'],
     ],
@@ -5661,6 +5738,14 @@ function mountDevTestPanel() {
       menu?.classList.remove('open');
       stopActiveStory(); // desliga o conto que estiver rodando (música, laço, teclas, tela de título)
       stopSantuario();
+      stopArquivo();
+
+      if (action.startsWith('arq_')) {
+        const mode = action.slice(4);
+        await apiPost('/api/_dev/action', { action: 'goto_arquivo', mode });
+        window.location.href = '/';
+        return;
+      }
 
       if (action.startsWith('route_')) {
         window.location.href = action.slice(6);
@@ -5765,8 +5850,8 @@ function mountDevTestPanel() {
 function isRiddleSafe() {
   if (document.visibilityState !== 'visible') return false;
   if (document.body?.className?.includes('story-mode-')) return false;
-  if (['awakening_error', 'crashed', 'shitty_loading'].includes(currentStage)) return false;
-  if (document.querySelector('.bk2, .si, .csb-intro, .lb-overlay, .sn-battle, .sn-juncao, .sn-plaque, .fs-scene')) return false;
+  if (['awakening_error', 'crashed', 'shitty_loading', 'arquivo', 'arquivo_done'].includes(currentStage)) return false;
+  if (document.querySelector('.bk2, .si, .csb-intro, .lb-overlay, .sn-battle, .sn-juncao, .sn-plaque, .fs-scene, .arq-modal-ov, .arq-climax-ov')) return false;
   if (isLogBusy()) return false;
   return true;
 }
@@ -5784,7 +5869,7 @@ async function init() {
 
   const data = await apiPost('/api/session');
   if (!data) {
-    renderInitialButtonScreen('Botão');
+    renderInitialButtonScreen('Não clique');
     return;
   }
 
@@ -5805,6 +5890,8 @@ async function init() {
     renderCaveEscapedScreen();
   } else if (data.stage === 'santuario') {
     renderSantuario(data.sanctuary);
+  } else if (data.stage === 'arquivo' || data.stage === 'arquivo_done') {
+    renderArquivo();
   } else if (data.stage === 'awakening_error') {
     renderFakeBrowserCrash({
       awakening: true,
@@ -5813,7 +5900,7 @@ async function init() {
       minutesPlayed: data.minutesPlayed || 15,
     });
   } else {
-    renderInitialButtonScreen(data.buttonLabel || 'Botão');
+    renderInitialButtonScreen(data.buttonLabel || 'Não clique');
   }
 
   // a tela preta: a cada 37 min de relógio desde a 1ª visita cai um enigma (só num momento seguro)
