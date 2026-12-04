@@ -128,10 +128,10 @@ export const BOOKS_META = {
     prologue: 'Um hotel de serra fechado, neve até a janela e um único caseiro com um molho de chaves. O último que aceitou o serviço deixou uma pasta de folhas datilografadas e nenhum endereço.',
     summary: 'Você sobreviveu a um inverno inteiro no Hotel Serra Gelada, saiu do labirinto pisando nas próprias pegadas e descobriu que sempre foi o caseiro.',
     recordedClues: [
-      '• O espelho em frente à porta sem número mostrou uma plaquinha que a porta não tem.',
-      '• A pasta do caseiro: dez folhas, a mesma frase, nenhuma igual.',
+      '• Console atrás do balcão (Fevereiro de 1999):  um pai procurando a filha numa colina coberta de neblina e cinza.',
+      '• Rádio AM chiando na quarta-feira de estreia desse jogo:  “Fim de papo no Morumbi! Visitante faz 3 a 1 e garante a vaga!”',
     ],
-    riddle: '"O espelho só fala ao contrário.<br/>A máquina só soletra errando.<br/>O número que o vidro disse, a casa que a fita soletra pediu pra esquecer.<br/>O homem da câmera, educado, abriu uma porta que a casa nunca teve."',
+    riddle: 'Na mesma quarta-feira de fevereiro de 1999 em que a colina silenciosa estreou no PlayStation, um time visitante venceu por <strong>3 a 1</strong> no Morumbi e carimbou a vaga.<br/><br/><strong>Quem venceu?</strong>',
   },
   book_4: {
     id: 'book_4',
@@ -156,11 +156,10 @@ export const BOOKS_META = {
     prologue: 'Um matador aposentado, um Opala roubado e um vira-lata caramelo levado de troféu. Quatro capítulos de chumbo até o iate da família Peixoto.',
     summary: 'Você atravessou o desmanche, respeitou (ou não) as regras do Hotel Palácio, limpou a Boate Aquário e afundou o Gigante II pra trazer o Moeda de volta.',
     recordedClues: [
-      '• Moeda de ouro da casa: de um lado o selo, do outro "14 · IV". Sem ano.',
-      '• Plaquinha da coleira do Moeda: "faz aniversário junto com o Peixe".',
-      '• Placa do iate: réplica do gigante que achou o gelo numa noite de 14 de abril.',
+      '• Bolso interno do terno blindado:  moedas de ouro do hotel e um simples lápis.',
+      '• Apelido sussurrado pelos capangas:  “Baba Yaga.”',
     ],
-    riddle: '"A moeda guarda o dia e esconde o ano. Naquele mesmo dia nasceu um Peixe que virou rei na beira da praia; naquela mesma noite, do outro lado do mar, um gigante que não afundava achou o gelo. Os dois sabem o ano. Você também vai saber."',
+    riddle: 'Fora das telas, o homem de carne e osso que eternizou este terno preto no cinema nasceu longe da América.<br/><br/><strong>Em que cidade esse ator nasceu?</strong>',
   },
   book_5: {
     id: 'book_5',
@@ -185,10 +184,10 @@ export const BOOKS_META = {
     prologue: 'Sexta-feira 13 num boteco cercado de zumbi. Uma porta de aço, uma jukebox e uma estufa de coxinha até o sol nascer.',
     summary: 'Você segurou a porta do Saideira a noite inteira, acalmou a horda com a música certa e entregou o microfone pro Marquinho na hora em que o sol nasceu.',
     recordedClues: [
-      '• O Marquinho jurou que o ídolo dele "nasceu faz dez mil anos".',
-      '• No verso da carteirinha do fã-clube, escrito sem tinta: a festa do aniversário dele.',
+      '• Rua Treze lá fora:  mortos-vivos de ficção arranhando a porta de aço.',
+      '• Folhinha na parede do caixa:  20 de novembro · Serra da Barriga (1695).',
     ],
-    riddle: '"Ele jurava uma idade que nenhum cartório aceita. O fogo baixo leu na carteira onde e em que dia ele fazia festa. Junta o exagero com a festa e pergunta pro cartório: o ano dele é a resposta."',
+    riddle: 'Os que gemiam lá fora nunca existiram.<br/>Mas houve um nesta terra que foi real, lutou de pé no alto da serra e fez história.<br/><br/><strong>Qual é o nome completo dele?</strong>',
   },
   book_6: {
     id: 'book_6',
@@ -213,11 +212,10 @@ export const BOOKS_META = {
     prologue: 'Carta de motorista com três semanas, perua lotada, isopor no colo da mãe e um pai que jura conhecer um atalho. A praia fica logo ali. Fica sempre logo ali.',
     summary: 'Você dirigiu a perua da família a noite inteira sem sair do lugar, colecionou fotos que o pai não conseguiu negar e chegou na praia no primeiro dia do ano, com uma carona que nunca tinha chegado.',
     recordedClues: [
-      '• O rádio leu a previsão pra quem tá na estrada, sempre na mesma ordem.',
-      '• O pai jurou de onde a estrada começa.',
-      '• O álbum tem marcos de estados diferentes. O número da estrada nunca aparece.',
+      '• Retrato antigo de 1925 (Fase Pau-Brasil):  doze parentes reunidos, boneca de pano, cachorro e um gato aos pés das crianças.',
+      '• Título da tela:  “A Família.”',
     ],
-    riddle: '"O homem do rádio sabe a ordem da estrada melhor que o pai.<br/>O pai sabe onde ela nasce.<br/>Juntos, sabem o nome que vocês nunca leram na placa."',
+    riddle: 'Muito antes desta perua pegar a estrada, uma pintora brasileira eternizou <strong>“A Família”</strong> numa tela de 1925 — com um pequeno gato observando tudo no canto inferior.<br/><br/><strong>[ Nome completo da pintora ] + [ Cor do gato ]</strong>',
   },
 };
 
@@ -291,7 +289,7 @@ export function openBookReaderModal(
         <blockquote class="book-riddle">${meta.riddle}</blockquote>
         ${
           isSolved
-            ? `<div class="book-solved-box">Enigma já decifrado! Guarde este livro na mochila — você vai precisar da resposta numérica dele lá na Estante Final da caverna.</div>`
+            ? `<div class="book-solved-box">Enigma já decifrado${caveState?.bookLabels?.[bookId] ? `: <strong>${caveState.bookLabels[bookId]}</strong>` : ''}! Você vai usar essa resposta lá na Estante Final da caverna.</div>`
             : `
               <div class="book-answer-row">
                 <input type="text" id="book-riddle-input" class="book-input" placeholder="Sua resposta..." autocomplete="off" />
@@ -373,7 +371,7 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
     </div>
     <div class="fs-flash"></div>
     <div class="fs-ui">
-      <p class="fs-inscription">"Do menor segredo ao maior. Cada livro sabe o número que escondia."</p>
+      <p class="fs-inscription">"Números antes de letras; depois, de A a Z. Ordene os seis livros pelas respostas que eles guardavam."</p>
       <div class="fs-books" id="fs-books"></div>
       <div class="fs-hint" id="fs-hint">Arraste um livro até um nicho — ou clique no livro e depois no nicho.</div>
       <div class="fs-actions">
@@ -422,7 +420,8 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
       const ok = usable(bId);
       const placed = slots.includes(bId);
       const isSel = selected && selected.bId === bId && selected.from === 'tray';
-      const label = !hasIt ? '???' : ok ? m.title : `🔒 ${m.title}`;
+      const unlockedWord = ok && caveState?.bookLabels?.[bId] ? ` · "${caveState.bookLabels[bId]}"` : '';
+      const label = !hasIt ? '???' : ok ? `${m.title}${unlockedWord}` : `🔒 ${m.title}`;
       return `
         <div class="fs-book ${placed ? 'placed' : ''} ${isSel ? 'selected' : ''} ${!ok ? 'locked' : ''}" ${ok && !placed ? `data-drag-book="${bId}" data-drag-from="tray"` : ''} title="${label}">
           ${hasIt ? `<img src="/cave/book_${num(bId)}_closed.png" alt="" draggable="false" />` : '<span class="fs-book-missing">?</span>'}
