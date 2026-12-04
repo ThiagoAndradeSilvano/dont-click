@@ -85,7 +85,7 @@ export const BOOKS_META = {
       },
       {
         heading: 'O segredo dos bastidores',
-        text: 'E, se tiver olhos atentos, espie atrás do cenário. Contam os mais antigos que ali existe uma câmara escura, guardando fotografias de um tempo esquecido que revelam como esta história começou de verdade. Muito antes de Paris. Muito antes do cinema.',
+        text: 'E, se tiver olhos atentos, espie atrás do cenário. Contam que ali existe uma câmara escura guardando um negativo tão escuro que só revela sua história para quem aumenta a luz até o limite.',
       },
       {
         heading: 'E assim começa...',
@@ -95,16 +95,15 @@ export const BOOKS_META = {
     prologue: 'Um reino cenográfico em greve geral: atravesse 7 cenários interativos, use os itens do seu alforje e não deixe de investigar a câmara escura nos bastidores.',
     summary: 'Você superou os 7 cenários do Reino de Papelão — do sindicato equino e do RH do Troll até o dragão asmático, os disjuntores 220V e a cobertura da Princesa.',
     recordedClues: [
-      '• Folha rasgada, Paris: « il s\'en trouva sept ».',
-      '• Latão no pescoço do dragão: #0x2F.',
-      '• Negativo 02. Escuro demais pra ser só uma foto ruim.',
+      '• Coleira do Dragão (hexadecimal → decimal):  0x2F',
+      '• Negativo da Câmara Escura (escuro demais a olho nu — aumente o brilho/exposição):',
     ],
     evidenceDownload: {
       url: '/story2/negativo_torre_02.png',
       filename: 'negativo_torre_02.png',
       label: '⬇ negativo_torre_02.png',
     },
-    riddle: '"Antes da roca de Paris, houve uma farpa em Nápoles.<br/>A foto escura sabe o ano, mas só conta pra quem acende a luz.<br/>O que ela não mostra em cor, guarda em letra."',
+    riddle: 'Revele o que foi gravado no escuro do negativo.<br/><br/><strong>[ Ano de lançamento do filme ] + [ Coleira em decimal ] = ____</strong>',
   },
   book_3: {
     id: 'book_3',

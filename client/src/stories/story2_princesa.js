@@ -150,8 +150,8 @@ export function runStory2Princesa({
     roteiro_1697: {
       id: 'roteiro_1697',
       icon: '📜',
-      name: 'Folha de Paris (1697)',
-      desc: '« ...il s\'en trouva sept ». A lápis, na margem: /1697',
+      name: 'Nota da Câmara Escura',
+      desc: 'Bilhete do fotógrafo: "Aumente o brilho/exposição do negativo até revelar. Códigos com 0x estão em hexadecimal (passe p/ decimal)."',
     },
     placa_hex: {
       id: 'placa_hex',
@@ -749,7 +749,7 @@ export function runStory2Princesa({
     }
 
     if (clueEl) {
-      const c1 = st.scriptRead ? '✅ Folha de Paris (1697)' : '⬜ Folha Rasgada nos Bastidores';
+      const c1 = st.scriptRead ? '✅ Nota da Câmara Escura' : '⬜ Folha Rasgada nos Bastidores';
       const c2 = st.collarInspected ? '✅ Coleira do Dragão (#0x2F)' : '⬜ Placa na Coleira do Dragão';
       const c3 = st.negativeFound ? '✅ Negativo Escuro #02 (.PNG)' : '⬜ Varal da Câmara Escura';
       clueEl.innerHTML = `
@@ -873,7 +873,7 @@ export function runStory2Princesa({
             <!-- folha do roteiro largada em cima das caixas de papelão ao pé da arara -->
             <button type="button" class="s2-stage-prop s2-art-prop" data-stage-act="page1697" style="--x:55.5%; --y:52%;">
               <span class="s2-prop-emoji">📜</span>
-              <span class="s2-prop-tag">Folha de 1697 ${st.scriptRead ? '✓' : ''}</span>
+              <span class="s2-prop-tag">Nota do Camarim ${st.scriptRead ? '✓' : ''}</span>
             </button>
 
             <!-- o negativo É a tira de filme pintada no varal da câmara escura -->
@@ -1184,14 +1184,14 @@ export function runStory2Princesa({
       if (sub) {
         sub.innerHTML = `
           <div class="s2-doc-callout">
-            <strong>📜 Folha rasgada. Paris, 1697.</strong><br/>
-            <em>« On donna pour Marraines à la petite Princesse toutes les Fées qu'on pût trouver dans le Pays (il s'en trouva sept)... »</em><br/>
-            <span style="font-family:monospace; font-size:11.5px; color:#831843;">a lápis, na margem: /1697</span>
+            <strong>📜 Bilhete do Fotógrafo de Cena</strong><br/>
+            <em>“Se o Negativo #02 parecer totalmente preto, baixe o arquivo e aumente o brilho/exposição ao máximo para revelar o que foi gravado.”</em><br/>
+            <span style="font-family:monospace; font-size:11.5px; color:#831843;">obs. da oficina: etiquetas com prefixo 0x estão em hexadecimal (converta para decimal).</span>
           </div>
         `;
       }
       narratorThenLog(
-        'Você guardou a folha em francês na mochila.',
+        'Você guardou o bilhete da câmara escura na mochila.',
         null,
         'action'
       );

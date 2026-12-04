@@ -1119,7 +1119,7 @@ app.post('/api/cave/complete-story', (req, res) => {
 // Valida o Enigma da Última Página de cada Livro (100% no servidor!)
 const BOOK_RIDDLE_ANSWERS = {
   book_1: '2013', // Morse ".--. .- .--. . .-." ("PAPER") + César -3 "SOHDVH" ("PLEASE") -> Papers, Please -> "The winner of Destructoid's Best of 2013 PC Exclusive"!
-  book_2: '1139', // DBHL Multi-Camadas (negativo_torre_02.png): [A]=1634 (1º vol. Lo cunto de li cunti / Sole, Luna e Talia, Nápoles), [B]=0x2F=47 (Coleira do Dragão), [C]=7 (Fadas Boas em Perrault 1697) -> (1634 - 47) - (7 * 64) = 1139!
+  book_2: '2048', // Negativo escuro (O Diário da Princesa / The Princess Diaries = 2001) + Coleira do Dragão #0x2F em decimal (47) -> 2001 + 47 = 2048!
   book_3: '237',  // Hotel Serra Gelada: espelho mostra 217 ao contrário + folhas soletram TIMBERLINE -> o Timberline Lodge pediu pra trocar o 217 do livro; o filme usou 237
   book_4: '1912', // moeda 14·IV + Santos (o Peixe) 14/04/1912 + Titanic achou o gelo em 14/04/1912
   book_5: '1945', // TOCA...!: 'nasceu faz dez mil anos' (exagero do fã) + carteirinha (festa 28/06, Salvador/BA) -> o ano dele
@@ -1136,6 +1136,19 @@ const BOOK_NEAR_MISS = {
     papersplease: 'matou o nome do jogo! agora olha o [ xxxx ] na frase da Destructoid: ela pede os quatro dígitos.',
     lucaspope: 'esse é o gênio que fez o jogo sozinho. mas olha o [ xxxx ] no meio da frase da Destructoid.',
     arstotzka: 'glória a Arstotzka kkkkk mas a página tá pedindo o [ xxxx ] da frase em inglês.',
+  },
+  book_2: {
+    '2001': '2001 é só o ano de estreia do filme da princesinha desastrada! esqueceu de somar o decimal da coleira do dragão?',
+    '47': '47 é só a coleira do dragão em decimal. falta somar com o ano escondido lá no negativo escuro!',
+    '0x2f': 'isso ainda tá em hexadecimal, preguiçoso. converte pra decimal e soma com o ano do filme no negativo.',
+    '2f': 'isso ainda tá em hexadecimal, preguiçoso. converte pra decimal e soma com o ano do filme no negativo.',
+    genovia: 'achou o reino das peras kkkkk mas a página pede a soma: ano do filme + coleira em decimal.',
+    odiariodaprincesa: 'matou o filme! agora pega o ano em que ele lançou lá na Wikipedia e soma com a coleira em decimal.',
+    diariodaprincesa: 'matou o filme! agora pega o ano em que ele lançou lá na Wikipedia e soma com a coleira em decimal.',
+    theprincessdiaries: 'matou o filme! agora pega o ano em que ele lançou lá na Wikipedia e soma com a coleira em decimal.',
+    princessdiaries: 'matou o filme! agora pega o ano em que ele lançou lá na Wikipedia e soma com a coleira em decimal.',
+    '2004': '2004 é a continuação, campeão. o negativo tá falando do primeiro filme, quando a avó conta tudo!',
+    '2047': 'quase! errou a conta por um dedo kkkkk confere o ano do primeiro filme + 47.',
   },
   book_6: {
     '116': 'essa é a do interior, ouvinte.',
@@ -1212,7 +1225,9 @@ app.post('/api/cave/solve-book', (req, res) => {
       ? solvedCount === 6
         ? '...odeio estrada à noite. ouvi a última trava abrir lá em cima... leva logo esses livros pra estante.'
         : '...odeio estrada à noite. guarda isso e segue.'
-      : solveRemarks[solvedCount] || 'desbloqueado.';
+      : bookId === 'book_2'
+        ? '2048?! sério que a senha do livrinho de princesa é o nome daquele joguinho maldito de ficar juntando quadradinho 2 + 2 = 4 até travar o tabuleiro inteiro em 1024?! pqp mano... tá, destravou mais um selo lá embaixo.'
+        : solveRemarks[solvedCount] || 'desbloqueado.';
 
   res.json({
     ok: true,
@@ -1234,7 +1249,7 @@ app.post('/api/cave/solve-shelf', (req, res) => {
     });
   }
 
-  const expected = ['book_6', 'book_3', 'book_2', 'book_4', 'book_5', 'book_1'];
+  const expected = ['book_6', 'book_3', 'book_4', 'book_5', 'book_1', 'book_2'];
   const matches = order.length === 6 && expected.every((b, idx) => order[idx] === b);
 
   if (!matches) {
