@@ -1121,82 +1121,87 @@ app.post('/api/cave/complete-story', (req, res) => {
 const BOOK_RIDDLE_ANSWERS = {
   book_1: ['2013'], // Morse "PAPER" + Alfabeto -3 "PLEASE" -> Papers, Please -> Destructoid Best of 2013 PC Exclusive
   book_2: ['2048'], // Negativo escuro (O Diário da Princesa = 2001) + Coleira #0x2F (47) -> 2048
-  book_3: ['vasco', 'vascodagama', 'clubederegatasvascodagama'], // Silent Hill PS1 (24/02/1999) -> São Paulo 1 x 3 Vasco no Morumbi!
-  book_4: ['beirute', 'beirut'], // O Aposentado = John Wick -> ator Keanu Reeves nasceu em Beirute (Líbano)
-  book_5: ['zumbidospalmares'], // TOCA...! (zumbis de ficção vs Zumbi real de 20/11/1695 na Serra da Barriga) -> Zumbi dos Palmares
-  book_6: ['tarsiladoamarallaranja'], // Quadro "A Família" (1925) de Tarsila do Amaral + gato laranja no canto inferior
+  book_3: ['1999'], // Silent Hill 1 -> ano de lançamento (1999)
+  book_4: ['beirute', 'beirut'], // Quem veste o terno (Keanu Reeves) -> nasceu bem longe de Hollywood (Beirute)
+  book_5: ['zumbidospalmares'], // Único Zumbi real que fez a diferença -> Zumbi dos Palmares
+  book_6: ['tarsiladoamarallaranja', 'tarsiladoamaralelaranja'], // Quadro "A Família" (Tarsila do Amaral) + cor do gato (Laranja)
 };
 
 const BOOK_CANONICAL_LABELS = {
   book_1: '2013',
   book_2: '2048',
-  book_3: 'Vasco',
+  book_3: '1999',
   book_4: 'Beirute',
   book_5: 'Zumbi dos Palmares',
   book_6: 'Tarsila do Amaral Laranja',
 };
 
-// Quase-acertos: resposta própria pra quem chegou perto (sem entregar nada)
+// Quase-acertos: resposta própria pra quem chegou perto (sem entregar nada!)
 const BOOK_NEAR_MISS = {
   book_1: {
-    paper: 'achou a primeira metade no morse! agora volta três letras no alfabeto, junta as duas e vê o ano do prêmio.',
-    papers: 'achou a primeira metade! agora junta com a palavra de baixo e descobre o ano do prêmio.',
-    please: 'essa é a segunda palavra! junta com o morse do Raio-X e olha a frase em inglês.',
-    paperplease: 'matou o nome do jogo! agora olha o espaço vazio na frase da Destructoid: ela pede o ano.',
-    papersplease: 'matou o nome do jogo! agora olha o espaço vazio na frase da Destructoid: ela pede o ano.',
-    lucaspope: 'esse é o gênio que fez o jogo sozinho. mas olha o espaço vazio na frase da Destructoid.',
-    arstotzka: 'glória a Arstotzka kkkkk mas a página tá pedindo o ano daquele prêmio ali.',
+    paper: 'achou a primeira metade. falta a segunda e o ano.',
+    papers: 'achou a primeira metade. falta a segunda e o ano.',
+    please: 'essa é a segunda palavra. junta com a primeira.',
+    paperplease: 'sabe o nome. agora preenche a lacuna da frase.',
+    papersplease: 'sabe o nome. agora preenche a lacuna da frase.',
+    lucaspope: 'esse é quem fez. olha pro espaço vazio na frase.',
+    arstotzka: 'glória a Arstotzka kkkkk mas falta o número da lacuna.',
   },
   book_2: {
-    '2001': '2001 é só o ano de estreia do filme da princesinha desastrada! esqueceu de somar o decimal da coleira do dragão?',
-    '47': '47 é só a coleira do dragão em decimal. falta somar com o ano escondido lá no negativo escuro!',
-    '0x2f': 'isso ainda tá em hexadecimal, preguiçoso. converte pra decimal e soma com o ano do filme no negativo.',
-    '2f': 'isso ainda tá em hexadecimal, preguiçoso. converte pra decimal e soma com o ano do filme no negativo.',
-    genovia: 'achou o reino das peras kkkkk mas a página pede a soma: ano do filme + coleira em decimal.',
-    odiariodaprincesa: 'matou o filme! agora pega o ano em que ele lançou lá na Wikipedia e soma com a coleira em decimal.',
-    diariodaprincesa: 'matou o filme! agora pega o ano em que ele lançou lá na Wikipedia e soma com a coleira em decimal.',
-    theprincessdiaries: 'matou o filme! agora pega o ano em que ele lançou lá na Wikipedia e soma com a coleira em decimal.',
-    princessdiaries: 'matou o filme! agora pega o ano em que ele lançou lá na Wikipedia e soma com a coleira em decimal.',
-    '2004': '2004 é a continuação, campeão. o negativo tá falando do primeiro filme!',
-    '2047': 'quase! errou a conta por um dedo kkkkk confere o ano do primeiro filme + 47.',
+    '2001': 'só metade da conta.',
+    '47': 'só metade da conta.',
+    '0x2f': 'converte isso antes de somar.',
+    '2f': 'converte isso antes de somar.',
+    genovia: 'reino certo, mas a página quer o resultado da soma.',
+    odiariodaprincesa: 'esse mesmo. pega o ano dele e termina a soma.',
+    diariodaprincesa: 'esse mesmo. pega o ano dele e termina a soma.',
+    theprincessdiaries: 'esse mesmo. pega o ano dele e termina a soma.',
+    princessdiaries: 'esse mesmo. pega o ano dele e termina a soma.',
+    '2004': 'esse já é o segundo. volta pro primeiro.',
+    '2047': 'errou a soma por um.',
   },
   book_3: {
-    silenthill: 'esse é o jogo da neblina! agora descobre que time venceu de 3 a 1 no Morumbi nessa mesma quarta-feira de fevereiro de 1999.',
-    saopaulo: 'esse foi o time da casa que apanhou de 3 a 1 kkkkk a página quer quem VENCEU!',
-    santos: 'esse perdeu na final depois! quem ganhou de 3 a 1 dentro do Morumbi naquela quarta-feira?',
-    '24021999': 'cravou a data (24/02/1999)! agora vê quem ganhou de 3 a 1 no Morumbi nesse dia.',
-    '2402': 'cravou o dia! agora procura o jogo de 3 a 1 no Morumbi em 24/02/1999.',
-    '1999': 'esse é o ano! procura quem ganhou de 3 a 1 no Morumbi na quarta-feira de fevereiro em que o jogo estreou.',
-    '1891': 'achou até a Constituição Republicana do mesmo 24 de fevereiro kkkkk mas a página perguntou quem venceu no Morumbi!',
+    silenthill: 'sabe onde tá pisando. agora preenche os parênteses.',
+    silenthill1: 'sabe onde tá pisando. agora preenche os parênteses.',
+    harry: 'ele mesmo. quando começou?',
+    harrymason: 'ele mesmo. quando começou?',
+    cheryl: 'ela mesma. quando começou?',
+    '1998': 'um passo antes da neblina descer.',
+    '2001': 'esse já é o segundo nevoeiro.',
+    '24021999': 'sem dia nem mês. só o que cabe nos parênteses.',
+    '31011999': 'sem dia nem mês. só o que cabe nos parênteses.',
+    '23021999': 'sem dia nem mês. só o que cabe nos parênteses.',
   },
   book_4: {
-    johnwick: 'esse é o personagem do filme! lê direito: em que CIDADE nasceu o ator que faz ele?',
-    babayaga: 'esse é o apelido dele no filme! quem é o ator na vida real e em que CIDADE ele nasceu?',
-    keanureeves: 'esse é o ator! agora abre a Wikipédia dele e olha a CIDADE onde ele nasceu (não chuta Canadá não!).',
-    keanu: 'esse é o ator! agora olha na Wikipédia dele a CIDADE exata onde ele nasceu.',
-    libano: 'esse é o país! a última página pediu a CIDADE.',
-    lebanon: 'esse é o país! a última página pediu a CIDADE.',
-    canada: 'todo mundo acha que é Canadá, mas ele só cresceu lá! olha onde ele NASCEU de verdade.',
-    toronto: 'ele cresceu em Toronto, mas nasceu do outro lado do mundo! confere lá.',
+    johnwick: 'esse é só o terno. olha pra quem veste.',
+    babayaga: 'esse é só o terno. olha pra quem veste.',
+    keanureeves: 'achou quem é. agora relê a segunda linha.',
+    keanu: 'achou quem é. agora relê a segunda linha.',
+    libano: 'grande demais. aproxima mais no mapa.',
+    lebanon: 'grande demais. aproxima mais no mapa.',
+    canada: 'aí foi depois. volta pro começo.',
+    toronto: 'aí foi depois. volta pro começo.',
+    hollywood: 'lê de novo: BEM LONGE de Hollywood.',
   },
   book_5: {
-    zumbi: 'faltou o resto do nome! zumbi de onde?',
-    palmares: 'esse era o quilombo dele! escreve o nome completo pelo qual ele entrou pra história.',
-    quilombodospalmares: 'esse era o quilombo! escreve o nome completo do líder.',
-    '20denovembro': 'essa é a data dele! a página pediu o NOME COMPLETO dele.',
-    '1695': 'esse é o ano em que ele tombou na Serra da Barriga! a página pediu o NOME COMPLETO dele.',
-    raulseixas: 'esse é o da jukebox lá dentro do bar kkkkk olha a pista de 20 de novembro na página esquerda!',
-    raul: 'toca raul o caralho kkkkk olha o calendário de 20 de novembro na página esquerda!',
+    zumbi: 'qual? escreve o nome inteiro.',
+    palmares: 'esse era o chão. quem era o homem?',
+    quilombodospalmares: 'esse era o chão. quem era o homem?',
+    '20denovembro': 'essa é a data. quem foi ele?',
+    '1695': 'esse é o fim. quem foi ele?',
+    raulseixas: 'esse ficou na jukebox lá dentro.',
+    raul: 'esse ficou na jukebox lá dentro.',
   },
   book_6: {
-    tarsiladoamaral: 'achou a pintora! agora olha pro gatinho no canto inferior do quadro "A Família" (1925) e escreve: Nome completo dela + a cor do gato!',
-    tarsila: 'faltou o sobrenome dela + a cor do gato lá no quadro "A Família"!',
-    laranja: 'acertou a cor do gato! agora coloca o nome completo da pintora antes da cor.',
-    tarsilalaranja: 'quase! escreve o nome artístico completo dela (três palavras) + a cor do gato!',
-    tarsiladoamaralamarelo: 'achou o gato certinho no canto da tela! mas esquenta um pouco mais essa cor — entre o amarelo e o vermelho...',
-    tarsiladoamaralmarrom: 'achou o gato no canto da tela! mas clareia esse tom: é aquela cor cítrica quente...',
-    tarsiladoamaralcinza: 'olha pra reprodução quente de "A Família" (1925): pense numa cor cítrica vibrante!',
-    tarsiladoamaralruivo: 'quase! em vez de ruivo, usa o nome da cor mesmo (aquela fruta cítrica!).',
+    afamilia: 'achou a tela. agora lê a segunda linha.',
+    tarsiladoamaral: 'faltou a segunda metade da linha.',
+    tarsila: 'nome completo — e o resto da linha.',
+    laranja: 'faltou quem assinou antes da cor.',
+    tarsilalaranja: 'sem cortar o nome de quem assinou.',
+    tarsiladoamaralamarelo: 'olha de novo pro felino na tela — esquenta esse tom.',
+    tarsiladoamaralmarrom: 'olha de novo pro felino na tela — clareia esse tom.',
+    tarsiladoamaralcinza: 'olha pra tela colorida, não pra foto velha.',
+    tarsiladoamaralruivo: 'usa o nome da cor mesmo.',
   },
 };
 
@@ -1227,10 +1232,10 @@ app.post('/api/cave/solve-book', (req, res) => {
     const near = BOOK_NEAR_MISS[bookId]?.[cleanAlphaNum] || BOOK_NEAR_MISS[bookId]?.[digits];
     if (near) return res.json({ ok: false, remark: near });
     const wrongPool = [
-      `digitou "${rawAns.slice(0, 16)}" no chute? lê a última página direito pô.`,
-      'nada, o cadeado do livro nem mexeu. cruza as pistas da página esquerda com o que a direita pede.',
-      'errou de novo mano... pesquisa direito antes de sair digitando qualquer coisa.',
-      `não é "${rawAns.slice(0, 16)}" nem aqui nem na china. presta atenção nos detalhes da página.`,
+      'nada. o cadeado do livro nem mexeu.',
+      'errou. lê de novo com calma.',
+      'chutando não vai abrir.',
+      `não é "${rawAns.slice(0, 16)}". pensa mais um pouco.`,
     ];
     return res.json({
       ok: false,
@@ -1251,12 +1256,12 @@ app.post('/api/cave/solve-book', (req, res) => {
   const customBookRemarks = {
     book_1: '2013... Papers, Please né? óbvio que aquela fila infernal de carimbo tinha dedo daquele jogo. destravou o primeiro selo!',
     book_2: '2048?! sério que a senha do livrinho de princesa é o nome daquele joguinho maldito de ficar juntando quadradinho 2 + 2 = 4 até travar o tabuleiro inteiro em 1024?! pqp mano... tá, destravou mais um!',
-    book_3: 'VASCO?!?! PUTA QUE PARIU MANO, UM LIVRO INTEIRO DE TERROR PSICOLÓGICO NA NEVE SÓ PRA SENHA NO FINAL SER O GIGANTE DA COLINA?! kkkkkkkkkk vsf quem escreveu isso... tá, abriu a trava!',
-    book_4: 'Beirute?! caralho, o maluco do lápis nasceu no Líbano na vida real?! vivendo e aprendendo nessa caverna idiota... menos um livro.',
-    book_5: 'Zumbi dos Palmares... olha aí, finalmente uma resposta de respeito no meio daquele boteco caótico. soltou mais uma trava lá em cima.',
+    book_3: '1999... Silent Hill. por isso aquela câmera torta e aquele rádio maldito chiando na minha orelha. menos uma trava.',
+    book_4: 'Beirute?! caralho, nasceu no Líbano mesmo?! vivendo e aprendendo nessa caverna idiota... menos um livro.',
+    book_5: 'Zumbi dos Palmares... finalmente uma resposta de respeito no meio daquele boteco caótico. soltou mais uma trava lá em cima.',
     book_6: solvedCount === 6
-      ? 'Tarsila do Amaral e um gato laranja... "A Família". ...odeio olhar coisa de família em estrada. ouvi a última trava abrir lá em cima, leva logo esses seis livros pra estante.'
-      : 'Tarsila do Amaral e um gato laranja... "A Família". ...guarda esse livro logo e segue.',
+      ? 'Tarsila do Amaral e laranja... "A Família". ...odeio olhar coisa de família em estrada. ouvi a última trava abrir lá em cima, leva logo esses seis livros pra estante.'
+      : 'Tarsila do Amaral e laranja... "A Família". ...guarda esse livro logo e segue.',
   };
 
   res.json({
@@ -1269,8 +1274,8 @@ app.post('/api/cave/solve-book', (req, res) => {
 });
 
 // Valida a Ordem Final dos 6 Livros na Estante da Caverna:
-// Números antes de letras, depois de A a Z pelas respostas:
-// 2013 (book_1) -> 2048 (book_2) -> Beirute (book_4) -> Tarsila do Amaral Laranja (book_6) -> Vasco (book_3) -> Zumbi dos Palmares (book_5)
+// Números antes de letras (do menor pro maior), depois de A a Z pelas respostas:
+// 1999 (book_3) -> 2013 (book_1) -> 2048 (book_2) -> Beirute (book_4) -> Tarsila do Amaral Laranja (book_6) -> Zumbi dos Palmares (book_5)
 app.post('/api/cave/solve-shelf', (req, res) => {
   const { db, player } = resolvePlayer(req, res, req.body);
   const order = Array.isArray(req.body?.order) ? req.body.order.map(String) : [];
@@ -1282,13 +1287,13 @@ app.post('/api/cave/solve-shelf', (req, res) => {
     });
   }
 
-  const expected = ['book_1', 'book_2', 'book_4', 'book_6', 'book_3', 'book_5'];
+  const expected = ['book_3', 'book_1', 'book_2', 'book_4', 'book_6', 'book_5'];
   const matches = order.length === 6 && expected.every((b, idx) => order[idx] === b);
 
   if (!matches) {
     return res.json({
       ok: false,
-      remark: 'ordem errada. lê a inscrição da estante: números primeiro (do menor pro maior), depois as palavras em ordem alfabética de A a Z!',
+      remark: 'ordem errada. relê a inscrição da estante.',
     });
   }
 

@@ -109,7 +109,7 @@ export const BOOKS_META = {
     id: 'book_3',
     storyId: '3',
     title: 'Hotel Serra Gelada',
-    subtitle: 'Livro III // Pré-renderizado, 1998',
+    subtitle: 'Livro III // Câmera Fixa',
     themeClass: 'book-theme-noir',
     prologuePages: [
       {
@@ -127,11 +127,8 @@ export const BOOKS_META = {
     ],
     prologue: 'Um hotel de serra fechado, neve até a janela e um único caseiro com um molho de chaves. O último que aceitou o serviço deixou uma pasta de folhas datilografadas e nenhum endereço.',
     summary: 'Você sobreviveu a um inverno inteiro no Hotel Serra Gelada, saiu do labirinto pisando nas próprias pegadas e descobriu que sempre foi o caseiro.',
-    recordedClues: [
-      '• Console atrás do balcão (Fevereiro de 1999):  um pai procurando a filha numa colina coberta de neblina e cinza.',
-      '• Rádio AM chiando na quarta-feira de estreia desse jogo:  “Fim de papo no Morumbi! Visitante faz 3 a 1 e garante a vaga!”',
-    ],
-    riddle: 'Na mesma quarta-feira de fevereiro de 1999 em que a colina silenciosa estreou no PlayStation, um time visitante venceu por <strong>3 a 1</strong> no Morumbi e carimbou a vaga.<br/><br/><strong>Quem venceu?</strong>',
+    recordedClues: [],
+    riddle: '<em>Não era neve o que caía do céu.<br/>O rádio chiou antes da sirene tocar.<br/><br/>“Have you seen a little girl?”</em><br/><br/><strong>( ____ )</strong>',
   },
   book_4: {
     id: 'book_4',
@@ -155,11 +152,8 @@ export const BOOKS_META = {
     ],
     prologue: 'Um matador aposentado, um Opala roubado e um vira-lata caramelo levado de troféu. Quatro capítulos de chumbo até o iate da família Peixoto.',
     summary: 'Você atravessou o desmanche, respeitou (ou não) as regras do Hotel Palácio, limpou a Boate Aquário e afundou o Gigante II pra trazer o Moeda de volta.',
-    recordedClues: [
-      '• Bolso interno do terno blindado:  moedas de ouro do hotel e um simples lápis.',
-      '• Apelido sussurrado pelos capangas:  “Baba Yaga.”',
-    ],
-    riddle: 'Fora das telas, o homem de carne e osso que eternizou este terno preto no cinema nasceu longe da América.<br/><br/><strong>Em que cidade esse ator nasceu?</strong>',
+    recordedClues: [],
+    riddle: '<em>Quem veste o terno.<br/>Nasceu bem longe de Hollywood.</em>',
   },
   book_5: {
     id: 'book_5',
@@ -183,11 +177,8 @@ export const BOOKS_META = {
     ],
     prologue: 'Sexta-feira 13 num boteco cercado de zumbi. Uma porta de aço, uma jukebox e uma estufa de coxinha até o sol nascer.',
     summary: 'Você segurou a porta do Saideira a noite inteira, acalmou a horda com a música certa e entregou o microfone pro Marquinho na hora em que o sol nasceu.',
-    recordedClues: [
-      '• Rua Treze lá fora:  mortos-vivos de ficção arranhando a porta de aço.',
-      '• Folhinha na parede do caixa:  20 de novembro · Serra da Barriga (1695).',
-    ],
-    riddle: 'Os que gemiam lá fora nunca existiram.<br/>Mas houve um nesta terra que foi real, lutou de pé no alto da serra e fez história.<br/><br/><strong>Qual é o nome completo dele?</strong>',
+    recordedClues: [],
+    riddle: '<em>Os de fora nunca existiram.<br/>Apenas um fez a diferença de verdade.</em>',
   },
   book_6: {
     id: 'book_6',
@@ -211,11 +202,8 @@ export const BOOKS_META = {
     ],
     prologue: 'Carta de motorista com três semanas, perua lotada, isopor no colo da mãe e um pai que jura conhecer um atalho. A praia fica logo ali. Fica sempre logo ali.',
     summary: 'Você dirigiu a perua da família a noite inteira sem sair do lugar, colecionou fotos que o pai não conseguiu negar e chegou na praia no primeiro dia do ano, com uma carona que nunca tinha chegado.',
-    recordedClues: [
-      '• Retrato antigo de 1925 (Fase Pau-Brasil):  doze parentes reunidos, boneca de pano, cachorro e um gato aos pés das crianças.',
-      '• Título da tela:  “A Família.”',
-    ],
-    riddle: 'Muito antes desta perua pegar a estrada, uma pintora brasileira eternizou <strong>“A Família”</strong> numa tela de 1925 — com um pequeno gato observando tudo no canto inferior.<br/><br/><strong>[ Nome completo da pintora ] + [ Cor do gato ]</strong>',
+    recordedClues: [],
+    riddle: '<em>Outra igual a esta já posou em tinta, imóvel.<br/>Quem assinou — e a cor do felino.</em>',
   },
 };
 
@@ -371,7 +359,7 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
     </div>
     <div class="fs-flash"></div>
     <div class="fs-ui">
-      <p class="fs-inscription">"Números antes de letras; depois, de A a Z. Ordene os seis livros pelas respostas que eles guardavam."</p>
+      <p class="fs-inscription">"Do menor ao maior; depois, de A a Z. Ordene os seis livros pelas respostas que eles guardavam."</p>
       <div class="fs-books" id="fs-books"></div>
       <div class="fs-hint" id="fs-hint">Arraste um livro até um nicho — ou clique no livro e depois no nicho.</div>
       <div class="fs-actions">

@@ -5638,7 +5638,7 @@ const DEV_SECTIONS = [
         matrix: [
           ['I · Fronteira da Burocracia (2013)', [['story_1', '▶ Jogar'], ['book_1', '🔐 Livro']]],
           ['II · A Princesa de Papelão (2048)', [['story_2', '▶ Jogar'], ['book_2', '🔐 Livro']]],
-          ['III · Hotel Serra Gelada (Vasco)', [['story_3', '▶ Jogar'], ['book_3', '🔐 Livro']]],
+          ['III · Hotel Serra Gelada (1999)', [['story_3', '▶ Jogar'], ['book_3', '🔐 Livro']]],
           ['IV · O Aposentado (Beirute)', [['story_4', '▶ Jogar'], ['book_4', '🔐 Livro']]],
           ['V · TOCA...! (Zumbi dos Palmares)', [['story_5', '▶ Jogar'], ['book_5', '🔐 Livro']]],
           ['VI · Tá Chegando? (Tarsila + Laranja)', [['story_6', '▶ Jogar'], ['book_6', '🔐 Livro']]],
