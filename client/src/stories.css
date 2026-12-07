@@ -4281,9 +4281,14 @@ body:is([class*='story-mode-'], [data-story-cur]) :is(
   cursor: var(--story-cur-hover) !important;
 }
 
-/* ===== leitor do livro: a página desenhada (book_N_spread.webp) de fundo, o texto em cima das duas folhas ===== */
+/* ===== leitor do livro: a página desenhada (book_N_spread.webp) de fundo, calibrada pixel a pixel pra cada um dos 6 livros ===== */
 @media (min-width: 681px) and (min-height: 460px) {
   .book-open-spread.has-spread {
+    --pg-top: 15.5%;
+    --pg-h: 62%;
+    --pg-w: 28.2%;
+    --pg-left-l: 18.2%;
+    --pg-left-r: 53.6%;
     position: relative;
     display: block;
     width: min(96vw, calc((100dvh - 28px) * 1.6), 1280px);
@@ -4298,11 +4303,31 @@ body:is([class*='story-mode-'], [data-story-cur]) :is(
     container-type: size;
     color: #2b2114;
   }
+  /* Coordenadas medidas em 1600x1000 sobre as molduras reais de book_1..6_spread.webp */
+  .book-open-spread.has-spread[data-book='book_1'] {
+    --pg-top: 15.5%; --pg-h: 62%; --pg-w: 28.2%; --pg-left-l: 18.2%; --pg-left-r: 53.6%;
+  }
+  .book-open-spread.has-spread[data-book='book_2'] {
+    --pg-top: 15.5%; --pg-h: 60%; --pg-w: 31.5%; --pg-left-l: 15%; --pg-left-r: 53.5%;
+  }
+  .book-open-spread.has-spread[data-book='book_3'] {
+    --pg-top: 17.2%; --pg-h: 54.8%; --pg-w: 27.2%; --pg-left-l: 18%; --pg-left-r: 55%;
+  }
+  .book-open-spread.has-spread[data-book='book_4'] {
+    --pg-top: 16.5%; --pg-h: 58%; --pg-w: 27.5%; --pg-left-l: 18%; --pg-left-r: 55%;
+  }
+  .book-open-spread.has-spread[data-book='book_5'] {
+    --pg-top: 20.4%; --pg-h: 58.2%; --pg-w: 32%; --pg-left-l: 12.4%; --pg-left-r: 56%;
+  }
+  .book-open-spread.has-spread[data-book='book_6'] {
+    --pg-top: 15.5%; --pg-h: 61.5%; --pg-w: 27.8%; --pg-left-l: 17.5%; --pg-left-r: 54.8%;
+  }
+
   .book-open-spread.has-spread .book-page {
     position: absolute;
-    top: 17.5%;
-    width: 28.3%;
-    height: 59%;
+    top: var(--pg-top);
+    width: var(--pg-w);
+    height: var(--pg-h);
     padding: 0 6px 0 0;
     box-sizing: border-box;
     border: 0;
@@ -4310,8 +4335,75 @@ body:is([class*='story-mode-'], [data-story-cur]) :is(
     overflow-x: hidden;
     gap: 1.1cqh;
   }
-  .book-open-spread.has-spread .book-page-left { left: 17.6%; }
-  .book-open-spread.has-spread .book-page-right { left: 54.4%; justify-content: space-between; }
+  .book-open-spread.has-spread .book-page-left { left: var(--pg-left-l); }
+  .book-open-spread.has-spread .book-page-right { left: var(--pg-left-r); justify-content: space-between; }
+
+  /* No Livro V (HQ), as duas tiras retangulares desenhadas embaixo (y: 83.2%..90.4%) abrigam os botões de rodapé! */
+  .book-open-spread.has-spread[data-book='book_5'] .book-page {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+  .book-open-spread.has-spread[data-book='book_5'] .book-page-left .book-left-top {
+    position: absolute;
+    top: 20.4%;
+    left: 12.4%;
+    width: 32%;
+    max-height: 44%;
+    overflow-y: auto;
+  }
+  .book-open-spread.has-spread[data-book='book_5'] .book-page-left .book-status {
+    position: absolute;
+    bottom: 21.4%;
+    left: 12.4%;
+    width: 32%;
+    box-sizing: border-box;
+  }
+  .book-open-spread.has-spread[data-book='book_5'] #book-replay-btn {
+    position: absolute;
+    top: 83.4%;
+    left: 10.6%;
+    width: 35.7%;
+    height: 6.8%;
+    margin: 0;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(69, 26, 3, 0.08);
+    border-radius: 2px;
+  }
+  .book-open-spread.has-spread[data-book='book_5'] #book-replay-btn:hover {
+    background: rgba(69, 26, 3, 0.17);
+  }
+  .book-open-spread.has-spread[data-book='book_5'] .book-page-right .book-right-top {
+    position: absolute;
+    top: 20.4%;
+    left: 56%;
+    width: 32%;
+    max-height: 58%;
+    overflow-y: auto;
+  }
+  .book-open-spread.has-spread[data-book='book_5'] #book-modal-close {
+    position: absolute;
+    top: 83.4%;
+    left: 54.1%;
+    width: 35.6%;
+    height: 6.8%;
+    margin: 0;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(69, 26, 3, 0.08);
+    border-radius: 2px;
+  }
+  .book-open-spread.has-spread[data-book='book_5'] #book-modal-close:hover {
+    background: rgba(69, 26, 3, 0.17);
+  }
+
   .book-open-spread.has-spread .book-title { font-size: clamp(14px, 2.2cqw, 21px); }
   .book-open-spread.has-spread .book-summary { font-size: clamp(10.5px, 1.2cqw, 14px); line-height: 1.42; margin: 4px 0 0; }
   .book-open-spread.has-spread .book-riddle {

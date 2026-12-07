@@ -254,42 +254,44 @@ export function openBookReaderModal(
   modal.id = 'book-reader-modal';
   modal.className = 'book-modal-backdrop';
   modal.innerHTML = `
-    <div class="book-open-spread ${meta.themeClass} has-spread" style="--spread:url('/cave/book_${String(bookId).replace('book_', '')}_spread.webp')">
+    <div class="book-open-spread ${meta.themeClass} has-spread" data-book="${bookId}" style="--spread:url('/cave/book_${String(bookId).replace('book_', '')}_spread.webp')">
       <div class="book-page book-page-left">
-        <div>
+        <div class="book-left-top">
           <div class="book-badge">${meta.subtitle}</div>
           <h2 class="book-title" style="margin-top:6px;">${meta.title}</h2>
           <p class="book-summary">${meta.summary}</p>
         </div>
         ${cluesHtml}
-        <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="book-left-foot" style="display:flex; flex-direction:column; gap:8px;">
           <div class="book-status ${isSolved ? 'solved' : 'pending'}">
-            ${isSolved ? '✅ ENIGMA RESOLVIDO — PRÓXIMO LIVRO LIBERADO' : '🔒 RESOLVA A ÚLTIMA PÁGINA PARA DESTRAVAR O PRÓXIMO LIVRO'}
+            ${isSolved ? '✓ ENIGMA RESOLVIDO — PRÓXIMO LIVRO LIBERADO' : '✦ RESOLVA A ÚLTIMA PÁGINA PARA DESTRAVAR O PRÓXIMO LIVRO'}
           </div>
           ${
             onReplay
-              ? `<button type="button" id="book-replay-btn" class="book-close-btn" style="margin-top:0; font-size:11.5px;">🔄 Rejogar este Conto (Opcional)</button>`
+              ? `<button type="button" id="book-replay-btn" class="book-close-btn" style="margin-top:0; font-size:11.5px;">↻ Rejogar este Conto (Opcional)</button>`
               : ''
           }
         </div>
       </div>
       <div class="book-page book-page-right">
-        <div class="book-page-num">Última Página // Enigma</div>
-        <blockquote class="book-riddle">${meta.riddle}</blockquote>
-        ${
-          isSolved
-            ? `<div class="book-solved-box">Enigma já decifrado${caveState?.bookLabels?.[bookId] ? `: <strong>${caveState.bookLabels[bookId]}</strong>` : ''}! Você vai usar essa resposta lá na Estante Final da caverna.</div>`
-            : `
-              <div class="book-answer-row">
-                <input type="text" id="book-riddle-input" class="book-input" placeholder="Sua resposta..." autocomplete="off" />
-                <button type="button" id="book-riddle-submit" class="book-submit-btn">Validar</button>
-              </div>
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:24px;">
-                <div class="book-feedback" id="book-riddle-feedback" style="margin:0;"></div>
-                <button type="button" id="book-hint-btn" class="dc-hint-trigger theme-book">💡 Dica</button>
-              </div>
-            `
-        }
+        <div class="book-right-top" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="book-page-num">Última Página // Enigma</div>
+          <blockquote class="book-riddle">${meta.riddle}</blockquote>
+          ${
+            isSolved
+              ? `<div class="book-solved-box">Enigma já decifrado${caveState?.bookLabels?.[bookId] ? `: <strong>${caveState.bookLabels[bookId]}</strong>` : ''}! Você vai usar essa resposta lá na Estante Final da caverna.</div>`
+              : `
+                <div class="book-answer-row">
+                  <input type="text" id="book-riddle-input" class="book-input" placeholder="Sua resposta..." autocomplete="off" />
+                  <button type="button" id="book-riddle-submit" class="book-submit-btn">Validar</button>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:24px;">
+                  <div class="book-feedback" id="book-riddle-feedback" style="margin:0;"></div>
+                  <button type="button" id="book-hint-btn" class="dc-hint-trigger theme-book">? Dica</button>
+                </div>
+              `
+          }
+        </div>
         <button type="button" id="book-modal-close" class="book-close-btn">Guardar Livro na Mochila</button>
       </div>
     </div>
