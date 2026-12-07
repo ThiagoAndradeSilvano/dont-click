@@ -315,21 +315,24 @@ function resetIdleChillTimer() {
     }, 9000);
   }
 
-  // Inatividade com VOZ REAL: ele só cutuca quem largou mouse/teclado por MUITO tempo (2,5 min),
-  // e de novo só depois de mais 4 min. Gente lendo enigma/pensando não é AFK. Entre um cutucão e outro,
-  // no mínimo IDLE_NUDGE_MIN_GAP_MS, mesmo que a pessoa mexa o mouse e pare de novo.
-  idleNudgeTimer = setTimeout(() => {
-    if (!canIdleNudge()) return;
-    sayIdleNudge();
+  // Inatividade com VOZ REAL: cutuca quem largou mouse/teclado por ~1 min (65s),
+  // e repete a cada ~1m35s enquanto continuar parado, respeitando IDLE_NUDGE_MIN_GAP_MS.
+  const scheduleNextIdle = (delayMs) => {
     idleNudgeTimer = setTimeout(() => {
-      if (canIdleNudge()) sayIdleNudge();
-    }, IDLE_NUDGE_SECOND_MS);
-  }, IDLE_NUDGE_FIRST_MS);
+      if (canIdleNudge()) {
+        sayIdleNudge();
+        scheduleNextIdle(IDLE_NUDGE_SECOND_MS);
+      } else if (isLogPresentOnScreen() && !document.hidden) {
+        scheduleNextIdle(25000);
+      }
+    }, delayMs);
+  };
+  scheduleNextIdle(IDLE_NUDGE_FIRST_MS);
 }
 
-const IDLE_NUDGE_FIRST_MS = 150000;
-const IDLE_NUDGE_SECOND_MS = 240000;
-const IDLE_NUDGE_MIN_GAP_MS = 240000;
+const IDLE_NUDGE_FIRST_MS = 65000;
+const IDLE_NUDGE_SECOND_MS = 95000;
+const IDLE_NUDGE_MIN_GAP_MS = 75000;
 let lastIdleNudgeAt = 0;
 
 function canIdleNudge() {
@@ -3552,7 +3555,7 @@ function renderSubsolo2DScreen(initialState = null) {
     const line = upstairsLines[lineIdx];
     lineIdx++;
     setOperatorRemark(line, { priority: 'ambient' });
-  }, 75000);
+  }, 45000);
 
   const canvas = document.getElementById('subsolo-canvas');
   const ctx = canvas?.getContext('2d');
