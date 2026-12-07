@@ -74,6 +74,8 @@ function freeze() {
   try { if (document.pointerLockElement) document.exitPointerLock(); } catch {}
   const block = (e) => {
     if (e.key === 'Escape' && document.getElementById('dc-hint-modal')) return;
+    if (e.target?.closest?.('.dev-panel')) return;
+    if (e.altKey && (e.key === 'd' || e.key === 'D')) return;
     const inside = e.target?.closest?.('.rg-root');
     e.stopImmediatePropagation(); // o jogo não escuta nada
     if (!inside && !e.ctrlKey && !e.metaKey) e.preventDefault(); // Ctrl+A / Ctrl+C continuam valendo na página preta
