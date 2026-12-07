@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { registerSantuarioRoutes, publicSanctuary, devSetSanctuary, pickReturnVisit } from './santuario.js';
 import { registerRiddleRoutes, riddleClient, devRiddle, tickRiddleClock, clearDevRiddleLock } from './riddles.js';
 import { registerArquivoRoutes, publicArquivo, devSetArquivo } from './arquivo.js';
+import { registerHintRoutes } from './hints.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '..', 'data');
@@ -114,6 +115,12 @@ const SHOP_ITEMS = [
     name: 'Lei dos Biscoitos (Conformidade)',
     cost: 650,
     desc: 'Um aviso de cookies que trava tudo até você aceitar. Ele volta. Você pagou por isso.',
+  },
+  {
+    id: 'useless_hints',
+    name: 'Central de Dicas™ (Beta)',
+    cost: 900,
+    desc: 'Instala um botão oficial de dicas altamente avançadas para quem esqueceu como funciona um botão.',
   },
   {
     id: 'click_plus_4',
@@ -631,22 +638,22 @@ app.post('/api/click', (req, res) => {
       player.postMaxClicks += 1;
       // Bem espaçado pra não espamar, e na maioria das vezes NÃO fala de clima (só solta uma referência bem sutil lá na frente!)
       if (player.postMaxClicks === 30) {
-        remark = 'mano já deu 16 de 16, acabou o jogo. para de gastar o botão à toa.';
+        remark = 'já fechou a loja inteira, acabou o jogo. para de gastar o botão à toa.';
       } else if (player.postMaxClicks === 75) {
-        remark = 'vc tem algum problema com encerramento de ciclos? não tem mais nada pra comprar cara.';
+        remark = 'vc tem algum problema pra encerrar ciclo? não sobrou nada pra comprar.';
       } else if (player.postMaxClicks === 130) {
         remark = 'vai lá fora ver se tá chovendo, sei lá... qualquer coisa é melhor que mofar aqui dentro.';
       } else if (player.postMaxClicks === 200) {
-        remark = 'sério, até eu tô suando de agonia vendo vc clicar nesse botão dourado sem parar.';
+        remark = 'até eu tô começando a suar de agonia vendo vc martelar esse botão dourado.';
       } else if (player.postMaxClicks > 200 && player.postMaxClicks % 120 === 0) {
-        remark = 'ainda clicando no nada... paciência de monge ou falta do que fazer msm.';
+        remark = 'ainda clicando no vazio. paciência de monge ou falta do que fazer mesmo.';
       }
     } else if (!player.overheated && player.sessionClicks === 35 && !player.flags.includes('awk_c35')) {
       player.flags.push('awk_c35');
-      remark = 'junta logo esses pontos e compra as 3 porqueiras que faltam pra vc sossegar';
+      remark = 'junta logo esses pontos, compra as últimas porqueiras e sossega.';
     } else if (!player.overheated && player.sessionClicks === 110 && !player.flags.includes('awk_c110')) {
       player.flags.push('awk_c110');
-      remark = 'tem pombo e ventilador clicando por vc e vc ainda martelando na mão kkkkk';
+      remark = 'tem pombo e ventilador batendo no mouse por vc e vc ainda aí clicando no braço.';
     }
   }
 
@@ -722,7 +729,7 @@ app.post('/api/buy-generator', (req, res) => {
   const ownedCount = player.generators[gen.id] || 0;
   if (ownedCount >= GEN_MAX) {
     const full = player.stage === 'awakened_clicker'
-      ? 'lotou mano. não cabe mais nenhum aí, nem o sindicato dos pombos aguenta'
+      ? 'lotou. não cabe mais nenhum aí, nem o sindicato dos pombos aguenta.'
       : null;
     return res.json({ ok: false, full: true, remark: full, ...buildClientPayload(player) });
   }
@@ -738,7 +745,7 @@ app.post('/api/buy-generator', (req, res) => {
 
   let remark = null;
   if (player.stage === 'awakened_clicker' && gen.id === 'lan_house' && player.generators[gen.id] === 1) {
-    remark = 'comprou uma lan house falida de 2007 inteira só pra terminar logo kkkkk boa';
+    remark = 'comprou uma lan house falida de 2007 inteira só pra acabar logo. justo.';
   }
 
   res.json({
@@ -766,7 +773,7 @@ app.post('/api/buy', (req, res) => {
   player.points = Math.round((player.points - item.cost) * 10) / 10;
   player.upgrades.push(item.id);
 
-  // GATILHO DO 13º ITEM ('cloud_sync' — faltando os 3 últimos!): DÁ ERRO E O CARA FALA PELA 1ª VEZ!
+  // GATILHO DO ITEM 'cloud_sync' (faltando os 3 últimos!): DÁ ERRO E O CARA FALA PELA 1ª VEZ!
   if (item.triggersAwakening && player.stage === 'mundane_clicker') {
     player.stage = 'awakening_error';
     player.crashes += 1;
@@ -783,15 +790,16 @@ app.post('/api/buy', (req, res) => {
   if (player.stage === 'awakened_clicker') {
     if (isAllUpgradesOwned(player)) {
       const mins = getMinutesInClicker(player);
-      remark = `pronto. 16 de 16. vc gastou ${mins} minutos da tua vida comprando pombo, ventilador e botão dourado. acabou o joguinho campeão, zerou. pode fechar a aba e meter o pé daqui.`;
+      remark = `pronto. loja inteira zerada. ${mins} minutos da tua vida gastos em pombo, ventilador e botão dourado. acabou o serviço, pode fechar a aba.`;
     } else {
       const remaining = SHOP_ITEMS.length - player.upgrades.length;
       const itemRemarks = {
-        elevator_music: `comprou musiquinha de sala de espera de dentista kkkkk faltam só ${remaining}, acaba logo com isso`,
-        turbo_click: `triplicou tudo pra acabar mais rápido grazadeus. falta ${remaining}`,
-        vip_gold: `botão dourado brega comprado. falta ${remaining}`,
+        elevator_music: `música de sala de espera de consultório. ótimo. faltam ${remaining}.`,
+        turbo_click: `triplicou tudo pra acabar logo, menos mal. falta ${remaining}.`,
+        vip_gold: `botão dourado de mau gosto comprado. falta ${remaining}.`,
+        useless_hints: `comprou um botão de dicas pra clicar num botão. incrível. faltam ${remaining}.`,
       };
-      remark = itemRemarks[item.id] || `menos um. faltam ${remaining} pra vc terminar esse brinquedinho e sumir.`;
+      remark = itemRemarks[item.id] || `menos um. faltam ${remaining} pra vc encerrar isso e ir embora.`;
     }
   }
 
@@ -836,11 +844,11 @@ app.post('/api/search', (req, res) => {
   }
 
   saveDb(db);
-  let remark = `tá pesquisando "${query.slice(0, 24)}" pq? acha que isso aqui é o google?`;
+  let remark = `pesquisando "${query.slice(0, 24)}" aqui? isso não é buscador.`;
   let mood = 'stop';
 
   if (!query) {
-    remark = 'vai pesquisar vento? digita direito pô';
+    remark = 'deu enter no vazio. digita alguma coisa ou larga a barra quieta.';
   } else if (player.overheated && ['subsolo', 'o subsolo', '/subsolo'].includes(query)) {
     // COMANDO DE FUGA DIGITADO NO MEIO DO INCÊNDIO! Vai pro Loading Porco!
     player.stage = 'shitty_loading';
@@ -850,37 +858,37 @@ app.post('/api/search', (req, res) => {
       stage: 'shitty_loading',
     });
   } else if (player.overheated) {
-    remark = `NÃO É "${query.slice(0, 18)}" SEU CEGO!! DIGITA subsolo AÍ EM CIMA E DÁ ENTER LOGO ANTES QUE FRITE TUDO!!`;
+    remark = `NÃO É "${query.slice(0, 18)}"!! DIGITA subsolo AÍ EM CIMA E DÁ ENTER LOGO ANTES QUE FRITE TUDO!!`;
     mood = 'middle';
   } else if (['clima', 'temperatura', 'graus', 'calor', 'frio', '23', '23°c', 'termostato'].includes(query)) {
-    remark = 'é só um widget vagabundo marcando a temperatura da sala, não tem previsão nenhuma aí não';
+    remark = 'é só o sensor marcando a temperatura da sala. não tem previsão nenhuma aí.';
     mood = 'stop';
   } else if (['subsolo', '/subsolo'].includes(query)) {
-    remark = 'que porra de subsolo mano? não tem motivo nenhum pra descer lá agora.';
+    remark = 'subsolo? não tem nada pra vc fazer lá embaixo agora.';
     mood = 'stop';
   } else if (['sair', 'fechar', 'quit', 'exit'].includes(query)) {
-    remark = 'o X da aba fica lá em cima no canto direito irmão, mete o pé';
+    remark = 'o X da aba fica lá em cima no canto direito. fica à vontade.';
     mood = 'point';
   } else if (['senha', 'resposta', 'codigo', 'código', 'segredo', 'ajuda', 'dica', 'enigma'].includes(query)) {
-    remark = `kkkkkk o cara digitou "${query}" achando que eu vou dar colher de chá`;
+    remark = `digitou "${query}" esperando que o sistema te responda sozinho? boa sorte.`;
     mood = 'middle';
   } else if (['sofia', 'helena', 'lucio', 'lúcio', 'dr lucio', 'dr lúcio'].includes(query)) {
-    remark = '...de onde vc tirou esse nome? digita direito.';
+    remark = '...de onde vc tirou esse nome? apaga isso.';
     mood = 'stop';
   } else if (['familia', 'família', 'filha', 'esposa', 'mulher', 'pai', 'papai'].includes(query)) {
-    remark = '...que papo torto é esse do nada? volta a clicar aí.';
+    remark = '...que assunto torto do nada. volta pro botão.';
     mood = 'stop';
   } else if (['casa', 'sua casa', 'minha casa', 'quarto'].includes(query)) {
-    remark = 'é modo de falar porra, não tem casa nenhuma aqui. foca na barra.';
+    remark = 'foi modo de falar. não tem casa nenhuma aqui.';
     mood = 'stop';
   } else if (['log', 'l.o.g', 'l.o.g.', '[log]'].includes(query)) {
-    remark = 'são só três letras no canto da tela, irmão. não é nome de ninguém.';
+    remark = 'são só três letras de terminal. não é nome de ninguém.';
     mood = 'stop';
   } else if (['13/09', '1309', '13 de setembro', 'setembro', 'apresentacao', 'apresentação', 'cabaninha', 'lençol', 'lencol'].includes(query)) {
-    remark = '...para de jogar palavra aleatória na minha busca.';
+    remark = '...para de jogar palavra solta na minha busca.';
     mood = 'stop';
   } else if (['quem é vc', 'quem e vc', 'quem é você', 'oi', 'ola', 'olá', 'alo'].includes(query)) {
-    remark = 'não te interessa quem eu sou irmão, termina teus cliques e vaza';
+    remark = 'não te interessa quem tá aqui. termina teus cliques e vai embora.';
     mood = 'stop';
   }
 
@@ -1066,11 +1074,11 @@ app.post('/api/cave/sync', (req, res) => {
   const firstNote = eventCode === 'got_note' && !player.flags.includes('cave_first_note');
   if (firstNote) player.flags.push('cave_first_note');
   const caveRemarks = {
-    armed_plunger: 'CARALHO TREMEU TUDO!! vc apertou um detonador sem nem saber onde tava a dinamite seu maluco?!',
-    got_note: firstNote ? 'bilhete escrito à mão?? essa letra não é minha nem fodendo.' : null,
-    padlock_wrong: 'chutando número no cadeado? os papéis tão na tua mochila, gênio.',
-    padlock_open: 'destravou... aqueles risquinhos e bolinhas eram número. mano, quem caralhos trancou isso aqui embaixo?',
-    cave_win: 'EXPLODIU!! caralho finalmente... pera, onde é que esse buraco vai sair agora?!',
+    armed_plunger: 'TREMEU A PAREDE INTEIRA. vc afundou um detonador sem nem saber onde tá a carga?!',
+    got_note: firstNote ? 'papel escrito à mão? essa letra não é minha.' : null,
+    padlock_wrong: 'chutando número no cadeado? os papéis tão na tua mochila.',
+    padlock_open: 'abriu. aqueles traços e pontos eram número. quem trancou isso aqui embaixo?',
+    cave_win: 'explodiu a parede. espera... onde é que esse buraco vai dar?',
   };
 
   saveDb(db);
@@ -1100,12 +1108,12 @@ app.post('/api/cave/complete-story', (req, res) => {
 
   const count = player.caveState.booksOwned.length;
   const remarksByCount = {
-    1: 'caralho voltamos pro túnel... e vc ainda saiu daquele buraco com um livro na mão?! que merda foi aquela lá dentro mano?!',
-    2: 'OUTRO LIVRO?! pqp quantos mundinhos malucos enfiaram debaixo dessa mina?!',
-    3: 'mais um livro pra mochila... bizarro, essa musiquinha de entrada parece história contada com lanterna debaixo de lençol. sei lá pq falei isso.',
-    4: 'quatro já... eu juro que não escrevi uma única linha dessas histórias, fica esperto com o que tem escrito aí.',
-    5: 'quinto livro. falta só mais um pra gente descobrir o que aquela estante trancada lá em cima quer.',
-    6: 'seis livros na mão!! agora leva tudo praquela estante bloqueada lá no corredor de cima e vamo sair dessa desgraça!',
+    1: 'voltamos pro túnel... e vc saiu da fenda com um livro encadernado na mão. isso não tava no meu servidor.',
+    2: 'outro livro. alguém montou um acervo inteiro debaixo do meu assoalho.',
+    3: '...essa musiquinha quando o livro abre parece história contada com lanterna debaixo de lençol. esquece, não sei por que pensei nisso.',
+    4: 'quatro livros. eu não escrevi uma única linha dessas coisas. vê direito o que tem na última página.',
+    5: 'quinto. falta só um pra ver o que aquela estante trancada lá em cima exige.',
+    6: 'os seis. leva tudo pra estante do corredor de cima pra gente sair logo desse buraco.',
   };
 
   saveDb(db);
@@ -1254,14 +1262,14 @@ app.post('/api/cave/solve-book', (req, res) => {
 
   const solvedCount = player.caveState.booksSolved.length;
   const customBookRemarks = {
-    book_1: '2013... Papers, Please né? óbvio que aquela fila infernal de carimbo tinha dedo daquele jogo. destravou o primeiro selo!',
-    book_2: '2048?! sério que a senha do livrinho de princesa é o nome daquele joguinho maldito de ficar juntando quadradinho 2 + 2 = 4 até travar o tabuleiro inteiro em 1024?! pqp mano... tá, destravou mais um!',
-    book_3: '1999... Silent Hill. por isso aquela câmera torta e aquele rádio maldito chiando na minha orelha. menos uma trava.',
-    book_4: 'Beirute?! caralho, nasceu no Líbano mesmo?! vivendo e aprendendo nessa caverna idiota... menos um livro.',
-    book_5: 'Zumbi dos Palmares... finalmente uma resposta de respeito no meio daquele boteco caótico. soltou mais uma trava lá em cima.',
+    book_1: '2013... Papers, Please. óbvio que aquela fila insuportável de carimbo veio dali. ouvi uma trava soltar lá em cima.',
+    book_2: '2048? sério que a conta da princesa de papelão deu o nome daquele joguinho irritante de juntar quadradinho 2 + 2 até travar o tabuleiro inteiro? ...tá, menos um.',
+    book_3: '1999... Silent Hill. tá explicado aquele rádio maldito chiando na minha orelha. menos uma trava.',
+    book_4: 'Beirute. quem diria que o cara nasceu no Líbano. vivendo e aprendendo debaixo da terra.',
+    book_5: 'Zumbi dos Palmares. pelo menos uma resposta séria no meio daquele boteco caótico.',
     book_6: solvedCount === 6
-      ? 'Tarsila do Amaral e laranja... "A Família". ...odeio olhar coisa de família em estrada. ouvi a última trava abrir lá em cima, leva logo esses seis livros pra estante.'
-      : 'Tarsila do Amaral e laranja... "A Família". ...guarda esse livro logo e segue.',
+      ? 'Tarsila do Amaral e laranja... "A Família". ...odeio olhar coisa de família em estrada. a última trava soltou lá em cima, leva logo esses seis livros pra estante.'
+      : 'Tarsila do Amaral e laranja... "A Família". ...odeio coisa de estrada à noite. guarda esse livro logo e segue.',
   };
 
   res.json({
@@ -1283,7 +1291,7 @@ app.post('/api/cave/solve-shelf', (req, res) => {
   if (player.caveState.booksSolved.length < 6) {
     return res.json({
       ok: false,
-      remark: 'vc nem resolveu os 6 livros ainda e já tá mexendo na estante?',
+      remark: 'vc nem resolveu os seis livros ainda e já tá mexendo na estante?',
     });
   }
 
@@ -1303,7 +1311,7 @@ app.post('/api/cave/solve-shelf', (req, res) => {
   res.json({
     ok: true,
     stage: 'cave_escaped',
-    remark: 'a estante abriu. finalmente saímos dessa mina desgraçada... agora sim, vamos ver o que tem do outro lado.',
+    remark: 'a estante correu pro lado. finalmente fora dessa mina... espera. tem coisa descendo mais fundo.',
   });
 });
 
@@ -1317,92 +1325,92 @@ const BEHAVIOR_ACTIVE_STAGES = ['awakened_clicker', 'subsolo_2d', 'cave_2d', 'ca
 const BEHAVIOR_POOLS = {
   select_all: {
     clicker: [
-      'ctrl+a procurando texto escondido? para de viajar cara',
-      'selecionou tudo e achou o quê? porra nenhuma né kkkkk',
-      'de novo? não tem letra branca no fundo branco não, fi',
+      'ctrl+a procurando texto escondido? não viaja.',
+      'selecionou a página inteira pra achar o quê? nada, né.',
+      'de novo? não tem letra branca no fundo branco.',
     ],
     subsolo: [
-      'ouvi um ctrl+a daí de baixo. o que tem pra ler aí tá na parede, não no html',
-      'seleciona o mofo então kkkkk',
+      'ouvi um ctrl+a daí de baixo. o que tem pra ler aí tá no vidro, não no html.',
+      'seleciona o mofo então.',
     ],
     cave: [
-      'ctrl+a no escuro da caverna mano? acha que tem senha invisível na pedra?',
-      'selecionando a mina inteira pra quê, fiscal de html?',
+      'ctrl+a no escuro da mina? acha que tem senha invisível na pedra?',
+      'selecionando parede de terra pra quê?',
     ],
     story: [
-      'ctrl+a dentro do livro? lê a página igual gente normal',
-      'não tem texto escondido aí não. eu já olhei kkkkk',
+      'ctrl+a dentro do livro? lê a página direito.',
+      'não tem texto escondido na margem. eu já conferi.',
     ],
   },
   context_menu: {
     clicker: [
-      'botão direito não vai te dar nada aqui não fi',
-      'botão direito que nem hacker da sessão da tarde kkkkk',
-      'vai inspecionar o pombo agora? tá bom',
+      'botão direito não vai te dar atalho nenhum aqui.',
+      'clicando com o direito igual hacker de filme ruim.',
+      'vai inspecionar o pombo agora? fica à vontade.',
     ],
     subsolo: [
-      'tô ouvindo vc fuçando no botão direito aí embaixo. não tem menu secreto em porão',
-      'para de cutucar as coisas e olha em volta',
+      'tô ouvindo vc fuçando no botão direito aí embaixo. porão não tem menu.',
+      'para de cutucar e presta atenção na sala.',
     ],
     cave: [
-      'botão direito não abre menu de cheat na caverna não',
-      'quer inspecionar pedra agora? eu hein',
+      'botão direito não abre trapaça em parede de pedra.',
+      'querendo abrir menu em rocha. tá bom.',
     ],
     story: [
-      'querendo inspecionar até as páginas do livro agora?',
-      'botão direito não vira a página não campeão',
+      'quer inspecionar até papel de livro agora?',
+      'botão direito não vira página.',
     ],
   },
   devtools_key: {
     all: [
-      'opa. abrindo o f12 pra xeretar né',
-      'pode fuçar à vontade. resposta não fica do teu lado não kkkkk',
-      'de novo no inspecionar? tá achando que eu sou amador?',
+      'abrindo o f12 pra xeretar o código.',
+      'pode fuçar o quanto quiser. validação nenhuma fica do teu lado.',
+      'de novo no console? eu não deixei senha solta em front-end.',
     ],
   },
   tab_return: {
     clicker: [
-      'voltou pq? achei que tinha ido embora de vez',
-      'foi pedir arrego pro google e quebrou a cara né',
-      'ah, voltou. que pena',
+      'voltou por quê? achei que finalmente tinha fechado a aba.',
+      'saiu pra respirar e resolveu voltar pro botão. difícil entender.',
+      'ah. voltou.',
     ],
     subsolo: [
-      'daqui de cima eu não te vejo, mas sei que vc saiu da aba. foi no google né',
-      'voltou? o porão continua do mesmo jeito, ninguém mexeu',
+      'daqui de cima eu sei quando a aba perde foco. foi pesquisar lá fora, né.',
+      'voltou? o porão continua exatamente como vc deixou.',
     ],
     cave: [
-      'foi procurar detonado? nem existe guia dessa caverna ainda mano',
-      'saiu pra respirar ou foi abrir a calculadora?',
+      'foi procurar guia na internet? ninguém mapeou isso aqui ainda.',
+      'saiu pra pensar ou foi abrir calculadora?',
     ],
     story: [
-      'foi pesquisar cola da história né safado? eu vi vc saindo da aba',
-      'voltou do google com a colinha ou continua perdido?',
+      'saiu no meio da página pra pesquisar lá fora. eu vi.',
+      'voltou da pesquisa? vamos ver se serviu de alguma coisa.',
     ],
   },
   wild_click: {
     clicker: [
-      'tá clicando no fundo vazio pq mano? o botão é aquele quadradinho cinza ali',
-      'parede não dá ponto não campeão',
-      'mano. é. o. botão.',
+      'clicando no fundo vazio por quê? o botão é o quadrado no meio.',
+      'parede branca não soma ponto.',
+      'é. no. botão.',
     ],
     subsolo: [
-      'que barulheira é essa aí embaixo? tá socando a parede?',
-      'para de bater em tijolo, psicopata do mouse',
+      'que fuzuê é esse aí embaixo? tá batendo no tijolo?',
+      'clicar em parede cega não vai abrir a porta.',
     ],
     cave: [
-      'clicar na pedra não cava túnel não, mineiro. anda e aperta E perto das coisas',
-      'metralhando clique no escuro pq? liga a lanterna',
+      'clicar no escuro não cava túnel. anda até as coisas e usa o E.',
+      'metralhando clique na pedra? acende a lanterna e olha direito.',
     ],
     story: [
-      'para de clicar na moldura do livro igual pica-pau. lê a cena',
-      'clicando no vento achando que cai item do teto? usa a mochila pô',
+      'para de bicar a moldura da tela. olha a cena.',
+      'clicar no vazio não faz cair resposta do teto.',
     ],
   },
   sun_poke: {
     all: [
-      'para de clicar nessa bosta de sol mal desenhado mano kkkkk',
-      'o sol não tem segredo nenhum. desenhei em 2 minutos no paint',
-      'deixa o sol em paz porra',
+      'para de cutucar essa porcaria de sol torto.',
+      'não tem segredo no sol. foi rabiscado em dois minutos no paint.',
+      'deixa a merda do sol quieto.',
     ],
   },
 };
@@ -1411,17 +1419,17 @@ const BEHAVIOR_POOLS = {
 // "foi pesquisar" só quando tinha enigma aberto de verdade.
 const TAB_RETURN = {
   fogo: [
-    'VOLTOU?! TÁ TUDO PEGANDO FOGO E VC FOI PASSEAR?!',
-    'ah, que ótimo, voltou pro INCÊNDIO. com calma, né. sem pressa nenhuma.',
+    'VOLTOU?! A SALA INTEIRA FRITANDO E VC SAIU PRA PASSEAR?!',
+    'ótimo, voltou pro incêndio. sem pressa nenhuma, né.',
   ],
   enigma: [
-    'foi no google pesquisar a resposta né? achou alguma coisa ou só propaganda de curso?',
-    'voltou. e aí, o google resolveu pra vc? kkkkk',
-    'pesquisou, pesquisou e voltou com cara de quem não achou nada.',
+    'foi no google atrás da resposta, né? achou alguma coisa útil?',
+    'voltou da pesquisa. vamos ver se adiantou.',
+    'saiu pra pesquisar e voltou com a mesma cara.',
   ],
   enigma_long: [
-    'demorou hein. leu a wikipédia inteira?',
-    'sumiu esse tempo todo pesquisando? tá fazendo tcc sobre isso?',
+    'demorou lá fora. leu a enciclopédia inteira?',
+    'sumiu esse tempo todo pesquisando um único enigma?',
   ],
   lendo: [
     'saiu no meio da história? tava chato ler, né.',
@@ -1522,6 +1530,7 @@ app.post('/api/behavior', (req, res) => {
 registerSantuarioRoutes(app, { resolvePlayer, saveDb });
 registerRiddleRoutes(app, { resolvePlayer, saveDb });
 registerArquivoRoutes(app, { resolvePlayer, saveDb });
+registerHintRoutes(app, { resolvePlayer, saveDb });
 
 // Sinal de vida (a cada minuto, com a aba visível): mantém o `lastSeenAt` certo pra volta do jogador
 // não confundir "ficou 10 min pensando na placa e deu F5" com "fechou o site e voltou".
@@ -1612,10 +1621,10 @@ const SECRET_ROUTE_ALIASES = {
 };
 
 const UNKNOWN_ROUTE_REMARKS = [
-  (p) => `"/${p}"? digitando endereço aleatório agora? kkkkk`,
-  () => 'não tem página secreta aí não. volta',
-  () => 'vai tentar o dicionário inteiro na barra de endereço?',
-  () => 'para de chutar url mano, cansa',
+  (p) => `"/${p}"? testando endereço no escuro agora?`,
+  () => 'não existe página escondida nesse caminho. volta.',
+  () => 'vai testar o dicionário inteiro na barra de endereço?',
+  () => 'para de chutar caminho na url.',
 ];
 
 function buildSecretRoute(player, rawPath) {
@@ -1725,7 +1734,7 @@ function buildSecretRoute(player, rawPath) {
     return {
       found: false,
       tab: 'naoclique.net/naoclique',
-      remark: 'vc digitou o site dentro do site. parabéns, quebrou a internet kkkkk',
+      remark: 'digitou o endereço dentro do próprio endereço. recursão inútil.',
     };
   }
 
@@ -1954,6 +1963,8 @@ if (process.env.NODE_ENV !== 'production') {
       player.lampBroken = false;
       player.subsoloSolved = false;
       player.flags = [];
+      player.hintsUsed = {};
+      player.uselessHintIdx = 0;
       clearDevRiddleLock(player);
     };
 
@@ -2028,7 +2039,7 @@ if (process.env.NODE_ENV !== 'production') {
       cleanBase();
       player.stage = 'mundane_clicker';
       player.crashes = 3;
-      player.upgrades = SHOP_ITEMS.slice(0, 12).map((i) => i.id);
+      player.upgrades = SHOP_ITEMS.slice(0, 13).map((i) => i.id);
       player.generators = { ghost_finger: 10, pigeon: 8, oscillating_fan: 6, nephew: 5, excel_macro: 4, lan_house: 2 };
       player.points = 200000;
       player.clicks = 580;
@@ -2037,7 +2048,7 @@ if (process.env.NODE_ENV !== 'production') {
       cleanBase();
       player.stage = 'awakening_error';
       player.crashes = 4;
-      player.upgrades = SHOP_ITEMS.slice(0, 13).map((i) => i.id);
+      player.upgrades = SHOP_ITEMS.slice(0, 14).map((i) => i.id);
       player.generators = { ghost_finger: 12, pigeon: 10, oscillating_fan: 8, nephew: 7, excel_macro: 5, lan_house: 3 };
       player.points = 300000;
       player.clicks = 640;
@@ -2046,7 +2057,7 @@ if (process.env.NODE_ENV !== 'production') {
       cleanBase();
       player.stage = 'awakened_clicker';
       player.crashes = 4;
-      player.upgrades = SHOP_ITEMS.slice(0, 13).map((i) => i.id);
+      player.upgrades = SHOP_ITEMS.slice(0, 14).map((i) => i.id);
       player.generators = { ghost_finger: 14, pigeon: 11, oscillating_fan: 9, nephew: 7, excel_macro: 5, lan_house: 3 };
       player.points = 1600000;
       player.clicks = 660;

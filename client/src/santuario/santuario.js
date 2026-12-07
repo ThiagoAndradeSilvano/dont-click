@@ -15,6 +15,7 @@ import { createScenery } from './cenario.js';
 import { RING } from './ring.js';
 import { playJuncao } from './juncao.js';
 import { startPlaqueFx } from './plaqueFx.js';
+import { openHintModal } from '../hintWidget.js';
 
 const LOCAL_KEY = 'naoclique_santuario_v1';
 
@@ -175,6 +176,7 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
         <div class="sn-plaque-reply" id="sn-door-reply"></div>
         <div class="sn-plaque-foot">
           <button type="button" class="sn-opt ghost" id="sn-door-cad">📓 caderno</button>
+          <button type="button" class="sn-opt ghost" id="sn-door-hint">💡 dica</button>
           <button type="button" class="sn-opt ghost" id="sn-door-x">descer de volta</button>
         </div>
       </div>`;
@@ -187,6 +189,9 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
     window.addEventListener('keydown', kd);
     ov.querySelector('#sn-door-x').addEventListener('click', close);
     ov.querySelector('#sn-door-cad').addEventListener('click', () => openCaderno(hall, S.clues));
+    ov.querySelector('#sn-door-hint').addEventListener('click', () =>
+      openHintModal({ target: 'santuario_door', apiPost, setOperatorRemark, theme: 'stone' })
+    );
     let sending = false;
     ov.querySelector('#sn-door-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -366,6 +371,7 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
           <div class="sn-plaque-reply" id="sn-plaque-reply"></div>
           <div class="sn-plaque-foot">
             <button type="button" class="sn-opt ghost" id="sn-plaque-cad">📓 caderno</button>
+            <button type="button" class="sn-opt ghost" id="sn-plaque-hint">💡 dica</button>
             <button type="button" class="sn-opt ghost" id="sn-plaque-x">voltar</button>
           </div>
         </div>`;
@@ -403,6 +409,9 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
       window.addEventListener('keydown', kd);
       ov.querySelector('#sn-plaque-x').addEventListener('click', close);
       ov.querySelector('#sn-plaque-cad').addEventListener('click', () => openCaderno(hall, S.clues));
+      ov.querySelector('#sn-plaque-hint').addEventListener('click', () =>
+        openHintModal({ target: `statue_${n}`, apiPost, setOperatorRemark, theme: 'stone' })
+      );
       let sending = false;
       ov.querySelector('#sn-plaque-form').addEventListener('submit', async (e) => {
         e.preventDefault();

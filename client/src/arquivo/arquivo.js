@@ -6,6 +6,7 @@
 //   3. NÃO CLICAR POR 60s  — O 3º Final Secreto Canônico (aprendeu a não clicar!)
 // ============================================================================
 import './arquivo.css';
+import { openHintModal } from '../hintWidget.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -345,6 +346,7 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark }) {
         </form>
         <div class="arq-lock-reply" id="arq-lock-reply"></div>
         <div class="arq-modal-foot">
+          <button type="button" class="arq-btn ghost" id="arq-lock-hint">💡 Dica</button>
           <button type="button" class="arq-btn ghost" id="arq-lock-close">Fechar</button>
         </div>
       </div>
@@ -355,6 +357,9 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark }) {
 
     const close = () => ov.remove();
     ov.querySelector('#arq-lock-close')?.addEventListener('click', close);
+    ov.querySelector('#arq-lock-hint')?.addEventListener('click', () => {
+      openHintModal({ target: `arquivo_${n}`, apiPost, theme: 'terminal' });
+    });
     ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
 
     let busy = false;

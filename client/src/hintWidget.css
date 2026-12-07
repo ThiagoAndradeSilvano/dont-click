@@ -1,0 +1,292 @@
+/* ============================================================================
+   SISTEMA DE DICAS EM 3 NÍVEIS (APENAS NAS TELAS DE ENIGMA) + ZOEIRA DO CLICKER
+   ============================================================================ */
+
+.dc-hint-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+}
+
+.dc-hint-trigger:hover {
+  transform: translateY(-1px);
+}
+
+/* Variações visuais discretas pra combinar com cada ambiente */
+.dc-hint-trigger.theme-terminal {
+  background: rgba(15, 23, 42, 0.88);
+  color: #93c5fd;
+  border: 1px solid rgba(96, 165, 250, 0.42);
+}
+.dc-hint-trigger.theme-terminal:hover {
+  background: rgba(30, 41, 59, 0.96);
+  border-color: #60a5fa;
+}
+
+.dc-hint-trigger.theme-book {
+  background: rgba(69, 26, 3, 0.1);
+  color: #5c2d0c;
+  border: 1px dashed rgba(120, 53, 15, 0.48);
+}
+.dc-hint-trigger.theme-book:hover {
+  background: rgba(69, 26, 3, 0.18);
+  border-color: #78350f;
+}
+
+.dc-hint-trigger.theme-shelf {
+  background: rgba(24, 20, 16, 0.78);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+.dc-hint-trigger.theme-shelf:hover {
+  background: rgba(41, 33, 24, 0.92);
+  border-color: #fbbf24;
+}
+
+.dc-hint-trigger.theme-stone {
+  background: transparent;
+  color: rgba(226, 222, 212, 0.75);
+  border: 1px solid rgba(226, 222, 212, 0.24);
+}
+.dc-hint-trigger.theme-stone:hover {
+  color: #f5f2eb;
+  border-color: rgba(226, 222, 212, 0.55);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.dc-hint-trigger.theme-black {
+  position: fixed;
+  right: 18px;
+  bottom: 16px;
+  z-index: 5;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 11px;
+}
+.dc-hint-trigger.theme-black:hover {
+  color: rgba(255, 255, 255, 0.82);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+/* Overlay do Modal de Dicas */
+.dc-hint-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: rgba(3, 5, 10, 0.74);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: dcHintFade 0.16s ease-out;
+}
+
+@keyframes dcHintFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.dc-hint-card {
+  width: min(460px, 94vw);
+  max-height: 86dvh;
+  overflow-y: auto;
+  background: #0f141d;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 18px 20px 16px;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.72);
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.dc-hint-card.is-book {
+  background: #f5ead4;
+  color: #2c1810;
+  border: 2px solid #8b5a2b;
+}
+
+.dc-hint-card.is-black {
+  background: #050505;
+  color: #d4d4d4;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+}
+
+.dc-hint-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+.dc-hint-card.is-book .dc-hint-top {
+  border-bottom-color: rgba(120, 53, 15, 0.25);
+}
+
+.dc-hint-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dc-hint-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+.dc-hint-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.26);
+}
+.dc-hint-dot.on {
+  background: #fbbf24;
+  box-shadow: 0 0 6px rgba(251, 191, 36, 0.65);
+}
+.dc-hint-card.is-book .dc-hint-dot.on {
+  background: #b45309;
+  box-shadow: none;
+}
+.dc-hint-card.is-black .dc-hint-dot.on {
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.dc-hint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+
+.dc-hint-empty {
+  font-size: 12.5px;
+  line-height: 1.55;
+  opacity: 0.78;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.dc-hint-card.is-book .dc-hint-empty {
+  background: rgba(120, 53, 15, 0.08);
+}
+
+.dc-hint-item {
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: rgba(30, 41, 59, 0.68);
+  border-left: 3px solid #fbbf24;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.dc-hint-card.is-book .dc-hint-item {
+  background: rgba(120, 53, 15, 0.09);
+  border-left-color: #92400e;
+}
+.dc-hint-card.is-black .dc-hint-item {
+  background: rgba(255, 255, 255, 0.04);
+  border-left-color: rgba(255, 255, 255, 0.6);
+}
+
+.dc-hint-lvl {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.68;
+  margin-bottom: 4px;
+}
+
+.dc-hint-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.dc-hint-btn {
+  padding: 7px 13px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #f8fafc;
+}
+.dc-hint-btn:hover:not(:disabled) {
+  background: #334155;
+}
+.dc-hint-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dc-hint-btn.primary {
+  background: #d97706;
+  border-color: #f59e0b;
+  color: #fffbeb;
+}
+.dc-hint-btn.primary:hover:not(:disabled) {
+  background: #b45309;
+}
+
+.dc-hint-card.is-book .dc-hint-btn {
+  background: #e7d3b0;
+  border-color: #8b5a2b;
+  color: #2c1810;
+}
+.dc-hint-card.is-book .dc-hint-btn.primary {
+  background: #78350f;
+  border-color: #451a03;
+  color: #fef3c7;
+}
+
+.dc-hint-card.is-black .dc-hint-btn {
+  background: #111;
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ddd;
+}
+.dc-hint-card.is-black .dc-hint-btn.primary {
+  background: #eaeaea;
+  border-color: #fff;
+  color: #090909;
+}
+
+/* Botão & Janela do Upgrade de Zoeira no Clicker */
+.useless-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #fffbeb;
+  color: #92400e;
+  border: 1.5px solid #f59e0b;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.useless-hint-pill:hover {
+  background: #fef3c7;
+}

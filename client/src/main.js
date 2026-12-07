@@ -4,6 +4,7 @@ import { createTroteScope, TROTE_RUNNERS } from './trote.js';
 import { renderSantuarioScreen, stopSantuario } from './santuario/santuario.js';
 import { renderArquivoScreen, stopArquivo } from './arquivo/arquivo.js';
 import { initRiddleGate } from './riddleGate.js';
+import { openHintModal, openUselessClickerHintModal } from './hintWidget.js';
 import {
   mountClutter,
   syncClutter,
@@ -1042,15 +1043,17 @@ function computeClickerTabTitle(state) {
   const owned = (state?.upgrades || []).length;
   if (state?.stage === 'awakened_clicker') {
     if (state.overheated) return '🔥 DIGITA SUBSOLO 🔥';
-    const missing = Math.max(0, 16 - owned);
+    const totalShop = (latestState?.shop || []).length || 17;
+    const missing = Math.max(0, totalShop - owned);
     if (missing === 0) return 'naoclique — acabou, fecha a aba';
     if (missing === 1) return 'naoclique — falta só 1';
     return `naoclique — faltam ${missing}`;
   }
+  const totalShop = (latestState?.shop || []).length || 17;
   if (owned === 0) return 'naoclique';
-  if (owned <= 4) return `naoclique (${owned}/16)`;
-  if (owned <= 8) return `naoclique · ainda clicando (${owned}/16)`;
-  return `naoclique · ${owned}/16`;
+  if (owned <= 4) return `naoclique (${owned}/${totalShop})`;
+  if (owned <= 8) return `naoclique · ainda clicando (${owned}/${totalShop})`;
+  return `naoclique · ${owned}/${totalShop}`;
 }
 
 function clearTimers() {
@@ -1273,11 +1276,13 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
 
   const hasWeather = currentUpgrades.includes('weather_widget');
   const hasMusic = currentUpgrades.includes('elevator_music');
+  const hasUselessHints = currentUpgrades.includes('useless_hints');
   const canEditTemp = isAwakened && Boolean(state.allOwned) && !state.overheated;
   const curTemp = state.temperature ?? 23;
+  const totalShopItems = (state.shop || []).length || 17;
 
   const widgetsHtml =
-    hasWeather || hasMusic
+    hasWeather || hasMusic || hasUselessHints
       ? `
         <div class="widgets-strip">
           ${
@@ -1290,6 +1295,11 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
               ? `<div class="idiotic-widget">🎵 <span>Rádio Sala de Espera FM</span> <button type="button" class="music-mute-btn" id="music-mute-btn">${
                   isMusicMuted ? 'Ligar' : 'Mutar'
                 }</button></div>`
+              : ''
+          }
+          ${
+            hasUselessHints
+              ? `<button type="button" class="useless-hint-pill" id="useless-hint-btn">💡 Central de Dicas™</button>`
               : ''
           }
         </div>
@@ -1383,7 +1393,7 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
           <div class="shop-tabs">
             <button type="button" class="shop-tab-btn ${
               currentShopTab === 'upgrades' ? 'active' : ''
-            }" id="tab-upgrades">🛠️ Melhorias (${currentUpgrades.length}/16)</button>
+            }" id="tab-upgrades">🛠️ Melhorias (${currentUpgrades.length}/${totalShopItems})</button>
             <button type="button" class="shop-tab-btn ${
               currentShopTab === 'generators' ? 'active' : ''
             }" id="tab-generators">⚙️ Automação</button>
@@ -1600,6 +1610,13 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
     });
   }
 
+  if (hasUselessHints) {
+    document.getElementById('useless-hint-btn')?.addEventListener('click', () => {
+      if (checkCookieBlock()) return;
+      openUselessClickerHintModal({ apiPost, setOperatorRemark: isAwakened ? setOperatorRemark : null });
+    });
+  }
+
   if (currentUpgrades.includes('achievements')) {
     if (newlyBought === 'achievements') {
       showUselessAchievement('🏅 Conquista: Comprou Conquistas Inúteis!');
@@ -1662,18 +1679,18 @@ function renderClickerScreen(state, { justAwakened = false, newlyBought = null }
 
   if (isAwakened) {
     if (justAwakened) {
-      const missingCount = 16 - currentUpgrades.length;
+      const missingCount = totalShopItems - currentUpgrades.length;
       setOperatorRemark(
         `vai. as ${missingCount} porcarias que faltam tão aí do lado.`,
         { delayBefore: 700, key: true }
       );
     } else if (!newlyBought) {
       if (state.allOwned) {
-        setOperatorRemark(`já comprou tudo irmão, o joguinho acabou. pode fechar a aba e meter o pé.`, {
+        setOperatorRemark(`já comprou tudo, o joguinho acabou. pode fechar a aba e ir embora.`, {
           delayBefore: 500,
         });
       } else {
-        setOperatorRemark(`termina logo de comprar o resto aí e vaza`, { delayBefore: 500 });
+        setOperatorRemark(`termina logo de comprar o resto aí e vai embora.`, { delayBefore: 500 });
       }
     }
     resetIdleChillTimer();
@@ -1762,7 +1779,8 @@ function renderActiveShopTab() {
   const pts = latestState.points ?? 0;
   const tabUpBtn = document.getElementById('tab-upgrades');
   if (tabUpBtn) {
-    tabUpBtn.textContent = `🛠️ Melhorias (${(latestState.upgrades || []).length}/16)`;
+    const totalUp = (latestState.shop || []).length || 17;
+    tabUpBtn.textContent = `🛠️ Melhorias (${(latestState.upgrades || []).length}/${totalUp})`;
   }
 
   if (currentShopTab === 'upgrades') {
@@ -3502,11 +3520,16 @@ function renderSubsolo2DScreen(initialState = null) {
         <span id="operator-msg"></span>
       </div>
 
-      <div class="subsolo-canvas-wrap">
+      <div class="subsolo-canvas-wrap" style="position:relative;">
         <canvas id="subsolo-canvas" width="840" height="460"></canvas>
+        <button type="button" id="subsolo-hint-btn" class="dc-hint-trigger theme-terminal" style="position:absolute; right:12px; bottom:12px; z-index:6;">💡 Dica</button>
       </div>
     </div>
   `;
+
+  document.getElementById('subsolo-hint-btn')?.addEventListener('click', () => {
+    openHintModal({ target: 'subsolo', apiPost, setOperatorRemark, theme: 'terminal' });
+  });
 
   setOperatorRemark(
     'COF COF COF... caralho que fumaceira... fica quieto aí no porão enquanto eu tento salvar essa merda aqui em cima!',
@@ -3579,7 +3602,10 @@ function renderSubsolo2DScreen(initialState = null) {
           <button type="button" class="keypad-key" data-k="0">0</button>
           <button type="button" class="keypad-key confirm" data-k="OK">OK</button>
         </div>
-        <button type="button" class="keypad-close" id="kp-close">Largá mão e fechar</button>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button type="button" class="keypad-close" id="kp-hint" style="margin-top:0; flex:1;">💡 Dica</button>
+          <button type="button" class="keypad-close" id="kp-close" style="margin-top:0; flex:1.4;">Fechar</button>
+        </div>
       </div>
     `;
     document.body.appendChild(backdrop);
@@ -3669,6 +3695,9 @@ function renderSubsolo2DScreen(initialState = null) {
     });
 
     document.getElementById('kp-close')?.addEventListener('click', () => backdrop.remove());
+    document.getElementById('kp-hint')?.addEventListener('click', () => {
+      openHintModal({ target: 'subsolo', apiPost, setOperatorRemark, theme: 'terminal' });
+    });
   }
 
   canvas.addEventListener('click', async (ev) => {
@@ -4742,6 +4771,7 @@ function renderCaveChapterScreen(savedCave = null, { justFell = false, justEarne
         </div>
         <div class="cave-padlock-actions">
           <button type="button" class="cave-padlock-btn" id="pad-check-btn">Testar</button>
+          <button type="button" class="cave-padlock-btn" id="pad-hint-btn">💡 Dica</button>
           <button type="button" class="cave-padlock-btn" id="pad-close-btn">Fechar</button>
         </div>
       </div>
@@ -4760,6 +4790,9 @@ function renderCaveChapterScreen(savedCave = null, { justFell = false, justEarne
     });
 
     document.getElementById('pad-close-btn')?.addEventListener('click', () => modal.remove());
+    document.getElementById('pad-hint-btn')?.addEventListener('click', () => {
+      openHintModal({ target: 'cave_padlock', apiPost, setOperatorRemark, theme: 'book' });
+    });
     document.getElementById('pad-check-btn')?.addEventListener('click', async () => {
       const attempt = digits.join('');
       const res = await apiPost('/api/cave/sync', {
@@ -5578,11 +5611,11 @@ const DEV_SECTIONS = [
         title: 'Cap. 2 & 3 — Clicker Mudo → Despertar → Incêndio',
         cols: 2,
         items: [
-          ['goto_page_3_clicker_start', '2.1 Clicker 0/16 (mudo)'],
-          ['goto_page_3_clicker_pre_awake', '2.2 Clicker 12/16 (pré-Backup)'],
+          ['goto_page_3_clicker_start', '2.1 Clicker 0/17 (mudo)'],
+          ['goto_page_3_clicker_pre_awake', '2.2 Clicker 13/17 (pré-Backup)'],
           ['goto_page_4_awakening_error', '3.1 Despertar (voz + mão azul)'],
-          ['goto_page_5_awakened_13', '3.2 Acordado 13/16'],
-          ['goto_page_5_clicker_end', '3.3 16/16 (23°C liberado)'],
+          ['goto_page_5_awakened_13', '3.2 Acordado 14/17'],
+          ['goto_page_5_clicker_end', '3.3 17/17 (23°C liberado)'],
           ['goto_page_5_meltdown', '3.4 Incêndio 99°C (subsolo)'],
         ],
       },

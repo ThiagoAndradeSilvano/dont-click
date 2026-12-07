@@ -7,6 +7,7 @@
 // Só cai num momento seguro (fora de conto, minijogo, abertura de livro, fala do `log`): o `isSafe` decide.
 // ============================================================================
 import './riddleGate.css';
+import { openHintModal } from './hintWidget.js';
 
 // --- som: guarda todo AudioContext criado pelo jogo pra poder calar tudo enquanto a tela preta está aberta
 const CONTEXTS = new Set();
@@ -72,6 +73,7 @@ function freeze() {
   ctxs.forEach((c) => { try { c.suspend(); } catch {} });
   try { if (document.pointerLockElement) document.exitPointerLock(); } catch {}
   const block = (e) => {
+    if (e.key === 'Escape' && document.getElementById('dc-hint-modal')) return;
     const inside = e.target?.closest?.('.rg-root');
     e.stopImmediatePropagation(); // o jogo não escuta nada
     if (!inside && !e.ctrlKey && !e.metaKey) e.preventDefault(); // Ctrl+A / Ctrl+C continuam valendo na página preta
@@ -167,8 +169,12 @@ function showBlack(p) {
         <input class="rg-in" name="a" maxlength="60" spellcheck="false" autocapitalize="off" autocomplete="off" ${p.input === 'number' ? 'inputmode="numeric"' : ''} aria-label="resposta" />
       </form>
       <div class="rg-near" aria-live="polite"></div>
+      <button type="button" class="dc-hint-trigger theme-black" id="rg-hint-btn" title="Dicas">? dica</button>
     </div>`;
   startFx(p.fx, root.querySelector('.rg-black'));
+  root.querySelector('#rg-hint-btn')?.addEventListener('click', () => {
+    openHintModal({ target: `riddle_${p.id}`, apiPost: api, theme: 'black', host: root });
+  });
   const input = root.querySelector('.rg-in');
   const focus = () => { try { input.focus({ preventScroll: true }); } catch {} };
   setTimeout(focus, 400 + p.lines.length * 900);

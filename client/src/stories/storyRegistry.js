@@ -6,6 +6,7 @@ import { runStory4Aposentado } from './story4_aposentado.js';
 import { runStory5Toca } from './story5_toca.js';
 import { runStory6TaChegando } from './story6_tachegando.js';
 import { openBook, fadeOutBook, storyIntro, abortIntros, preloadIntro } from './storyIntro.js';
+import { openHintModal } from '../hintWidget.js';
 
 // O conto que está rodando agora (música, laço, teclas). Antes de abrir outro conto ou de pular pelo DEV, ele é desligado.
 let activeCleanup = null;
@@ -283,7 +284,10 @@ export function openBookReaderModal(
                 <input type="text" id="book-riddle-input" class="book-input" placeholder="Sua resposta..." autocomplete="off" />
                 <button type="button" id="book-riddle-submit" class="book-submit-btn">Validar</button>
               </div>
-              <div class="book-feedback" id="book-riddle-feedback"></div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:24px;">
+                <div class="book-feedback" id="book-riddle-feedback" style="margin:0;"></div>
+                <button type="button" id="book-hint-btn" class="dc-hint-trigger theme-book">💡 Dica</button>
+              </div>
             `
         }
         <button type="button" id="book-modal-close" class="book-close-btn">Guardar Livro na Mochila</button>
@@ -326,6 +330,9 @@ export function openBookReaderModal(
   inputEl?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') trySolve();
   });
+  document.getElementById('book-hint-btn')?.addEventListener('click', () => {
+    openHintModal({ target: bookId, apiPost, setOperatorRemark, theme: 'book' });
+  });
 }
 
 // ---- ESTANTE FINAL: a estante pintada em tela cheia, os livros entram nos nichos, e no acerto ela se abre ----
@@ -364,6 +371,7 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
       <div class="fs-hint" id="fs-hint">Arraste um livro até um nicho — ou clique no livro e depois no nicho.</div>
       <div class="fs-actions">
         <button type="button" class="fs-btn fs-btn-ghost" id="fs-close">← Voltar</button>
+        ${allReady ? `<button type="button" class="fs-btn fs-btn-ghost" id="fs-hint-btn">💡 Dica</button>` : ''}
         <button type="button" class="fs-btn fs-btn-ghost" id="fs-clear">Tirar todos</button>
         <button type="button" class="fs-btn fs-btn-go" id="fs-submit">Encaixar os livros</button>
       </div>
@@ -560,6 +568,9 @@ export function openFinalShelfModal(caveState, { apiPost, setOperatorRemark, onE
     if (busy) return;
     cleanup();
     modal.remove();
+  });
+  modal.querySelector('#fs-hint-btn')?.addEventListener('click', () => {
+    openHintModal({ target: 'cave_shelf', apiPost, setOperatorRemark, theme: 'shelf' });
   });
   modal.querySelector('#fs-clear').addEventListener('click', () => {
     if (busy) return;
