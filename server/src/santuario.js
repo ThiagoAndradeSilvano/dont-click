@@ -102,7 +102,7 @@ export const STATUES = [
     arcadeName: 'garra', kidsName: 'jogo da velha',
     // cartão perfurado (código Hollerith, 80 colunas): P R A _ V O C E
     plaque: ['Achei isso na gaveta do meu pai.', 'Ele dizia que as máquinas liam melhor que gente.'],
-    plaqueAssets: [{ type: 'img', src: '/santuario/enigmas/vi_cartao.png', alt: 'cartão de papel furado' }],
+    plaqueAssets: [{ type: 'img', src: '/santuario/enigmas/cartao_ibm_80colunas.png', download: 'cartao_ibm_80colunas.png', alt: 'cartão de papel furado' }],
     answers: ['pra voce', 'para voce'],
     word: 'pra você',
     near: {

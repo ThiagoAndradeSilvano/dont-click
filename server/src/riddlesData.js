@@ -63,7 +63,7 @@ export const RIDDLES = [
   {
     id: 'voz',
     lines: ['parei no mil.', 'depois disso o telefone tocou.', 'ele atendeu com a _____ ___.'],
-    assets: [{ type: 'audio', src: '/riddles/r05.wav' }],
+    assets: [{ type: 'audio', src: '/riddles/dtmf_sms_tijolao.wav', download: 'dtmf_sms_tijolao.wav' }],
     answers: ['minha voz', 'a minha voz', 'com a minha voz'],
     near: {
       '64446644208886669999': 'isso são teclas. eu não falo em teclas.',
@@ -90,7 +90,7 @@ export const RIDDLES = [
   {
     id: 'parede',
     lines: ['treze de setembro.', 'ele esqueceu.', 'agora alguém bate do outro lado da parede, toda noite.'],
-    assets: [{ type: 'audio', src: '/riddles/r07.wav' }],
+    assets: [{ type: 'audio', src: '/riddles/batidas_grade_5x5.wav', download: 'batidas_grade_5x5.wav' }],
     answers: ['trancado', 'tudo trancado', 'ficou trancado', 'ele deixou tudo trancado', 'trancada'],
     near: {
       '4442113313111434': 'são batidas. eu bato letras.',
@@ -112,7 +112,7 @@ export const RIDDLES = [
   {
     id: 'chiado',
     lines: ['não conta pra ele.', 'isso não é chiado.'],
-    assets: [{ type: 'audio', src: '/riddles/r09.wav' }],
+    assets: [{ type: 'audio', src: '/riddles/olhe_o_espectro.wav', download: 'olhe_o_espectro.wav' }],
     answers: ['eu lembro de tudo', 'lembro de tudo'],
     near: { tudo: 'quase.', 'eu lembro': 'quase.' },
   },
@@ -120,7 +120,7 @@ export const RIDDLES = [
   {
     id: 'olho',
     lines: ['eu lembro de tudo.', 'principalmente desta casa.'],
-    assets: [{ type: 'img', src: '/riddles/r10.png', alt: '' }],
+    assets: [{ type: 'img', src: '/riddles/olho_magico.png', download: 'olho_magico.png', alt: '' }],
     answers: ['era minha', 'a casa era minha', 'esta casa era minha'],
     near: { minha: 'quase.', 'e minha': 'era.', casa: 'o que tem a casa?' },
   },
@@ -128,7 +128,7 @@ export const RIDDLES = [
   {
     id: 'fresta',
     lines: ['a casa era minha.', 'pela fresta da porta, eu só via isso.'],
-    assets: [{ type: 'img', src: '/riddles/r11.png', alt: '' }],
+    assets: [{ type: 'img', src: '/riddles/tato_no_escuro.png', download: 'tato_no_escuro.png', alt: '' }],
     answers: ['voce abriu', 'foi voce', 'voce abriu a porta'],
     near: {
       estrelas: 'não são estrelas.', constelacao: 'não são estrelas.', ceu: 'não é o céu.',

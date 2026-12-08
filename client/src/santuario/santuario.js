@@ -352,12 +352,21 @@ export async function renderSantuarioScreen({ app, apiPost, setOperatorRemark, t
               <img class="sn-ov-img sn-ov-top" id="sn-ov-top" src="${rawAssets[1].src}" alt="${rawAssets[1].alt || ''}" draggable="false" />
             </div>
             <div class="sn-overlap-links">
-              <a href="${rawAssets[0].src}" download="foto_1.png">⬇ foto 1</a>
+              <a href="${rawAssets[0].src}" download="transparencia_sobrepor_1.png">⬇ foto 1</a>
               <span>· arraste uma sobre a outra ·</span>
-              <a href="${rawAssets[1].src}" download="foto_2.png">⬇ foto 2</a>
+              <a href="${rawAssets[1].src}" download="transparencia_sobrepor_2.png">⬇ foto 2</a>
             </div>
           </div>`
-        : rawAssets.map((a) => (a.type === 'img' ? `<img src="${a.src}" alt="${a.alt || ''}" draggable="false" />` : a.type === 'audio' ? `<audio src="${a.src}" controls preload="auto"></audio>` : '')).join('');
+        : rawAssets
+            .map((a) => {
+              const dl = a.download || a.src.split('/').pop();
+              if (a.type === 'img') {
+                return `<div style="display:flex; flex-direction:column; align-items:center; gap:6px;"><img src="${a.src}" alt="${a.alt || ''}" draggable="false" /><a href="${a.src}" download="${dl}" style="font-family:monospace; font-size:11px; color:rgba(226,222,212,0.55); text-decoration:none;">⬇ baixar arquivo</a></div>`;
+              }
+              if (a.type === 'audio') return `<audio src="${a.src}" controls preload="auto"></audio>`;
+              return '';
+            })
+            .join('');
       const media = assets || st.plaqueFx;
       ov.innerHTML = `
         <div class="sn-plaque-stone ${media ? 'has-media' : ''}">

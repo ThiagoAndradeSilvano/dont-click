@@ -180,9 +180,9 @@ const HINTS_DB = {
   riddle_voz: {
     title: 'Tela Preta #05',
     hints: [
-      'Ouça o arquivo de áudio: são tons de teclado de telefone (DTMF), tocados em pequenos grupos repetidos.',
-      'Funciona como SMS em celular antigo (multi-tap): apertar a mesma tecla 1, 2 ou 3 vezes escolhe a letra daquela tecla (2=ABC, 3=DEF, 4=GHI, 5=JKL, 6=MNO, 7=PQRS, 8=TUV, 9=WXYZ, 0=espaço).',
-      'Os grupos correspondem a 6 · 444 · 66 · 44 · 2 · 0 · 888 · 666 · 9999 — duas palavras que completam "ele atendeu com a _____ ___".',
+      'Baixe o arquivo de áudio e repare no nome dele: ninguém adivinha bipes DTMF de ouvido — passe o arquivo .wav em qualquer "DTMF decoder online" no Google para extrair os números discados.',
+      'Os números extraídos vêm agrupados repetindo a mesma tecla (estilo SMS em celular tijolão antigo / multi-tap: 2=ABC, 3=DEF, 4=GHI, 5=JKL, 6=MNO, 7=PQRS, 8=TUV, 9=WXYZ, 0=espaço).',
+      'O decodificador DTMF revela 6 · 444 · 66 · 44 · 2 · 0 · 888 · 666 · 9999 — duas palavras que completam "ele atendeu com a _____ ___".',
     ],
   },
   riddle_treze: {

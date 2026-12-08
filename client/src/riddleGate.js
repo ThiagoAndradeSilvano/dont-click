@@ -382,9 +382,11 @@ function showBlack(p) {
   const root = rootEl();
   root.className = 'rg-root';
   const assets = (p.assets || []).map((a) => {
-    if (a.type === 'img') return `<img class="rg-img" src="${a.src}" alt="${esc(a.alt || '')}" draggable="false" />`;
-    if (a.type === 'audio') return `<audio class="rg-audio" src="${a.src}" controls preload="auto"></audio>`;
-    if (a.type === 'link') return `<a class="rg-link" href="${a.src}" download>${esc(a.label || a.src.split('/').pop())}</a>`;
+    const dlName = esc(a.download || a.src.split('/').pop());
+    const dlLink = `<a class="rg-dl" href="${a.src}" download="${dlName}">⬇ baixar arquivo</a>`;
+    if (a.type === 'img') return `<div class="rg-asset-col"><img class="rg-img" src="${a.src}" alt="${esc(a.alt || '')}" draggable="false" />${dlLink}</div>`;
+    if (a.type === 'audio') return `<div class="rg-asset-col"><audio class="rg-audio" src="${a.src}" controls preload="auto"></audio>${dlLink}</div>`;
+    if (a.type === 'link') return `<a class="rg-link" href="${a.src}" download="${dlName}">${esc(a.label || dlName)}</a>`;
     return '';
   }).join('');
   root.innerHTML = `

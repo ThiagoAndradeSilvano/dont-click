@@ -103,8 +103,8 @@ export const BOOKS_META = {
     ],
     evidenceDownload: {
       url: '/story2/negativo_torre_02.png',
-      filename: 'negativo_torre_02.png',
-      label: '⬇ negativo_torre_02.png',
+      filename: 'negativo_aumente_a_luz.png',
+      label: '⬇ baixar negativo',
     },
     riddle: 'Revele o que foi gravado no escuro do negativo.<br/><br/><strong>[ Ano de lançamento do filme ] + [ Coleira em decimal ] = ____</strong>',
   },
