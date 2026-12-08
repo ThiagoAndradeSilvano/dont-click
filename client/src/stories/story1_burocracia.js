@@ -5,6 +5,8 @@
 // suporte híbrido para artes PNG geradas (`/story1/chars/char_X_normal|approved|denied.png`) + SVG rico!
 // ============================================================================
 
+import { playBgm, stopBgm } from '../soundtracks.js';
+
 export function runStory1Burocracia({
   app,
   setOperatorRemark,
@@ -15,13 +17,19 @@ export function runStory1Burocracia({
   returnToCave,
   caveState,
   entryLogPlayed = false,
+  registerCleanup,
 }) {
   document.body.className = 'story-mode-1';
   document.title = 'naoclique // livro I';
   if (resetIdleChillTimer) resetIdleChillTimer();
+  playBgm('story1', { fadeInSec: 1.6 });
 
   // ---- ÁUDIO DEDICADO DA CABINE (Web Audio API) ----
   let boothAudio = null;
+  registerCleanup?.(() => {
+    stopBgm(0.4);
+    try { boothAudio?.close(); } catch {}
+  });
   function getAudio() {
     try {
       if (!boothAudio) {

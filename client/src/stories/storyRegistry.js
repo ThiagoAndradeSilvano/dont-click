@@ -7,6 +7,7 @@ import { runStory5Toca } from './story5_toca.js';
 import { runStory6TaChegando } from './story6_tachegando.js';
 import { openBook, fadeOutBook, storyIntro, abortIntros, preloadIntro } from './storyIntro.js';
 import { openHintModal } from '../hintWidget.js';
+import { stopBgm } from '../soundtracks.js';
 
 // O conto que está rodando agora (música, laço, teclas). Antes de abrir outro conto ou de pular pelo DEV, ele é desligado.
 let activeCleanup = null;
@@ -15,6 +16,7 @@ export function stopActiveStory() {
   launchGen += 1;
   try { activeCleanup?.(); } catch {}
   activeCleanup = null;
+  stopBgm(0.4);
   abortIntros();
   delete document.body.dataset.storyCur;
   document.getElementById('story-portal-overlay')?.remove();
@@ -628,7 +630,7 @@ const BOOK_SKINS = {
 // O Livro III tem a própria (o hotel); o V já tem a capa de gibi, então só ganha as páginas.
 const INTROS = {
   1: { theme: 'fronteira', kicker: 'crônicas de vostok-cinza · inverno de 1953', titleLines: ['FRONTEIRA', 'DA BUROCRACIA'], sub: 'POSTO 04' },
-  2: { theme: 'fadas', kicker: 'era uma vez, num reino de papelão...', titleLines: ['A Princesa', 'de Plástico'], sub: '— bastidores de papelão —' },
+  2: { theme: 'fadas', kicker: 'era uma vez, num reino de papelão...', titleLines: ['A Princesa', 'de Papelão'], sub: '— bastidores de fita crepe —' },
   4: { theme: 'noir', kicker: 'uma noite de pagamento', titleLines: ['O APOSENTADO'], sub: 'HOTEL PALÁCIO · HÁ VAGAS', tagline: 'ele tinha parado. aí levaram o cachorro.' },
   5: { theme: 'gibi', skipTitle: true },
   6: { theme: 'cartucho', kicker: '30 · 12 · 1994', titleLines: ['TÁ', 'CHEGANDO?'], sub: 'APERTE START', tagline: '1 MOTORISTA · 4 PASSAGEIROS · 1 CACHORRA', foot: '© 1994 PERUA SOFT · LICENCIADO PRA FAMÍLIA' },
@@ -721,9 +723,11 @@ export async function launchStory(storyId, ctx) {
     ...ctx,
     entryLogPlayed,
     registerCleanup: (fn) => { let ran = false; activeCleanup = () => { if (ran) return; ran = true; fn(); }; },
-    returnToCave: (...args) => { activeCleanup = null; delete document.body.dataset.storyCur; ctx.returnToCave(...args); },
+    returnToCave: (...args) => { try { activeCleanup?.(); } catch {} activeCleanup = null; stopBgm(0.4); delete document.body.dataset.storyCur; ctx.returnToCave(...args); },
     finishStory: async () => {
+      try { activeCleanup?.(); } catch {}
       activeCleanup = null;
+      stopBgm(0.4);
       delete document.body.dataset.storyCur;
       const res = await ctx.apiPost('/api/cave/complete-story', { storyId: String(storyId) });
       const updatedCave = res?.caveState || ctx.caveState;

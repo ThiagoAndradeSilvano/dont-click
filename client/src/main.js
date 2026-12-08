@@ -5,6 +5,7 @@ import { renderSantuarioScreen, stopSantuario } from './santuario/santuario.js';
 import { renderArquivoScreen, stopArquivo } from './arquivo/arquivo.js';
 import { initRiddleGate } from './riddleGate.js';
 import { openHintModal, openUselessClickerHintModal } from './hintWidget.js';
+import { playBgm, stopBgm, duckBgm } from './soundtracks.js';
 import {
   mountClutter,
   syncClutter,
@@ -411,6 +412,7 @@ function stopOperatorVoice() {
     activeVoiceAudio = null;
   }
   isVoiceSpeakingNow = false;
+  duckBgm(false);
 }
 
 function playMicClick() {
@@ -460,16 +462,19 @@ function playOperatorVoiceClip(voiceUrl, { onBlocked = null } = {}) {
 
     playMicClick();
     isVoiceSpeakingNow = true;
+    duckBgm(true);
 
     audio.addEventListener('ended', () => {
       if (activeVoiceAudio === audio) {
         isVoiceSpeakingNow = false;
         activeVoiceAudio = null;
+        duckBgm(false);
       }
     });
 
     audio.play().catch(() => {
       isVoiceSpeakingNow = false;
+      duckBgm(false);
       if (onBlocked) onBlocked(audio);
     });
 
@@ -1060,6 +1065,7 @@ function computeClickerTabTitle(state) {
 }
 
 function clearTimers() {
+  stopBgm(0.45);
   if (fakeProgressTimer) { clearInterval(fakeProgressTimer); fakeProgressTimer = null; }
   if (passiveTickTimer) { clearInterval(passiveTickTimer); passiveTickTimer = null; }
   if (achievementTimer) { clearInterval(achievementTimer); achievementTimer = null; }
@@ -3534,6 +3540,8 @@ function renderSubsolo2DScreen(initialState = null) {
     openHintModal({ target: 'subsolo', apiPost, setOperatorRemark, theme: 'terminal' });
   });
 
+  playBgm('subsolo', { fadeInSec: 1.6 });
+
   setOperatorRemark(
     'COF COF COF... caralho que fumaceira... fica quieto aí no porão enquanto eu tento salvar essa merda aqui em cima!',
     { delayBefore: 400, key: true }
@@ -5145,10 +5153,12 @@ function renderCaveChapterScreen(savedCave = null, { justFell = false, justEarne
       // A música de fada acaba (ou o jogador pula), um segundo de silêncio... e ele explode.
       await sleep(650);
       playCaveIntroReaction();
+      playBgm('cave', { fadeInSec: 2.6 });
       await syncCave('intro_done');
       resetIdleChillTimer();
     })();
   } else {
+    playBgm('cave', { fadeInSec: 1.8 });
     if (remark) {
       setOperatorRemark(remark, { delayBefore: 250, priority: 'urgent' });
     }

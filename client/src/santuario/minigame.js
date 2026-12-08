@@ -2,11 +2,15 @@
 // perdeu → tenta de novo (não tem pular: tem que vencer), venceu → avisa o santuário.
 // Cada jogo é um módulo em ./games/<id>.js com: export default function start({ mount, win, lose, sfx }) → dispose()
 import { SFX } from './sfx.js';
+import { playBgm, stopBgm } from '../soundtracks.js';
+
+const ARCADE_GAMES = new Set(['tenis', 'naves', 'labirinto', 'blocos', 'luta', 'garra']);
 
 // os jogos vão entrando aqui conforme ficam prontos (etapas 2 a 7 do plano)
 const GAMES = import.meta.glob('./games/*.js');
 
 export function openMinigame({ host, gameId, title, subtitle, attempts = 0, onAttempt, onWin, onClose }) {
+  playBgm(ARCADE_GAMES.has(gameId) ? 'santuario_arcade' : 'santuario_kids', { fadeInSec: 0.9 });
   const ov = document.createElement('div');
   ov.className = 'sn-battle';
   ov.innerHTML = `
@@ -27,6 +31,7 @@ export function openMinigame({ host, gameId, title, subtitle, attempts = 0, onAt
   const close = () => {
     if (closed) return;
     closed = true;
+    stopBgm(0.5);
     try { dispose?.(); } catch {}
     ov.classList.remove('on');
     setTimeout(() => ov.remove(), 350);
@@ -66,6 +71,7 @@ export function openMinigame({ host, gameId, title, subtitle, attempts = 0, onAt
   }
   async function win() {
     if (closed) return;
+    stopBgm(0.6);
     try { dispose?.(); } catch {}
     dispose = null;
     stage.innerHTML = '<div class="sn-battle-msg"><div class="sn-battle-big win">VENCEU</div></div>';

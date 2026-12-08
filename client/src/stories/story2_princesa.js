@@ -6,6 +6,8 @@
 // e Enigma Multi-Camadas "Don't Believe His Lies" (Negativo Escuro + Bloco de Notas + URL `/1697` -> `/talia`).
 // ============================================================================
 
+import { playBgm, stopBgm } from '../soundtracks.js';
+
 export function runStory2Princesa({
   app,
   setOperatorRemark,
@@ -16,10 +18,12 @@ export function runStory2Princesa({
   returnToCave,
   caveState,
   entryLogPlayed = false,
+  registerCleanup,
 }) {
   document.body.className = 'story-mode-2';
   document.title = 'naoclique // livro II';
   if (resetIdleChillTimer) resetIdleChillTimer();
+  playBgm('story2', { fadeInSec: 1.6 });
 
   let isAlive = true;
   let scrollSeq = 0;
@@ -27,6 +31,12 @@ export function runStory2Princesa({
 
   // ---- ÁUDIO SINTÉTICO PRÓPRIO DO TEATRO DE PAPELÃO ----
   let s2Audio = null;
+  registerCleanup?.(() => {
+    isAlive = false;
+    if (bubbleTimer) clearTimeout(bubbleTimer);
+    stopBgm(0.4);
+    try { s2Audio?.close(); } catch {}
+  });
   function getAudio() {
     try {
       if (!s2Audio) {

@@ -7,6 +7,7 @@
 // ============================================================================
 import './arquivo.css';
 import { openHintModal } from '../hintWidget.js';
+import { playBgm, stopBgm, duckBgm } from '../soundtracks.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -66,6 +67,7 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark }) {
       try { a.pause(); a.src = ''; } catch {}
     });
     activeAudios.clear();
+    duckBgm(false);
   }
 
   function playTrackedAudio(url, { onEnded = null, vol = 0.95 } = {}) {
@@ -73,11 +75,15 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark }) {
     const au = new Audio(url);
     au.volume = vol;
     activeAudios.add(au);
+    duckBgm(true);
     au.addEventListener('ended', () => {
       activeAudios.delete(au);
+      if (activeAudios.size === 0) duckBgm(false);
       onEnded?.();
     });
-    au.play().catch(() => {});
+    au.play().catch(() => {
+      if (activeAudios.size === 0) duckBgm(false);
+    });
     return au;
   }
 
@@ -158,6 +164,7 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark }) {
   }
 
   function sfxSwitchOff() {
+    stopBgm(0.12);
     const c = getAudio();
     if (!c) return;
     if (humGain) humGain.gain.setTargetAtTime(0.0001, c.currentTime, 0.04);
@@ -203,6 +210,8 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark }) {
     renderEndingScreen(A.choice, { instant: true });
     return;
   }
+
+  playBgm('arquivo', { fadeInSec: 2.6 });
 
   app.innerHTML = `
     <div class="arq-shell" id="arq-shell">
@@ -722,6 +731,7 @@ export async function renderArquivoScreen({ app, apiPost, setOperatorRemark }) {
 
   function dispose() {
     alive = false;
+    stopBgm(0.5);
     stopAllSceneAudio();
     timers.forEach(clearTimeout);
     timers.clear();
