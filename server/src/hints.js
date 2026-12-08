@@ -172,8 +172,8 @@ const HINTS_DB = {
   riddle_mil: {
     title: 'Tela Preta #04',
     hints: [
-      'Selecione a página inteira (Ctrl + A) para revelar o caminho escuro escondido abaixo da segunda linha.',
-      'Abra outra aba do site acrescentando /rascunho ao endereço (naoclique.net/rascunho ou localhost:3690/rascunho) para ler a anotação deixada lá fora.',
+      '"Eu já não queria ver": há algo escondido no escuro abaixo da frase — selecione a página inteira (Ctrl + A) para enxergar.',
+      'O "lugar mais alto" do navegador é a barra de endereço lá no topo: abra outra aba acrescentando /rascunho ao endereço do site para ler a folha guardada lá.',
       'Nos algarismos romanos (I, V, X, L, C, D...), qual é a última letra que sozinha vale mais que todas as anteriores somadas — e quantos dias ela vale?',
     ],
   },

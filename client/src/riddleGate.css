@@ -231,9 +231,9 @@
   letter-spacing: 0.2em;
   color: #2a2824;
 }
-/* texto preto no preto (enigma da luz): só aparece com brilho no máximo ou selecionando */
+/* texto preto no preto (enigma da luz): só aparece selecionando (Ctrl+A) ou estourando o brilho */
 .rg-ghost {
-  color: #060606;
+  color: #020202;
 }
 .rg-black ::selection {
   background: #e9e6df;

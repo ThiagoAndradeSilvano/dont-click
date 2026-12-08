@@ -45,7 +45,11 @@ export const RIDDLES = [
   // 4 — barra de endereço (/rascunho) + algarismos romanos: I V X L C D M -> M = mil.
   {
     id: 'mil',
-    lines: ['eu contei os dias.', 'anotei onde parei lá fora, depois da barra:', '<span class="rg-ghost">/rascunho</span>'],
+    lines: [
+      'eu contei os dias.',
+      'eu já não queria ver. anotei onde parei em um lugar mais alto...',
+      '<span class="rg-ghost">/rascunho</span>',
+    ],
     answers: ['mil', '1000', 'm', 'parei no mil', 'um mil'],
     near: {
       rascunho: 'isso é onde ficou o papel. não o que está nele.',
