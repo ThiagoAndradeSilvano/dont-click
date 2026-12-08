@@ -65,7 +65,7 @@
 
 .dc-hint-trigger.theme-black {
   position: fixed;
-  right: 18px;
+  left: 18px;
   bottom: 16px;
   z-index: 5;
   background: transparent;
