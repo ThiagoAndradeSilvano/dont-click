@@ -21,6 +21,230 @@ if (NativeAC && !NativeAC.__rgTracked) {
   if (window.webkitAudioContext) window.webkitAudioContext = TrackedAC;
 }
 
+// ---------------------------------------------------------------- trilha ambiente exclusiva da Tela Preta
+// Piano de feltro abafado + violino/corda solo distante em Lá menor (~32s por volta, bem baixa e calma).
+// Usa `NativeAC` direto pra NÃO entrar em `CONTEXTS` (continua tocando enquanto o resto do jogo está congelado)
+// e faz auto-ducking automático quando o jogador dá play num <audio> de enigma (#05, #07, #09).
+let bgMusic = null;
+const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+function startBlackMusic(root) {
+  stopBlackMusic(0.15);
+  if (!NativeAC) return;
+  let ctx;
+  try { ctx = new NativeAC(); } catch { return; }
+
+  const master = ctx.createGain();
+  const BASE_VOL = 0.13;
+  master.gain.setValueAtTime(0.0001, ctx.currentTime);
+  master.gain.linearRampToValueAtTime(BASE_VOL, ctx.currentTime + 2.8);
+  master.connect(ctx.destination);
+
+  // Reverb escuro e longo de sala vazia (3.4s, filtrado em 2100 Hz)
+  const irLen = Math.floor(ctx.sampleRate * 3.4);
+  const irBuf = ctx.createBuffer(2, irLen, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = irBuf.getChannelData(ch);
+    for (let i = 0; i < irLen; i++) {
+      const env = Math.pow(1 - i / irLen, 2.6);
+      d[i] = (Math.random() * 2 - 1) * env * 0.55;
+    }
+  }
+  const reverb = ctx.createConvolver();
+  reverb.buffer = irBuf;
+  const revFilter = ctx.createBiquadFilter();
+  revFilter.type = 'lowpass';
+  revFilter.frequency.value = 1950;
+  const wet = ctx.createGain();
+  wet.gain.value = 0.62;
+  const dry = ctx.createGain();
+  dry.gain.value = 0.58;
+  dry.connect(master);
+  reverb.connect(revFilter);
+  revFilter.connect(wet);
+  wet.connect(master);
+
+  // Nota de piano de feltro (ataque macio, harmônicos quentes e pedal sustain longo)
+  const playFeltPiano = (midi, atOffset, dur = 4.2, vel = 0.09) => {
+    const t0 = ctx.currentTime + atOffset;
+    const f = midiHz(midi);
+
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    o1.type = 'sine';
+    o2.type = 'triangle';
+    o1.frequency.setValueAtTime(f, t0);
+    o2.frequency.setValueAtTime(f * 2, t0);
+    o2.detune.setValueAtTime(2.5, t0);
+
+    const g2 = ctx.createGain();
+    g2.gain.value = 0.16;
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(Math.min(1500, f * 3.6), t0);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(260, f * 1.35), t0 + dur * 0.75);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(vel, t0 + 0.032);
+    env.gain.exponentialRampToValueAtTime(vel * 0.42, t0 + 0.65);
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+    o1.connect(lp);
+    o2.connect(g2);
+    g2.connect(lp);
+    lp.connect(env);
+    env.connect(dry);
+    env.connect(reverb);
+
+    o1.start(t0);
+    o2.start(t0);
+    o1.stop(t0 + dur + 0.06);
+    o2.stop(t0 + dur + 0.06);
+  };
+
+  // Violino / corda solo íntima com ataque lento de arco e vibrato suave
+  const playViolin = (midi, atOffset, dur = 5.4, vel = 0.046) => {
+    const t0 = ctx.currentTime + atOffset;
+    const f = midiHz(midi);
+
+    const s1 = ctx.createOscillator();
+    const s2 = ctx.createOscillator();
+    s1.type = 'sawtooth';
+    s2.type = 'sawtooth';
+    s1.frequency.setValueAtTime(f, t0);
+    s2.frequency.setValueAtTime(f, t0);
+    s1.detune.setValueAtTime(-5, t0);
+    s2.detune.setValueAtTime(5, t0);
+
+    // Vibrato natural do dedo na corda (entra gradualmente após o início da arcada)
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(4.6, t0);
+    lfoGain.gain.setValueAtTime(0.01, t0);
+    lfoGain.gain.linearRampToValueAtTime(6.5, t0 + Math.min(1.4, dur * 0.4));
+    lfo.connect(lfoGain);
+    lfoGain.connect(s1.detune);
+    lfoGain.connect(s2.detune);
+
+    const bodyRes = ctx.createBiquadFilter();
+    bodyRes.type = 'peaking';
+    bodyRes.frequency.value = 460;
+    bodyRes.Q.value = 1.4;
+    bodyRes.gain.value = 3.5;
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(620, t0);
+    lp.frequency.linearRampToValueAtTime(1080, t0 + dur * 0.45);
+    lp.frequency.linearRampToValueAtTime(580, t0 + dur);
+
+    const env = ctx.createGain();
+    const atk = Math.min(1.45, dur * 0.34);
+    const rel = Math.min(1.7, dur * 0.36);
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(vel, t0 + atk);
+    env.gain.setValueAtTime(vel * 0.92, t0 + Math.max(atk, dur - rel));
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+    s1.connect(bodyRes);
+    s2.connect(bodyRes);
+    bodyRes.connect(lp);
+    lp.connect(env);
+    env.connect(dry);
+    env.connect(reverb);
+
+    lfo.start(t0);
+    s1.start(t0);
+    s2.start(t0);
+    lfo.stop(t0 + dur + 0.08);
+    s1.stop(t0 + dur + 0.08);
+    s2.stop(t0 + dur + 0.08);
+  };
+
+  // Ciclo lento de 32s: Am9 -> Fmaj7 -> Dm9 -> E7sus4/E (muito ar e silêncio entre as frases)
+  const LOOP_SEC = 32;
+  const scheduleBar = () => {
+    if (!bgMusic || bgMusic.ctx !== ctx) return;
+    // 1. Am9 (0s..8s)
+    playFeltPiano(45, 0.0, 6.2, 0.085); // A2
+    playFeltPiano(52, 0.9, 5.4, 0.070); // E3
+    playFeltPiano(59, 1.8, 4.8, 0.064); // B3
+    playFeltPiano(60, 2.9, 4.5, 0.072); // C4
+    playFeltPiano(64, 4.4, 4.0, 0.058); // E4
+    playViolin(76, 1.4, 3.6, 0.036);    // E5 suave
+    playViolin(72, 4.7, 3.3, 0.034);    // C5
+
+    // 2. Fmaj7 (8s..16s)
+    playFeltPiano(41, 8.0, 6.2, 0.082); // F2
+    playFeltPiano(48, 8.9, 5.2, 0.068); // C3
+    playFeltPiano(57, 9.8, 4.8, 0.065); // A3
+    playFeltPiano(64, 11.2, 4.4, 0.068); // E4
+    playFeltPiano(60, 13.4, 3.4, 0.054); // C4
+    playViolin(69, 9.5, 3.5, 0.036);    // A4
+    playViolin(71, 12.8, 3.2, 0.031);   // B4
+
+    // 3. Dm9 (16s..24s)
+    playFeltPiano(38, 16.0, 6.2, 0.082); // D2
+    playFeltPiano(45, 16.9, 5.2, 0.068); // A2
+    playFeltPiano(53, 17.8, 4.8, 0.064); // F3
+    playFeltPiano(64, 19.1, 4.2, 0.066); // E4
+    playFeltPiano(62, 21.0, 3.6, 0.058); // D4
+    playViolin(65, 17.4, 3.6, 0.035);    // F4
+    playViolin(64, 20.8, 3.2, 0.032);    // E4
+
+    // 4. Esus4 -> E suave + respiro antes de recomeçar (24s..32s)
+    playFeltPiano(40, 24.0, 6.4, 0.080); // E2
+    playFeltPiano(47, 24.9, 5.4, 0.065); // B2
+    playFeltPiano(57, 25.9, 2.8, 0.060); // A3
+    playFeltPiano(56, 28.1, 3.8, 0.056); // G#3
+    playViolin(69, 25.2, 2.7, 0.032);    // A4
+    playViolin(68, 27.8, 3.4, 0.029);    // G#4
+  };
+
+  const unlock = () => {
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  };
+  ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, unlock, { capture: true }));
+
+  // Auto-ducking: se o enigma tiver um player <audio>, abaixa a música enquanto o jogador escuta a pista
+  const setDucked = (ducked) => {
+    if (!bgMusic || bgMusic.ctx !== ctx) return;
+    const now = ctx.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+    master.gain.linearRampToValueAtTime(ducked ? 0.008 : BASE_VOL, now + (ducked ? 0.35 : 1.4));
+  };
+  root?.querySelectorAll('audio.rg-audio').forEach((aud) => {
+    aud.addEventListener('play', () => setDucked(true));
+    aud.addEventListener('pause', () => setDucked(false));
+    aud.addEventListener('ended', () => setDucked(false));
+  });
+
+  bgMusic = { ctx, master, timer: null, unlock };
+  scheduleBar();
+  bgMusic.timer = setInterval(scheduleBar, LOOP_SEC * 1000);
+}
+
+function stopBlackMusic(fadeSec = 1.1) {
+  if (!bgMusic) return;
+  const m = bgMusic;
+  bgMusic = null;
+  if (m.timer) clearInterval(m.timer);
+  ['pointerdown', 'keydown'].forEach((ev) => window.removeEventListener(ev, m.unlock, { capture: true }));
+  try {
+    const now = m.ctx.currentTime;
+    m.master.gain.cancelScheduledValues(now);
+    m.master.gain.setValueAtTime(Math.max(0.0001, m.master.gain.value), now);
+    m.master.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.08, fadeSec));
+    setTimeout(() => { try { m.ctx.close(); } catch {} }, Math.ceil(fadeSec * 1000) + 120);
+  } catch {
+    try { m.ctx.close(); } catch {}
+  }
+}
+
 let api = null;
 let isSafeFn = () => true;
 let state = null; // { serverNow, nextAt, pending, ... }
@@ -85,6 +309,7 @@ function freeze() {
   window.dispatchEvent(new CustomEvent('naoclique:gate', { detail: { open: true } }));
 }
 function unfreeze() {
+  stopBlackMusic(0.9);
   if (!frozen) return;
   const f = frozen; frozen = null;
   ['keydown', 'keyup', 'keypress'].forEach((k) => window.removeEventListener(k, f.block, true));
@@ -174,6 +399,7 @@ function showBlack(p) {
       <button type="button" class="dc-hint-trigger theme-black" id="rg-hint-btn" title="Dicas">? dica</button>
     </div>`;
   startFx(p.fx, root.querySelector('.rg-black'));
+  startBlackMusic(root);
   root.querySelector('#rg-hint-btn')?.addEventListener('click', () => {
     openHintModal({ target: `riddle_${p.id}`, apiPost: api, theme: 'black', host: root });
   });
@@ -260,6 +486,7 @@ function stopFx() { fxStop?.(); fxStop = null; }
 // ---------------------------------------------------------------- 3) acertou: a tela acende de volta
 function solved(root, after) {
   stopFx();
+  stopBlackMusic(1.8);
   const black = root.querySelector('.rg-black');
   black.classList.add('rg-right');
   const finish = () => {
