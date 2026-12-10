@@ -58,30 +58,32 @@ export const RIDDLES = [
       9: 'com letra. não com número.', nove: 'com letra. não com número.',
     },
   },
-  // 5 — o jogador pega o PRÓPRIO CELULAR na vida real e liga para (11) 90000-1309 (bloco 90xxx inválido na Anatel:
-  //     nunca pertence a ninguém e cai direto na gravação real da operadora: "...verifique o número e digite/tente novamente").
+  // 5 — o número de celular antigo dele (do log/Lúcio) lá fora. O jogador pega o próprio celular na vida real e liga
+  //     para (11) 90000-1309 (bloco 90xxx inválido na Anatel -> gravação real da operadora: "...e digite/tente novamente").
   {
     id: 'voz',
     lines: [
       'parei no mil.',
-      'daqui de dentro a linha não completa mais.',
-      'liga pra ela aí de fora e faz o que a voz mandar no final:',
+      'este era o número dele lá fora:',
       '<span class="rg-mono">(11) 90000-1309</span>',
+      'tenta ligar pra ele.',
     ],
     answers: ['novamente'],
     near: {
-      '11900001309': 'não é pra escrever o número aqui. é pra ligar pra ele aí fora.',
-      '011900001309': 'não é pra escrever o número aqui. é pra ligar pra ele aí fora.',
-      '900001309': 'não é pra escrever o número aqui. é pra ligar pra ele aí fora.',
-      '1309': 'esse era o dia. liga pro número inteiro aí de fora e ouve até o fim.',
-      digitenovamente: 'só a última palavra que ela disse.',
-      tentenovamente: 'só a última palavra que ela disse.',
-      disquenovamente: 'só a última palavra que ela disse.',
-      liguenovamente: 'só a última palavra que ela disse.',
+      '11900001309': 'não é pra digitar o número dele aqui. pega o seu telefone e liga pra ele.',
+      '011900001309': 'não é pra digitar o número dele aqui. pega o seu telefone e liga pra ele.',
+      '900001309': 'não é pra digitar o número dele aqui. pega o seu telefone e liga pra ele.',
+      naoexiste: 'isso é o começo do que disseram na linha. ouve até a última palavra.',
+      estenumeronaoexiste: 'isso é o começo. o que mandaram você fazer no final?',
+      onumerochamadonaoexiste: 'isso é o começo. o que mandaram você fazer no final?',
+      digitenovamente: 'só a última palavra.',
+      tentenovamente: 'só a última palavra.',
+      disquenovamente: 'só a última palavra.',
+      liguenovamente: 'só a última palavra.',
       tryagain: 'em português — a última palavra antes do inglês.',
       again: 'em português — a última palavra antes do inglês.',
-      denovo: 'com a palavra exata que a gravação usou.',
-      outravez: 'com a palavra exata que a gravação usou.',
+      denovo: 'com a palavra exata da gravação.',
+      outravez: 'com a palavra exata da gravação.',
     },
   },
   // 6 — horário Unix: 1189695600 = 13/09/2007 (15h em UTC, 12h em Brasília: dá 13 nos dois).
@@ -90,7 +92,7 @@ export const RIDDLES = [
     id: 'treze',
     lines: [
       'tentei novamente.',
-      'ninguém atendeu — e quem ficou aqui não lembra deste dia:',
+      'ele desligou tudo neste dia:',
       '<span class="rg-mono">1189695600</span>',
     ],
     answers: ['13 de setembro', 'treze de setembro', '13/09', '13/09/2007', '13/09/07', '2007-09-13', '13 de setembro de 2007', 'treze de setembro de 2007'],

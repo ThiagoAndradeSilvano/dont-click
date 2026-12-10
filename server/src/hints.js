@@ -180,9 +180,9 @@ const HINTS_DB = {
   riddle_voz: {
     title: 'Tela Preta #05',
     hints: [
-      'Não há nenhum áudio na página porque a chamada precisa ser feita "aí de fora": pegue o seu próprio celular na vida real e ligue para (11) 90000-1309.',
-      'Como o número não existe, a gravação automática da sua operadora vai atender. Ouça a frase dela em português até a última palavra e leve a instrução final ao pé da letra.',
-      'A gravação da operadora sempre encerra dizendo "verifique o número... e digite/tente ______". Escreva exatamente essa última palavra.',
+      'Esse era o celular dele fora do servidor: pegue o seu próprio celular na vida real e disque (11) 90000-1309.',
+      'Depois de tanto tempo trancado aqui dentro, o número dele não existe mais — ouça a gravação automática da sua operadora até o fim e leve a instrução final ao pé da letra.',
+      'A operadora sempre encerra dizendo "verifique o número... e digite/tente ______". Escreva apenas essa última palavra.',
     ],
   },
   riddle_treze: {
