@@ -99,6 +99,12 @@
   letter-spacing: 0.18em;
   opacity: 0.6;
 }
+.rg-line .rg-mono {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.82em;
+  letter-spacing: 0.06em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
 @keyframes rgIn {
   from { opacity: 0; filter: blur(6px); }
   to { opacity: 1; filter: none; }

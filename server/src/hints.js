@@ -180,9 +180,9 @@ const HINTS_DB = {
   riddle_voz: {
     title: 'Tela Preta #05',
     hints: [
-      'Baixe o arquivo de áudio e repare no nome dele: ninguém adivinha bipes DTMF de ouvido — passe o arquivo .wav em qualquer "DTMF decoder online" no Google para extrair os números discados.',
-      'Os números extraídos vêm agrupados repetindo a mesma tecla (estilo SMS em celular tijolão antigo / multi-tap: 2=ABC, 3=DEF, 4=GHI, 5=JKL, 6=MNO, 7=PQRS, 8=TUV, 9=WXYZ, 0=espaço).',
-      'O decodificador DTMF revela 6 · 444 · 66 · 44 · 2 · 0 · 888 · 666 · 9999 — duas palavras que completam "ele atendeu com a _____ ___".',
+      'Não tente consertar nem discar o número de telefone da tela — apenas ouça a gravação da operadora até a última palavra.',
+      'Leve a instrução final da moça da linha completamente ao pé da letra.',
+      'Ela encerra dizendo "...e digite ______". Digite literalmente essa última palavra.',
     ],
   },
   riddle_treze: {

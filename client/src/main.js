@@ -5698,7 +5698,7 @@ const DEV_SECTIONS = [
           ['rg_id_ninguem', '#02 Morse (ninguém)'],
           ['rg_id_dias', '#03 Aba (eu contei os dias)'],
           ['rg_id_mil', '#04 URL /rascunho (mil)'],
-          ['rg_id_voz', '#05 DTMF (minha voz)'],
+          ['rg_id_voz', '#05 Ligação (novamente)'],
           ['rg_id_treze', '#06 Unix (13 de setembro)'],
           ['rg_id_parede', '#07 Parede (trancado)'],
           ['rg_id_quimica', '#08 Química (não conta)'],

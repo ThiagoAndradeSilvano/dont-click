@@ -58,25 +58,38 @@ export const RIDDLES = [
       9: 'com letra. não com número.', nove: 'com letra. não com número.',
     },
   },
-  // 5 — tons de telefone (DTMF). Cada tecla apertada várias vezes, como em celular antigo:
-  //     6 · 444 · 66 · 44 · 2 · 0 · 888 · 666 · 9999 = m i n h a _ v o z
+  // 5 — ligação para número inexistente/desativado -> central da operadora manda "...e digite novamente" -> resposta: novamente
   {
     id: 'voz',
-    lines: ['parei no mil.', 'depois disso o telefone tocou.', 'ele atendeu com a _____ ___.'],
-    assets: [{ type: 'audio', src: '/riddles/dtmf_sms_tijolao.wav', download: 'dtmf_sms_tijolao.wav' }],
-    answers: ['minha voz', 'a minha voz', 'com a minha voz'],
+    lines: [
+      'parei no mil.',
+      'ainda disco <span class="rg-mono">(011) 3327-1399</span> no escuro.',
+      'a voz da linha sempre termina me mandando fazer a mesma coisa.',
+    ],
+    assets: [{ type: 'audio', src: '/riddles/ouca_ate_o_fim.wav', download: 'ouca_ate_o_fim.wav' }],
+    answers: ['novamente'],
     near: {
-      '64446644208886669999': 'isso são teclas. eu não falo em teclas.',
-      '6464208869': 'isso são teclas. eu não falo em teclas.',
-      voz: 'de quem?',
-      'sua voz': 'não. a minha.',
+      '01133271399': 'esse número não existe mais. faz o que ela mandou no final.',
+      '1133271399': 'esse número não existe mais. faz o que ela mandou no final.',
+      '33271399': 'esse número não existe mais. faz o que ela mandou no final.',
+      '01133271309': 'ninguém atende esse também. ouve o final da gravação.',
+      '33271309': 'ninguém atende esse também. ouve o final da gravação.',
+      '1309': 'ninguém atende esse também. ouve o final da gravação.',
+      digitenovamente: 'sem o verbo. só o que ela mandou digitar.',
+      tentenovamente: 'ouve de novo a última frase dela.',
+      denovo: 'com a palavra exata que ela usou.',
+      outravez: 'com a palavra exata que ela usou.',
     },
   },
   // 6 — horário Unix: 1189695600 = 13/09/2007 (15h em UTC, 12h em Brasília: dá 13 nos dois).
   //     Prepara o "13/09" do Arquivo (a gravação e a foto depois do bolo).
   {
     id: 'treze',
-    lines: ['ele tem a minha voz.', 'mas não lembra deste dia:', '1189695600'],
+    lines: [
+      'tentei novamente.',
+      'ninguém atendeu — e quem ficou aqui não lembra deste dia:',
+      '<span class="rg-mono">1189695600</span>',
+    ],
     answers: ['13 de setembro', 'treze de setembro', '13/09', '13/09/2007', '13/09/07', '2007-09-13', '13 de setembro de 2007', 'treze de setembro de 2007'],
     near: {
       2007: 'o ano não importa. o dia importa.',
