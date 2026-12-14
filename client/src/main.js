@@ -3,7 +3,7 @@ import { BOOKS_META, openBookReaderModal, openFinalShelfModal, launchStory, stop
 import { createTroteScope, TROTE_RUNNERS } from './trote.js';
 import { renderSantuarioScreen, stopSantuario } from './santuario/santuario.js';
 import { renderArquivoScreen, stopArquivo } from './arquivo/arquivo.js';
-import { initRiddleGate } from './riddleGate.js';
+import { initRiddleGate, syncRiddleGate } from './riddleGate.js';
 import { openHintModal, openUselessClickerHintModal } from './hintWidget.js';
 import { playBgm, stopBgm, duckBgm } from './soundtracks.js';
 import {
@@ -5718,8 +5718,9 @@ const DEV_SECTIONS = [
           ['rg_id_chiado', '#09 Espectrograma (lembro)'],
           ['rg_id_olho', '#10 Olho Mágico (era minha)'],
           ['rg_id_fresta', '#11 Braile (você abriu)'],
-          ['rg_soon', '⏱️ Cair próxima em 8s'],
-          ['rg_clear', '✕ Fechar tela preta ativa'],
+          ['rg_disk', '💾 Aparecer disquete agora'],
+          ['rg_soon', '⏱️ Disquete aparece em 5s'],
+          ['rg_clear', '✕ Limpar disquete / tela preta'],
           ['rg_reset', '↺ Zerar progresso das 11'],
         ],
       },
@@ -5983,6 +5984,21 @@ function mountDevTestPanel() {
   async function runDevAction(action) {
     if (!action) return;
     toggleMenu(false);
+
+    // Ações ao vivo do disquete / Tela Preta: aparecem direto na tela atual sem reiniciar o jogo!
+    if (action === 'rg_disk' || action === 'rg_soon' || action === 'rg_clear' || action === 'rg_reset') {
+      const mode = action.slice(3);
+      const res = await apiPost('/api/_dev/action', { action: 'riddle', mode });
+      const eligibleHere = ['awakened_clicker', 'subsolo_2d', 'cave_2d', 'cave_escaped', 'santuario'].includes(currentStage)
+        && window.location.pathname === '/';
+      if (eligibleHere && res?.riddle) {
+        syncRiddleGate(res.riddle);
+      } else {
+        window.location.href = '/';
+      }
+      return;
+    }
+
     stopActiveStory();
     stopSantuario();
     stopArquivo();
@@ -6154,7 +6170,7 @@ async function init() {
     renderInitialButtonScreen(data.buttonLabel || 'Não clique');
   }
 
-  // a tela preta: a cada 37 min de relógio desde a 1ª visita cai um enigma (só num momento seguro)
+  // os disquetes de memória + tela preta: entre 20 e 30 min aleatórios de jogo ativo aparece um disquete bugado na tela
   initRiddleGate({ apiPost, riddle: data.riddle, isSafe: isRiddleSafe });
 
   // fechou o site e voltou: o `log` comenta quanto tempo ficou fora e onde tinha parado (o servidor escolhe)
@@ -6163,9 +6179,12 @@ async function init() {
       if (isLogPresentOnScreen()) setOperatorRemark(data.returnRemark, { priority: 'action', key: true, delayBefore: 200 });
     }, 1800);
   }
-  // sinal de vida a cada minuto com a aba visível (pra volta do jogador medir certo)
-  setInterval(() => {
-    if (document.visibilityState === 'visible') apiPost('/api/ping');
+  // sinal de vida a cada minuto com a aba visível (pra volta do jogador medir certo e sincronizar o relógio dos disquetes)
+  setInterval(async () => {
+    if (document.visibilityState === 'visible') {
+      const p = await apiPost('/api/ping');
+      if (p?.riddle) syncRiddleGate(p.riddle, { initial: true });
+    }
   }, 60000);
 }
 

@@ -1536,9 +1536,9 @@ registerHintRoutes(app, { resolvePlayer, saveDb });
 // não confundir "ficou 10 min pensando na placa e deu F5" com "fechou o site e voltou".
 app.post('/api/ping', (req, res) => {
   const { db, player } = resolvePlayer(req, res, req.body);
-  tickRiddleClock(player);
+  const riddle = riddleClient(player);
   saveDb(db);
-  res.json({ ok: true });
+  res.json({ ok: true, riddle });
 });
 
 // ============================================================================
@@ -2184,10 +2184,11 @@ if (process.env.NODE_ENV !== 'production') {
       player.subsoloSolved = true;
       devSetArquivo(player, req.body?.mode || 'start');
     } else if (action === 'riddle') {
-      // DEV: enigma da tela preta (id = um específico; mode = 'soon' | 'clear' | 'reset')
+      // DEV: disquete & enigma da tela preta (id = um específico; mode = 'disk' | 'soon' | 'clear' | 'reset')
       devRiddle(player, { id: req.body?.id, mode: req.body?.mode });
+      const riddle = riddleClient(player);
       saveDb(db);
-      return res.json({ ok: true, stage: player.stage });
+      return res.json({ ok: true, stage: player.stage, riddle });
     } else if (action === 'sim_return') {
       // finge que o jogador sumiu por X ms (a próxima /api/session vê a ausência)
       const ms = Math.max(0, Number(req.body?.awayMs) || 0);

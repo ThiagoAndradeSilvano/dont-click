@@ -1,4 +1,155 @@
-/* ===================================================================== A TELA PRETA (riddleGate.js) */
+/* ===================================================================== O DISQUETE BUGADO & A TELA PRETA (riddleGate.js) */
+
+/* Disquete de memória preso na tela como um bug de vídeo */
+.rg-disk {
+  position: fixed;
+  left: clamp(54px, var(--dx, 76vw), calc(100vw - 54px));
+  top: clamp(58px, var(--dy, 66dvh), calc(100dvh - 58px));
+  width: clamp(68px, 7.8vmin, 96px);
+  height: clamp(68px, 7.8vmin, 96px);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  z-index: 2147482500;
+  cursor: pointer;
+  transform: translate(-50%, -50%) rotate(var(--drot, -4deg));
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.rg-disk.is-hidden-stage {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.rg-disk-spawn {
+  animation: rgDiskSnapIn 0.36s steps(4, end) forwards;
+}
+@keyframes rgDiskSnapIn {
+  0% { opacity: 0; transform: translate(calc(-50% - 14px), -50%) scaleX(1.35) scaleY(0.55) rotate(var(--drot, -4deg)); filter: brightness(2.2) contrast(1.8); }
+  35% { opacity: 1; transform: translate(calc(-50% + 9px), calc(-50% - 3px)) scaleX(0.88) scaleY(1.12) rotate(var(--drot, -4deg)); }
+  70% { opacity: 0.45; transform: translate(calc(-50% - 4px), calc(-50% + 2px)) rotate(var(--drot, -4deg)); }
+  100% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--drot, -4deg)); filter: none; }
+}
+
+/* Tremor contínuo nervoso de sprite travado na tela */
+.rg-disk-tremor {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: rgDiskTremor 0.22s steps(3, end) infinite;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.62));
+}
+@keyframes rgDiskTremor {
+  0%   { transform: translate(0px, 0px); }
+  33%  { transform: translate(-0.8px, 0.6px); }
+  66%  { transform: translate(0.9px, -0.5px); }
+  100% { transform: translate(-0.4px, -0.6px); }
+}
+.rg-disk:hover .rg-disk-tremor,
+.rg-disk:focus-visible .rg-disk-tremor {
+  animation-duration: 0.11s;
+  filter: drop-shadow(0 0 12px rgba(255, 240, 200, 0.28)) drop-shadow(0 6px 16px rgba(0, 0, 0, 0.78));
+}
+
+.rg-disk img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* Fantasmas cromáticos (vermelho/ciano) + fatia horizontal corrompida */
+.rg-disk-ghost {
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+.rg-disk-r {
+  filter: sepia(1) saturate(7) hue-rotate(-38deg) brightness(1.1);
+}
+.rg-disk-c {
+  filter: sepia(1) saturate(6) hue-rotate(140deg) brightness(1.15);
+}
+.rg-disk-slice {
+  opacity: 0;
+  clip-path: inset(var(--s-top, 28%) 0 var(--s-bot, 48%) 0);
+}
+.rg-disk-scan {
+  position: absolute;
+  inset: 6%;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 3px,
+    rgba(255, 255, 255, 0.22) 4px
+  );
+  mix-blend-mode: overlay;
+}
+
+/* No hover já vaza uma leve aberração cromática nas bordas */
+.rg-disk:hover .rg-disk-r {
+  opacity: 0.42;
+  transform: translate(-2px, 0);
+}
+.rg-disk:hover .rg-disk-c {
+  opacity: 0.42;
+  transform: translate(2px, 0);
+}
+
+/* Surto ativo de glitch (disparado em intervalos irregulares pelo JS) */
+.rg-disk.is-glitching {
+  transform: translate(calc(-50% + var(--gx, 3px)), calc(-50% + var(--gy, -1px))) rotate(var(--drot, -4deg));
+}
+.rg-disk.is-glitching .rg-disk-r {
+  opacity: 0.78;
+  transform: translate(-4.5px, 1px);
+}
+.rg-disk.is-glitching .rg-disk-c {
+  opacity: 0.78;
+  transform: translate(4.5px, -1px);
+}
+.rg-disk.is-glitching .rg-disk-slice {
+  opacity: 1;
+  transform: translateX(var(--sx, 9px));
+  filter: contrast(1.45) brightness(1.2);
+}
+.rg-disk.is-glitching .rg-disk-scan {
+  opacity: 0.85;
+}
+
+/* Clique no disquete -> rasga e engole para a Tela Preta */
+.rg-disk.is-diving {
+  pointer-events: none;
+  animation: rgDiskDive 0.32s steps(4, end) forwards;
+}
+@keyframes rgDiskDive {
+  0%   { transform: translate(-50%, -50%) scale(1.06) rotate(var(--drot, -4deg)); filter: invert(1) contrast(2); }
+  45%  { transform: translate(calc(-50% + 12px), -50%) scaleX(1.7) scaleY(0.32); opacity: 0.9; }
+  80%  { transform: translate(calc(-50% - 10px), -50%) scaleX(2.4) scaleY(0.06); opacity: 0.5; }
+  100% { transform: translate(-50%, -50%) scaleX(0) scaleY(0); opacity: 0; }
+}
+
+.rg-dive-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482900;
+  pointer-events: none;
+  background: #000;
+  animation: rgDiveFlash 0.34s steps(3, end) forwards;
+}
+@keyframes rgDiveFlash {
+  0%   { opacity: 0.15; background: repeating-linear-gradient(0deg, #000 0 3px, #191919 3px 5px); }
+  35%  { opacity: 0.85; background: #050505; }
+  65%  { opacity: 0.55; background: #000; }
+  100% { opacity: 1; background: #000; }
+}
+
 .rg-root {
   position: fixed;
   inset: 0;

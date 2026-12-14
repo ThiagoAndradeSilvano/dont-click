@@ -1,12 +1,33 @@
 // ============================================================================
-// A TELA PRETA — enigmas que caem a cada 23 minutos de JOGO ATIVO (só com a aba aberta, nunca contando
-// dias/horas em que o site ficou fechado!), e APENAS depois do Despertar (quando o jogador já invadiu
-// o servidor do `log`, nunca na Página 1 / Trote / Clicker Mudo nem dentro do Arquivo Final).
-// Quando chega a hora num momento seguro, a página "cai" com erro de navegador e recarrega na tela preta.
+// OS DISQUETES DE MEMÓRIA & A TELA PRETA
+// - De tempos em tempos (intervalo aleatório entre 20 e 30 minutos de jogo ativo com a aba aberta,
+//   e APENAS após o Despertar, fora do Arquivo Final), um disquete preto aparece preso na tela como
+//   um bug tremendo e dando pequenos glitches — um fragmento da memória dele tentando vir à tona.
+// - O jogo NÃO corta do nada para a tela preta: ela só abre quando o jogador CLICA no disquete!
 // ============================================================================
 import { RIDDLES } from './riddlesData.js';
 
-export const RIDDLE_PERIOD_MS = 23 * 60 * 1000;
+export const RIDDLE_MIN_MS = 20 * 60 * 1000;
+export const RIDDLE_MAX_MS = 30 * 60 * 1000;
+export const RIDDLE_PERIOD_MS = 25 * 60 * 1000; // média de referência
+
+function randomIntervalMs() {
+  return Math.floor(RIDDLE_MIN_MS + Math.random() * (RIDDLE_MAX_MS - RIDDLE_MIN_MS + 1));
+}
+
+// Sorteia uma posição na tela onde o disquete fica "preso" como bug, evitando cantos críticos
+// (canto superior esquerdo do feed [log], canto superior direito do botão DEV e bordas extremas).
+function randomDiskPos() {
+  for (let tries = 0; tries < 16; tries++) {
+    const x = Math.round(12 + Math.random() * 72); // 12% .. 84%
+    const y = Math.round(16 + Math.random() * 64); // 16% .. 80%
+    if (x < 48 && y < 24) continue; // preserva feed [log]
+    if (x > 72 && y < 26) continue; // preserva botão DEV
+    const rot = Math.round((Math.random() * 16 - 8) * 10) / 10;
+    return { x, y, rot };
+  }
+  return { x: 76, y: 66, rot: -4.5 };
+}
 
 const ELIGIBLE_STAGES = new Set([
   'awakened_clicker',
@@ -28,10 +49,16 @@ function stateOf(player) {
   const r = player.riddles;
   if (typeof r.activeMs !== 'number' || !Number.isFinite(r.activeMs) || r.activeMs < 0) r.activeMs = 0;
   if (typeof r.lastTickAt !== 'number') r.lastTickAt = Date.now();
-  if (!Number.isInteger(r.lastMark) || r.lastMark < 0) r.lastMark = 0;
   if (!Array.isArray(r.solved)) r.solved = [];
   if (!r.wrong || typeof r.wrong !== 'object') r.wrong = {};
   if (r.pending && !RIDDLES.find((x) => x.id === r.pending)) r.pending = null;
+  if (r.disk && (!RIDDLES.find((x) => x.id === r.disk) || r.solved.includes(r.disk))) {
+    r.disk = null;
+    r.diskPos = null;
+  }
+  if (typeof r.nextDueActiveMs !== 'number' || !Number.isFinite(r.nextDueActiveMs) || r.nextDueActiveMs <= 0) {
+    r.nextDueActiveMs = r.activeMs + randomIntervalMs();
+  }
   return r;
 }
 
@@ -40,14 +67,21 @@ export function tickRiddleClock(player, now = Date.now()) {
   const r = stateOf(player);
   const delta = now - (r.lastTickAt || now);
   r.lastTickAt = now;
-  if (ELIGIBLE_STAGES.has(player.stage) && !r.pending && delta > 0 && delta <= 120000) {
+  if (ELIGIBLE_STAGES.has(player.stage) && !r.pending && !r.disk && delta > 0 && delta <= 120000) {
     r.activeMs += delta;
   }
-  // Se ficou um `pending` velho de uma sessão antiga (> 15 min atrás) e não foi aberto pelo DEV agora, solta
-  // para o jogador nunca abrir o site horas/dias depois e dar de cara direto com a tela preta sem contexto!
+  // Se o jogador fechou o site no meio de uma Tela Preta e voltou muito tempo depois (> 15 min),
+  // devolve o enigma para a forma de disquete preso na tela em vez de jogar direto na tela preta ao abrir!
   if (r.pending && !r.devOpened && r.pendingAt) {
     const age = now - new Date(r.pendingAt).getTime();
-    if (age > 15 * 60 * 1000 || !ELIGIBLE_STAGES.has(player.stage)) {
+    if (age > 15 * 60 * 1000) {
+      if (ELIGIBLE_STAGES.has(player.stage)) {
+        r.disk = r.pending;
+        if (!r.diskPos) r.diskPos = randomDiskPos();
+      }
+      r.pending = null;
+      r.pendingAt = null;
+    } else if (!ELIGIBLE_STAGES.has(player.stage)) {
       r.pending = null;
       r.pendingAt = null;
     }
@@ -73,21 +107,32 @@ function publicRiddle(x, r) {
   };
 }
 
+function publicDisk(x, r) {
+  if (!x) return null;
+  if (!r.diskPos) r.diskPos = randomDiskPos();
+  return {
+    id: x.id,
+    n: RIDDLES.indexOf(x) + 1,
+    pos: r.diskPos,
+  };
+}
+
 export function riddleClient(player, now = Date.now()) {
   const r = tickRiddleClock(player, now);
-  const pending = r.pending ? RIDDLES.find((x) => x.id === r.pending) : null;
-  const left = nextRiddle(r);
   const eligible = ELIGIBLE_STAGES.has(player.stage);
+  const pendingObj = r.pending ? RIDDLES.find((x) => x.id === r.pending) : null;
+  const diskObj = !pendingObj && eligible && r.disk ? RIDDLES.find((x) => x.id === r.disk) : null;
+  const left = nextRiddle(r);
   let nextAt = null;
-  if (left && eligible && !pending) {
-    const targetActiveMs = (r.lastMark + 1) * RIDDLE_PERIOD_MS;
-    const remMs = Math.max(90000, targetActiveMs - r.activeMs); // no mínimo 90s após abrir a sessão!
+  if (left && eligible && !pendingObj && !diskObj) {
+    const remMs = Math.max(45000, r.nextDueActiveMs - r.activeMs);
     nextAt = r.soonAt && r.soonAt > now - 30000 ? r.soonAt : now + remMs;
   }
   return {
     serverNow: now,
     nextAt,
-    pending: publicRiddle(pending, r),
+    disk: publicDisk(diskObj, r),
+    pending: publicRiddle(pendingObj, r),
     solvedCount: r.solved.length,
     total: RIDDLES.length,
   };
@@ -102,21 +147,40 @@ export function registerRiddleRoutes(app, { resolvePlayer, saveDb }) {
     res.json({ ok: true, riddle: client });
   });
 
+  // Chamado quando o relógio de 20–30 min vence: faz o DISQUETE aparecer preso na tela (não abre a tela preta sozinho!)
   app.post('/api/riddle/trigger', (req, res) => {
     const { db, player } = resolvePlayer(req, res, req.body);
     const now = Date.now();
     const r = tickRiddleClock(player, now);
-    if (!r.pending && ELIGIBLE_STAGES.has(player.stage)) {
-      const targetActiveMs = (r.lastMark + 1) * RIDDLE_PERIOD_MS;
+    if (!r.pending && !r.disk && ELIGIBLE_STAGES.has(player.stage)) {
       const dueBySoon = r.soonAt && now >= r.soonAt;
       const x = nextRiddle(r);
-      if (x && (r.activeMs >= targetActiveMs || dueBySoon)) {
-        r.pending = x.id;
-        r.lastMark += 1;
-        r.activeMs = Math.max(r.activeMs, r.lastMark * RIDDLE_PERIOD_MS);
-        r.pendingAt = new Date(now).toISOString();
+      if (x && (r.activeMs >= r.nextDueActiveMs || dueBySoon)) {
+        r.disk = x.id;
+        r.diskPos = randomDiskPos();
+        r.diskAt = new Date(now).toISOString();
         r.soonAt = null;
         r.devOpened = false;
+      }
+    }
+    const client = riddleClient(player, now);
+    saveDb(db);
+    res.json({ ok: Boolean(r.disk || r.pending), riddle: client });
+  });
+
+  // Chamado quando o jogador CLICA no disquete bugado na tela -> entra na Tela Preta!
+  app.post('/api/riddle/enter', (req, res) => {
+    const { db, player } = resolvePlayer(req, res, req.body);
+    const now = Date.now();
+    const r = tickRiddleClock(player, now);
+    if (!r.pending) {
+      const targetId = r.disk || String(req.body?.id || '');
+      const x = RIDDLES.find((q) => q.id === targetId && !r.solved.includes(q.id));
+      if (x && (r.disk === x.id || ELIGIBLE_STAGES.has(player.stage))) {
+        r.pending = x.id;
+        r.pendingAt = new Date(now).toISOString();
+        r.disk = null;
+        r.diskPos = null;
       }
     }
     const client = riddleClient(player, now);
@@ -137,7 +201,10 @@ export function registerRiddleRoutes(app, { resolvePlayer, saveDb }) {
       if (!r.solved.includes(x.id)) r.solved.push(x.id);
       r.pending = null;
       r.pendingAt = null;
+      r.disk = null;
+      r.diskPos = null;
       r.devOpened = false;
+      r.nextDueActiveMs = r.activeMs + randomIntervalMs(); // sorteia novo intervalo entre 20 e 30 min!
       r.solvedAt = { ...(r.solvedAt || {}), [x.id]: new Date().toISOString() };
       saveDb(db);
       return res.json({ ok: true, correct: true, after: x.after || null, riddle: riddleClient(player) });
@@ -149,28 +216,30 @@ export function registerRiddleRoutes(app, { resolvePlayer, saveDb }) {
   });
 }
 
-// Limpa qualquer tela preta pendurada quando o desenvolvedor pula de capítulo pelo painel DEV
+// Limpa qualquer tela preta ou disquete pendurado quando o desenvolvedor pula de capítulo pelo painel DEV
 export function clearDevRiddleLock(player) {
   const r = stateOf(player);
   r.pending = null;
   r.pendingAt = null;
+  r.disk = null;
+  r.diskPos = null;
   r.soonAt = null;
   r.devOpened = false;
   r.lastTickAt = Date.now();
 }
 
-// Se o jogador estiver avançando rápido no final do Santuário com muitas Telas Pretas pra trás,
-// aproxima suavemente a próxima (mas sempre deixando pelo menos 2 minutos de respiro).
+// Se o jogador estiver avançando muito rápido no final do Santuário com vários fragmentos pra trás,
+// aproxima suavemente o próximo disquete (mas sempre como disquete na tela, nunca corte brusco!).
 export function nudgeRiddleIfBehind(player, minSolved = 6) {
   const r = stateOf(player);
-  if (r.pending || r.solved.length >= minSolved || r.solved.length >= RIDDLES.length) return;
-  const targetActiveMs = (r.lastMark + 1) * RIDDLE_PERIOD_MS;
-  if (targetActiveMs - r.activeMs > 120000) {
-    r.activeMs = targetActiveMs - 120000;
+  if (r.pending || r.disk || r.solved.length >= minSolved || r.solved.length >= RIDDLES.length) return;
+  const softWait = Math.floor((3 + Math.random() * 2) * 60 * 1000); // 3 a 5 min
+  if (r.nextDueActiveMs - r.activeMs > softWait) {
+    r.nextDueActiveMs = r.activeMs + softWait;
   }
 }
 
-// DEV: põe um enigma na tela agora (ou o próximo) / limpa / agenda pra daqui a 8s
+// DEV: faz o disquete aparecer agora / agenda disquete pra 5s / abre um enigma específico / limpa / zera
 export function devRiddle(player, { id, mode } = {}) {
   const r = stateOf(player);
   const now = Date.now();
@@ -180,17 +249,37 @@ export function devRiddle(player, { id, mode } = {}) {
   }
   if (mode === 'reset') {
     player.riddles = {};
+    stateOf(player);
+    return;
+  }
+  if (mode === 'disk') {
+    if (!ELIGIBLE_STAGES.has(player.stage)) player.stage = 'awakened_clicker';
+    const x = RIDDLES.find((q) => q.id === id) || nextRiddle(r) || RIDDLES[0];
+    if (x) {
+      r.pending = null;
+      r.pendingAt = null;
+      r.soonAt = null;
+      r.devOpened = false;
+      r.solved = r.solved.filter((s) => s !== x.id);
+      r.disk = x.id;
+      r.diskPos = randomDiskPos();
+      r.diskAt = new Date(now).toISOString();
+    }
     return;
   }
   if (mode === 'soon') {
     r.pending = null;
+    r.disk = null;
+    r.diskPos = null;
     r.devOpened = false;
-    r.soonAt = now + 8000;
+    r.soonAt = now + 5000;
     if (!ELIGIBLE_STAGES.has(player.stage)) player.stage = 'awakened_clicker';
     return;
   }
   const x = RIDDLES.find((q) => q.id === id) || nextRiddle(r) || RIDDLES[0];
   if (x) {
+    r.disk = null;
+    r.diskPos = null;
     r.pending = x.id;
     r.pendingAt = new Date(now).toISOString();
     r.devOpened = true;

@@ -1,10 +1,11 @@
 // ============================================================================
-// A TELA PRETA (cliente) — a cada 37 minutos de relógio desde a primeira visita (o servidor conta), a página
-// "cai" com um erro de navegador. Recarregar leva a uma página preta com uma frase. Enquanto não acerta, o
-// jogador fica preso (F5 volta pra mesma página preta). Acertou: a tela acende de volta e ele continua
-// exatamente onde estava, porque o jogo nunca saiu do lugar: tudo acontece por cima, sem recarregar de verdade.
-// Enquanto a tela está aberta, o teclado e o som do jogo ficam parados.
-// Só cai num momento seguro (fora de conto, minijogo, abertura de livro, fala do `log`): o `isSafe` decide.
+// OS DISQUETES DE MEMÓRIA & A TELA PRETA (cliente)
+// - Entre 20 e 30 minutos aleatórios de jogo ativo (contados no servidor, só após o Despertar),
+//   um disquete preto aparece preso na tela como um bug: treme de leve e sofre pequenos glitches.
+// - O jogo NÃO muda sozinho para a tela preta: o jogador continua jogando normalmente até decidir
+//   CLICAR no disquete — como se puxasse uma memória presa dele — entrando então na Tela Preta.
+// - Enquanto a Tela Preta está aberta, o teclado e o som do jogo por baixo ficam congelados; ao
+//   acertar o enigma, a tela fecha como TV antiga e o jogador volta exatamente para onde estava.
 // ============================================================================
 import './riddleGate.css';
 import { openHintModal } from './hintWidget.js';
@@ -247,22 +248,88 @@ function stopBlackMusic(fadeSec = 1.1) {
 
 let api = null;
 let isSafeFn = () => true;
-let state = null; // { serverNow, nextAt, pending, ... }
+let state = null; // { serverNow, nextAt, disk, pending, ... }
 let offset = 0; // relógio do servidor - relógio daqui
 let timer = 0;
 let open = false;
 let frozen = null;
+let diskEl = null;
+let diskGlitchTimer = 0;
+let diskWatchTimer = 0;
+let enteringDisk = false;
 
 const serverNow = () => Date.now() + offset;
+
+// Efeito sonoro curto de falha magnética / leitura de disquete corrompido (via NativeAC, volume bem sutil)
+function playDiskSfx(kind = 'spawn') {
+  if (!NativeAC) return;
+  let ctx;
+  try { ctx = new NativeAC(); } catch { return; }
+  if (ctx.state === 'suspended') {
+    ctx.resume().catch(() => {});
+  }
+  const now = ctx.currentTime;
+  const dur = kind === 'dive' ? 0.34 : kind === 'tick' ? 0.035 : 0.12;
+  const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    const t = i / ctx.sampleRate;
+    const step = (i >> (kind === 'dive' ? 5 : 4)) & 1 ? 1 : -1;
+    ch[i] = ((Math.random() * 2 - 1) * 0.65 + step * 0.35) * Math.exp(-t * (kind === 'dive' ? 8 : 26));
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(kind === 'dive' ? 1350 : 2200, now);
+  if (kind === 'dive') bp.frequency.exponentialRampToValueAtTime(240, now + dur);
+  bp.Q.value = kind === 'tick' ? 4.5 : 2.2;
+
+  const g = ctx.createGain();
+  g.gain.value = kind === 'dive' ? 0.11 : kind === 'tick' ? 0.022 : 0.055;
+
+  src.connect(bp);
+  bp.connect(g);
+  g.connect(ctx.destination);
+  src.start(now);
+  setTimeout(() => { try { ctx.close(); } catch {} }, Math.ceil(dur * 1000) + 120);
+}
 
 export function initRiddleGate({ apiPost, riddle, isSafe }) {
   api = apiPost;
   if (isSafe) isSafeFn = isSafe;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !open) schedule();
+  });
+  syncRiddleGate(riddle, { initial: true });
+}
+
+export function syncRiddleGate(riddle, { initial = false } = {}) {
+  if (!riddle) return;
   setState(riddle);
-  // voltou pra aba depois de muito tempo: confere na hora
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !open) schedule(); });
-  if (state?.pending) setTimeout(() => showBlack(state.pending), 700); // preso: a página preta volta por cima de tudo
-  else schedule();
+  if (state?.pending) {
+    removeDisk();
+    if (!open) {
+      if (initial) setTimeout(() => showBlack(state.pending), 450);
+      else showBlack(state.pending);
+    }
+    return;
+  }
+  if (open) {
+    // Limpo via DEV
+    stopFx();
+    document.querySelector('.rg-root')?.remove();
+    open = false;
+    unfreeze();
+  }
+  if (state?.disk) {
+    showDisk(state.disk, { silent: initial });
+  } else {
+    removeDisk();
+    schedule();
+  }
 }
 
 function setState(r) {
@@ -273,19 +340,154 @@ function setState(r) {
 
 function schedule() {
   clearTimeout(timer);
-  if (open || !state?.nextAt) return;
+  if (open || state?.disk || !state?.nextAt) return;
   const ms = state.nextAt - serverNow();
-  timer = setTimeout(tryTrigger, Math.min(2 ** 31 - 1, Math.max(800, ms)));
+  timer = setTimeout(tryTrigger, Math.min(2 ** 31 - 1, Math.max(600, ms)));
 }
 
 async function tryTrigger() {
-  if (open) return;
+  if (open || state?.disk) return;
   if (!isSafeFn()) { timer = setTimeout(tryTrigger, 4000); return; }
   const r = await api?.('/api/riddle/trigger');
   if (!r) { timer = setTimeout(tryTrigger, 15000); return; }
   setState(r.riddle);
-  if (r.ok && r.riddle?.pending) showError(r.riddle.pending);
-  else schedule();
+  if (r.riddle?.pending) {
+    removeDisk();
+    showBlack(r.riddle.pending);
+  } else if (r.riddle?.disk) {
+    showDisk(r.riddle.disk, { silent: false });
+  } else {
+    schedule();
+  }
+}
+
+// ---------------------------------------------------------------- 1) o disquete preso na tela como um bug
+function removeDisk() {
+  clearTimeout(diskGlitchTimer);
+  clearInterval(diskWatchTimer);
+  diskGlitchTimer = 0;
+  diskWatchTimer = 0;
+  enteringDisk = false;
+  if (diskEl) {
+    diskEl.remove();
+    diskEl = null;
+  }
+}
+
+function shouldHideDiskOverlay() {
+  if (open) return true;
+  // Esconde temporariamente durante cenas críticas de tela cheia (Despertar, Sala Branca / O Arquivo)
+  const cls = document.body?.className || '';
+  if (cls.includes('arquivo')) return true;
+  if (document.querySelector('.arq-root, .arq-climax-ov, .neterror-page')) return true;
+  return false;
+}
+
+function showDisk(disk, { silent = false } = {}) {
+  clearTimeout(timer);
+  const pos = disk?.pos || { x: 76, y: 66, rot: -4.5 };
+  if (diskEl && diskEl.dataset.diskId === disk.id) {
+    diskEl.classList.toggle('is-hidden-stage', shouldHideDiskOverlay());
+    return;
+  }
+  removeDisk();
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'rg-disk rg-disk-spawn';
+  btn.dataset.diskId = disk.id;
+  btn.setAttribute('aria-label', 'Fragmento de memória corrompido');
+  btn.style.setProperty('--dx', `${pos.x}vw`);
+  btn.style.setProperty('--dy', `${pos.y}dvh`);
+  btn.style.setProperty('--drot', `${pos.rot ?? -4}deg`);
+  btn.innerHTML = `
+    <span class="rg-disk-tremor">
+      <img class="rg-disk-ghost rg-disk-r" src="/riddles/disquete_memoria.png" alt="" draggable="false" />
+      <img class="rg-disk-ghost rg-disk-c" src="/riddles/disquete_memoria.png" alt="" draggable="false" />
+      <img class="rg-disk-base" src="/riddles/disquete_memoria.png" alt="" draggable="false" />
+      <img class="rg-disk-slice" src="/riddles/disquete_memoria.png" alt="" draggable="false" />
+      <i class="rg-disk-scan" aria-hidden="true"></i>
+    </span>
+  `;
+  if (shouldHideDiskOverlay()) btn.classList.add('is-hidden-stage');
+  document.body.appendChild(btn);
+  diskEl = btn;
+
+  if (!silent) playDiskSfx('spawn');
+  setTimeout(() => btn.classList.remove('rg-disk-spawn'), 420);
+
+  // Surtos irregulares de glitch (fatias horizontais + aberração cromática + salto de pixel)
+  const scheduleBurst = () => {
+    if (!diskEl || diskEl !== btn) return;
+    const wait = Math.floor(1100 + Math.random() * 2700);
+    diskGlitchTimer = setTimeout(() => {
+      if (!diskEl || diskEl !== btn || enteringDisk) return;
+      const pulses = Math.random() < 0.35 ? 2 : 1;
+      let p = 0;
+      const firePulse = () => {
+        if (!diskEl || diskEl !== btn || enteringDisk) return;
+        const gx = Math.round((Math.random() * 12 - 6) * 10) / 10;
+        const gy = Math.round((Math.random() * 6 - 3) * 10) / 10;
+        const sx = Math.round((Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 10));
+        const topPct = Math.floor(8 + Math.random() * 56);
+        const heightPct = Math.floor(10 + Math.random() * 24);
+        const botPct = Math.max(4, 100 - topPct - heightPct);
+        btn.style.setProperty('--gx', `${gx}px`);
+        btn.style.setProperty('--gy', `${gy}px`);
+        btn.style.setProperty('--sx', `${sx}px`);
+        btn.style.setProperty('--s-top', `${topPct}%`);
+        btn.style.setProperty('--s-bot', `${botPct}%`);
+        btn.classList.add('is-glitching');
+        if (!btn.classList.contains('is-hidden-stage') && Math.random() < 0.22) {
+          playDiskSfx('tick');
+        }
+        const hold = Math.floor(85 + Math.random() * 145);
+        setTimeout(() => {
+          btn.classList.remove('is-glitching');
+          p += 1;
+          if (p < pulses) setTimeout(firePulse, 55 + Math.floor(Math.random() * 70));
+          else scheduleBurst();
+        }, hold);
+      };
+      firePulse();
+    }, wait);
+  };
+  scheduleBurst();
+
+  diskWatchTimer = setInterval(() => {
+    if (!diskEl) return;
+    diskEl.classList.toggle('is-hidden-stage', shouldHideDiskOverlay());
+  }, 900);
+
+  btn.addEventListener('click', async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (enteringDisk || open) return;
+    enteringDisk = true;
+    playDiskSfx('dive');
+    btn.classList.add('is-diving');
+
+    // Clarão/rasgo curto de leitura de memória antes de mergulhar na Tela Preta
+    const flash = document.createElement('div');
+    flash.className = 'rg-dive-flash';
+    document.body.appendChild(flash);
+
+    const [res] = await Promise.all([
+      api?.('/api/riddle/enter', { id: disk.id }),
+      new Promise((resolve) => setTimeout(resolve, 320)),
+    ]);
+
+    flash.remove();
+    if (!res?.ok || !res?.riddle?.pending) {
+      enteringDisk = false;
+      btn.classList.remove('is-diving');
+      if (res?.riddle) syncRiddleGate(res.riddle);
+      return;
+    }
+    setState(res.riddle);
+    removeDisk();
+    showBlack(res.riddle.pending);
+  });
 }
 
 // ---------------------------------------------------------------- congela o jogo por baixo
@@ -319,47 +521,10 @@ function unfreeze() {
   window.dispatchEvent(new CustomEvent('naoclique:gate', { detail: { open: false } }));
 }
 
-// ---------------------------------------------------------------- 1) a página cai
-const SAD = `<svg class="neterror-icon" width="72" height="72" viewBox="0 0 72 72" fill="none"><path d="M12 6H42L60 24V66H12V6Z" stroke="#9AA0A6" stroke-width="4"/><path d="M42 6V24H60" stroke="#9AA0A6" stroke-width="4"/><rect x="23" y="34" width="6" height="6" fill="#9AA0A6"/><rect x="43" y="34" width="6" height="6" fill="#9AA0A6"/><path d="M25 53C28 49 44 49 47 53" stroke="#9AA0A6" stroke-width="4" stroke-linecap="square"/></svg>`;
-
 function rootEl() {
   let el = document.querySelector('.rg-root');
   if (!el) { el = document.createElement('div'); el.className = 'rg-root'; document.body.appendChild(el); }
   return el;
-}
-
-function showError(p) {
-  open = true;
-  freeze();
-  const host = window.location.hostname || 'naoclique.net';
-  document.title = host;
-  const root = rootEl();
-  root.innerHTML = `
-    <div class="rg-error">
-      <div class="neterror-wrapper">
-        ${SAD}
-        <h1 class="neterror-title">Não é possível acessar esse site</h1>
-        <p class="neterror-desc">A conexão com <strong>${host}</strong> foi interrompida.</p>
-        <p class="neterror-desc">Tente:</p>
-        <ul class="neterror-list"><li>Verificar a conexão</li><li>Verificar o proxy e o firewall</li></ul>
-        <div class="neterror-code">ERR_CONNECTION_CLOSED</div>
-        <div class="neterror-actions">
-          <button type="button" class="neterror-btn-reload rg-reload">Recarregar</button>
-          <button type="button" class="neterror-btn-details rg-details">Detalhes</button>
-        </div>
-        <div class="neterror-details-panel rg-panel"><p><strong>Verifique sua conexão com a Internet</strong><br/>Verifique os cabos e reinicie todos os roteadores ou modems que você estiver usando.</p></div>
-      </div>
-    </div>`;
-  root.querySelector('.rg-details').addEventListener('click', (e) => {
-    const on = root.querySelector('.rg-panel').classList.toggle('open');
-    e.currentTarget.textContent = on ? 'Ocultar detalhes' : 'Detalhes';
-  });
-  root.querySelector('.rg-reload').addEventListener('click', (e) => {
-    e.currentTarget.disabled = true;
-    // "recarrega": tela branca piscando, e não volta o jogo
-    root.classList.add('rg-blink');
-    setTimeout(() => { root.classList.remove('rg-blink'); showBlack(p); }, 650);
-  });
 }
 
 // ---------------------------------------------------------------- 2) a página preta
