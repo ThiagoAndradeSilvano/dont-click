@@ -45,7 +45,7 @@ const deaccent = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
 export function runStory4Aposentado({ app, setOperatorRemark, resetIdleChillTimer, finishStory, returnToCave, caveState, registerCleanup  }) {
   registerCleanup?.(() => { dispose(); });
   document.body.className = 'story-mode-4ap';
-  document.title = 'naoclique // livro IV';
+  document.title = 'naoclique // o aposentado';
   if (resetIdleChillTimer) resetIdleChillTimer();
   if (!document.getElementById('ap-font')) {
     const lk = document.createElement('link');
@@ -441,7 +441,7 @@ export function runStory4Aposentado({ app, setOperatorRemark, resetIdleChillTime
         <h2>FIM</h2>
         <p class="ap-card-sub">o Gigante II afundou de proa, devagar, com a banda tocando até o fim. no bote, um homem cansado e um caramelo molhado olhando pra trás.</p>
         <p class="ap-card-line">dentro do bote, debaixo do banco, um livro que ninguém levou pra bordo.</p>
-        <button type="button" class="ap-btn" id="ap-book">📕 PEGAR O LIVRO IV</button>
+        <button type="button" class="ap-btn" id="ap-book">📕 PEGAR O LIVRO</button>
       </div>`, 'end');
     o.querySelector('#ap-book').addEventListener('click', async () => {
       dispose();

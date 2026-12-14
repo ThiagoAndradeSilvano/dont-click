@@ -58,32 +58,32 @@ export const RIDDLES = [
       9: 'com letra. não com número.', nove: 'com letra. não com número.',
     },
   },
-  // 5 — o número de celular antigo dele (do log/Lúcio) lá fora. O jogador pega o próprio celular na vida real e liga
-  //     para (11) 90000-1309 (bloco 90xxx inválido na Anatel -> gravação real da operadora: "...e digite/tente novamente").
+  // 5 — palavra destacada "telefone" leva a /telefone (foto de um papel com (11) 90000-1309, sem nenhuma mensagem).
+  //     Ao ligar na vida real para (11) 90000-1309 (bloco 90xxx inválido na Anatel), a gravação da operadora encerra com "...novamente".
   {
     id: 'voz',
     lines: [
-      'parei no mil.',
-      'este era o número dele lá fora:',
-      '<span class="rg-mono">(11) 90000-1309</span>',
-      'tenta ligar pra ele.',
+      'Queria ouvir a voz dela novamente...',
+      'não lembro onde guardei seu <span class="rg-hi">telefone</span>.',
     ],
     answers: ['novamente'],
     near: {
-      '11900001309': 'não é pra digitar o número dele aqui. pega o seu telefone e liga pra ele.',
-      '011900001309': 'não é pra digitar o número dele aqui. pega o seu telefone e liga pra ele.',
-      '900001309': 'não é pra digitar o número dele aqui. pega o seu telefone e liga pra ele.',
-      naoexiste: 'isso é o começo do que disseram na linha. ouve até a última palavra.',
-      estenumeronaoexiste: 'isso é o começo. o que mandaram você fazer no final?',
-      onumerochamadonaoexiste: 'isso é o começo. o que mandaram você fazer no final?',
+      telefone: 'procura lá fora, depois da barra.',
+      '/telefone': 'não é aqui que digita o endereço.',
+      '11900001309': 'não é pra digitar o número aqui. liga pra ele.',
+      '011900001309': 'não é pra digitar o número aqui. liga pra ele.',
+      '900001309': 'não é pra digitar o número aqui. liga pra ele.',
+      naoexiste: 'ouve a gravação até a última palavra.',
+      estenumeronaoexiste: 'ouve até a última palavra.',
+      onumerochamadonaoexiste: 'ouve até a última palavra.',
       digitenovamente: 'só a última palavra.',
       tentenovamente: 'só a última palavra.',
       disquenovamente: 'só a última palavra.',
       liguenovamente: 'só a última palavra.',
       tryagain: 'em português — a última palavra antes do inglês.',
       again: 'em português — a última palavra antes do inglês.',
-      denovo: 'com a palavra exata da gravação.',
-      outravez: 'com a palavra exata da gravação.',
+      denovo: 'com a palavra exata.',
+      outravez: 'com a palavra exata.',
     },
   },
   // 6 — horário Unix: 1189695600 = 13/09/2007 (15h em UTC, 12h em Brasília: dá 13 nos dois).

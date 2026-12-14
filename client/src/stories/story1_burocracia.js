@@ -20,7 +20,7 @@ export function runStory1Burocracia({
   registerCleanup,
 }) {
   document.body.className = 'story-mode-1';
-  document.title = 'naoclique // livro I';
+  document.title = 'naoclique // fronteira da burocracia';
   if (resetIdleChillTimer) resetIdleChillTimer();
   playBgm('story1', { fadeInSec: 1.6 });
 

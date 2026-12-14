@@ -317,6 +317,134 @@ def make_cartao(text, start_col=4):
     return img
 
 
+def make_papel_telefone(number_text='(11) 90000-1309', W=720, H=480):
+    rnd = random.Random(1309)
+    # Fundo escuro de escrivaninha de madeira gasta sob luz baixa
+    bg = Image.new('RGB', (W, H), (14, 13, 12))
+    bg_px = bg.load()
+    for y in range(H):
+        streak = int(3 * math.sin(y * 0.09) + 2 * math.sin(y * 0.023))
+        for x in range(W):
+            dx = (x - W * 0.5) / (W * 0.65)
+            dy = (y - H * 0.48) / (H * 0.65)
+            vig = max(0.35, 1.0 - 0.52 * (dx * dx + dy * dy))
+            n = rnd.randint(-3, 3)
+            r = int(max(6, min(36, (25 + streak + n) * vig)))
+            g = int(max(5, min(32, (21 + streak + n) * vig)))
+            b = int(max(5, min(28, (18 + streak + n) * vig)))
+            bg_px[x, y] = (r, g, b)
+
+    # Máscara irregular de pedaço de papel arrancado de caderno
+    pw, ph = 500, 275
+    ox, oy = (W - pw) // 2, (H - ph) // 2
+    pts = []
+    # Topo rasgado
+    for i in range(41):
+        t = i / 40
+        x = ox + int(t * pw)
+        jag = int(7 * math.sin(t * 29) + 4 * math.cos(t * 53) + rnd.randint(-3, 3))
+        pts.append((x, oy + 10 + jag))
+    # Direita
+    for i in range(1, 22):
+        t = i / 22
+        y = oy + 10 + int(t * (ph - 20))
+        pts.append((ox + pw - 6 + rnd.randint(-2, 2), y))
+    # Base rasgada na diagonal leve
+    for i in range(41):
+        t = 1.0 - i / 40
+        x = ox + int(t * pw)
+        jag = int(6 * math.sin(t * 23 + 1.4) + 3 * math.cos(t * 47) + rnd.randint(-3, 3))
+        pts.append((x, oy + ph - 12 + jag - int((1.0 - t) * 8)))
+    # Esquerda (borda reta com furos de espiral rasgados)
+    for i in range(1, 22):
+        t = 1.0 - i / 22
+        y = oy + 10 + int(t * (ph - 20))
+        notch = 8 if (i % 4 == 2) else 0
+        pts.append((ox + 8 + notch + rnd.randint(-1, 2), y))
+
+    mask = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(mask).polygon(pts, fill=255)
+
+    # Sombra projetada na mesa
+    shadow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).polygon([(x + 9, y + 13) for (x, y) in pts], fill=(0, 0, 0, 175))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(12))
+    canvas = bg.convert('RGBA')
+    canvas = Image.alpha_composite(canvas, shadow)
+
+    # Textura do papel amarelado + dobras de bolso
+    paper = Image.new('RGB', (W, H), (229, 221, 202))
+    p_px = paper.load()
+    for y in range(oy - 10, oy + ph + 15):
+        for x in range(ox - 10, ox + pw + 15):
+            if 0 <= x < W and 0 <= y < H:
+                # Vinco diagonal e vinco vertical de papel dobrado na carteira
+                d1 = abs((x - W * 0.49) * 0.96 + (y - H * 0.5) * 0.22)
+                d2 = abs((x - W * 0.5) * 0.14 - (y - H * 0.51) * 0.98)
+                crease = 0
+                if d1 < 7:
+                    crease += int((7 - d1) * (2.6 if (x < W * 0.49) else -2.2))
+                if d2 < 6:
+                    crease += int((6 - d2) * (2.1 if (y < H * 0.51) else -1.8))
+                # Escurecimento nas bordas e leve sujeira de tempo
+                edx = (x - W * 0.5) / (pw * 0.55)
+                edy = (y - H * 0.5) / (ph * 0.55)
+                age = int(-14 * (edx * edx + edy * edy))
+                grain = rnd.randint(-5, 5)
+                p_px[x, y] = (
+                    max(170, min(244, 232 + crease + age + grain)),
+                    max(162, min(236, 223 + crease + age + grain)),
+                    max(142, min(216, 200 + crease + age + grain)),
+                )
+
+    pd = ImageDraw.Draw(paper)
+    # Pautas horizontais desbotadas de caderno + margem rosada
+    for ly in range(oy + 38, oy + ph - 22, 34):
+        pd.line([(ox + 4, ly), (ox + pw - 4, ly + 2)], fill=(184, 194, 198), width=1)
+    pd.line([(ox + 54, oy), (ox + 52, oy + ph)], fill=(208, 174, 168), width=1)
+
+    # Escrita à caneta esferográfica azul-escura gasta, caractere por caractere com leve tremor humano
+    font_path = 'C:/Windows/Fonts/Inkfree.ttf'
+    if not os.path.exists(font_path):
+        font_path = FONT_BOLD
+    ink_layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    cursor_x = ox + 64
+    base_y = oy + 110
+    for idx, ch in enumerate(number_text):
+        fsize = 45 + rnd.randint(-2, 2)
+        fnt = ImageFont.truetype(font_path, fsize)
+        glyph = Image.new('RGBA', (90, 100), (0, 0, 0, 0))
+        gd = ImageDraw.Draw(glyph)
+        alpha = rnd.randint(215, 248)
+        ink_col = (22, 34, 86, alpha)
+        gd.text((14, 12), ch, font=fnt, fill=ink_col)
+        # Segunda passada mínima para espessura de esferográfica
+        gd.text((15, 12), ch, font=fnt, fill=(18, 28, 76, alpha // 2))
+        rot = glyph.rotate(rnd.uniform(-3.2, 3.2), resample=Image.BICUBIC, expand=False)
+        jy = rnd.randint(-3, 4) + int(idx * 0.25)
+        ink_layer.alpha_composite(rot, (cursor_x - 10, base_y + jy - 12))
+        bb = gd.textbbox((0, 0), ch, font=fnt)
+        adv = max(14, (bb[2] - bb[0])) + (10 if ch == ' ' else 2)
+        cursor_x += adv
+
+    # Falhas microscópicas de esfera da caneta no papel
+    ipx = ink_layer.load()
+    for y in range(oy + 80, oy + 200):
+        for x in range(ox + 60, ox + pw - 20):
+            r, g, b, a = ipx[x, y]
+            if a > 0 and rnd.random() < 0.11:
+                ipx[x, y] = (r, g, b, int(a * 0.55))
+
+    paper_rgba = paper.convert('RGBA')
+    paper_rgba = Image.alpha_composite(paper_rgba, ink_layer)
+
+    # Recorta pelo contorno rasgado e gira levemente sobre a mesa
+    cut = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    cut.paste(paper_rgba, (0, 0), mask)
+    final = Image.alpha_composite(canvas, cut).rotate(-1.8, resample=Image.BICUBIC, expand=False, fillcolor=(12, 11, 10, 255))
+    return final.convert('RGB')
+
+
 def make_santuario():
     a, b = make_cripto('A LUZ ACESA')
     a.save(os.path.join(OUT_S, 'v_foto1.png'), optimize=True)
@@ -346,4 +474,7 @@ if __name__ == '__main__':
     im11.save(os.path.join(OUT, 'r11.png'), optimize=True)
     im11.save(os.path.join(OUT, 'tato_no_escuro.png'), optimize=True)
     print('ok tato_no_escuro.png')
+    im_tel = make_papel_telefone('(11) 90000-1309')
+    im_tel.save(os.path.join(OUT, 'papel_telefone.png'), optimize=True)
+    print('ok papel_telefone.png')
     make_santuario()

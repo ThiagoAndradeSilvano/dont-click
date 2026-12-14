@@ -1618,6 +1618,8 @@ const SECRET_ROUTE_ALIASES = {
   cavernadoscontos: 'sofia',
   helena: 'helena',
   lena: 'helena',
+  telefone: 'telefone',
+  celular: 'telefone',
 };
 
 const UNKNOWN_ROUTE_REMARKS = [
@@ -1657,6 +1659,22 @@ function buildSecretRoute(player, rawPath) {
         'quantos dias ela vale?',
       ],
       remark: prog.awake ? '...quem deixou esse rascunho velho pendurado na raiz do domínio?' : null,
+    };
+  }
+
+  // /telefone pertence à Tela Preta #05: exibe APENAS a imagem do papel com o número anotado, zero texto e zero fala.
+  if (route === 'telefone') {
+    const rSolved = player.riddles?.solved || [];
+    const canSee = player.riddles?.pending === 'voz' || rSolved.includes('voz') || rSolved.includes('mil') || prog.awake;
+    if (!canSee) return { found: false, remark: null, tab: '404' };
+    return {
+      found: true,
+      kind: 'raw_image',
+      tab: '...',
+      title: '',
+      imageUrl: '/riddles/papel_telefone.png',
+      lines: [],
+      remark: null,
     };
   }
 

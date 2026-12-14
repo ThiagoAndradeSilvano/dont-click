@@ -3059,6 +3059,19 @@ async function renderSecretRoute(path) {
     return;
   }
 
+  if (res.kind === 'raw_image' && res.imageUrl) {
+    app.innerHTML = `
+      <div class="secret-route-shell" style="justify-content:center; align-items:center; background:#070708;">
+        <img
+          src="${escHtml(res.imageUrl)}"
+          alt=""
+          style="display:block; max-width:min(480px, 88vw); max-height:80dvh; border-radius:3px; box-shadow:0 22px 60px rgba(0,0,0,0.88);"
+        />
+      </div>
+    `;
+    return;
+  }
+
   app.innerHTML = `
     <div class="secret-route-shell">
       ${feed}
@@ -4172,12 +4185,12 @@ const CAVE_INVENTORY_META = {
   'decoder_lens': { img: '/cave/decoder_lens_base.png', altImg: '/cave/decoder_lens_active.png', name: 'Lupa', details: 'Revela símbolos ocultos', hasToggle: true, onLabel: 'Desativar', offLabel: 'Ativar' },
   'cassette': { img: '/cave/cassette_base.png', altImg: '/cave/cassette_unspooled.png', name: 'Fita K7', details: 'Gravação antiga empoeirada', hasToggle: true, onLabel: 'Parar', offLabel: 'Tocar' },
   'shelf_key': { img: '/cave/shelf_key_base.png', altImg: '/cave/shelf_key_active.png', name: 'Chave Mestra', details: 'Chave antiga da estante', hasToggle: true, onLabel: 'Polida', offLabel: 'Limpar', oneShot: true },
-  'book_1': { img: '/cave/book_1_closed.png', altImg: '/cave/book_1_open.png', name: 'Livro I', details: 'Conto 1: Fronteira da Burocracia', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
-  'book_2': { img: '/cave/book_2_closed.png', altImg: '/cave/book_2_open.png', name: 'Livro II', details: 'Conto 2: A Princesa de Papelão', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
-  'book_3': { img: '/cave/book_3_closed.png', altImg: '/cave/book_3_open.png', name: 'Livro III', details: 'Conto 3: Hotel Serra Gelada', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
-  'book_4': { img: '/cave/book_4_closed.png', altImg: '/cave/book_4_open.png', name: 'Livro IV', details: 'Conto 4: O Aposentado', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
-  'book_5': { img: '/cave/book_5_closed.png', altImg: '/cave/book_5_open.png', name: 'Livro V', details: 'Conto 5: TOCA...!', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
-  'book_6': { img: '/cave/book_6_closed.png', altImg: '/cave/book_6_open.png', name: 'Livro VI', details: 'Conto 6: Tá Chegando?', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
+  'book_1': { img: '/cave/book_1_closed.png', altImg: '/cave/book_1_open.png', name: 'Fronteira da Burocracia', details: 'Crônicas de Vostok-Cinza', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
+  'book_2': { img: '/cave/book_2_closed.png', altImg: '/cave/book_2_open.png', name: 'A Princesa de Papelão', details: 'Bastidores de Fita Crepe', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
+  'book_3': { img: '/cave/book_3_closed.png', altImg: '/cave/book_3_open.png', name: 'Hotel Serra Gelada', details: 'Câmera Fixa', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
+  'book_4': { img: '/cave/book_4_closed.png', altImg: '/cave/book_4_open.png', name: 'O Aposentado', details: 'Noite de Pagamento', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
+  'book_5': { img: '/cave/book_5_closed.png', altImg: '/cave/book_5_open.png', name: 'TOCA...!', details: 'Edição Extra Nº 13', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
+  'book_6': { img: '/cave/book_6_closed.png', altImg: '/cave/book_6_open.png', name: 'Tá Chegando?', details: 'Cartucho de 16 bits + Foto de Filme', hasToggle: true, onLabel: 'Fechar', offLabel: 'Abrir' },
 };
 
 // Elevadores verticais entre (row, col) e (row + 1, col) do SCSS original (@include moveVerticleOnTile)
@@ -4224,7 +4237,7 @@ const CAVE_DECOR_TILES = {
 const CAVE_OBJECTS = [
   { id: 'lantern', row: 1, col: 3, tile: 14, img: '/cave/lantern_off.png', kind: 'pickup', hideOnPick: true, msg: 'Você pegou uma Lanterna! A visão na caverna melhorou muito.', ev: 'got_lantern' },
   { id: '1', row: 1, col: 4, tile: 15, img: '/cave/creepyCorridor-24.png', kind: 'junk', msg: 'Debaixo da poeira de pedra parece... papelão dobrado com fita crepe?' },
-  { id: 'story_1', row: 1, col: 6, tile: 14, img: '/cave/book_1_closed.png', kind: 'story_portal', storyId: '1', reqBook: null, msg: 'Livro I: Fronteira da Burocracia' },
+  { id: 'story_1', row: 1, col: 6, tile: 14, img: '/cave/book_1_closed.png', kind: 'story_portal', storyId: '1', reqBook: null, msg: 'Fronteira da Burocracia' },
   { id: '8', row: 1, col: 4, tile: 13, img: '/cave/creepyCorridor-_094.png', kind: 'pickup', msg: 'Achou a Nota 1/3 (Cadeado da Mina)! Veja na mochila.', ev: 'got_note' },
   { id: '3', row: 1, col: 7, tile: 15, img: '/cave/creepyCorridor-_062.png', kind: 'boulder', need: '2', blockMsg: 'Preciso de uma ferramenta pra quebrar essa rocha.', okMsg: 'Boa! Pedra destruída!', ev: 'broke_boulder' },
   { id: '4', row: 1, col: 8, tile: 15, img: '/cave/creepyCorridor-_166.png', kind: 'plunger', msg: 'Apertei o detonador... algo explodiu lá embaixo!', ev: 'armed_plunger' },
@@ -4232,10 +4245,10 @@ const CAVE_OBJECTS = [
   { id: '21', row: 1, col: 12, tile: 13, img: '/cave/creepyCorridor-25.png', kind: 'junk', msg: 'Só tranqueira velha... e um prendedor de roupa de madeira perdido no canto.' },
   { id: '2', row: 1, col: 12, tile: 14, img: '/cave/creepyCorridor-_035.png', kind: 'pickup', hideOnPick: true, msg: 'Uma picareta! Vai quebrar um galho.', ev: 'got_pickaxe' },
 
-  { id: 'story_2', row: 2, col: 3, tile: 15, img: '/cave/book_2_closed.png', kind: 'story_portal', storyId: '2', reqBook: 'book_1', msg: 'Livro II: A Princesa de Papelão' },
+  { id: 'story_2', row: 2, col: 3, tile: 15, img: '/cave/book_2_closed.png', kind: 'story_portal', storyId: '2', reqBook: 'book_1', msg: 'A Princesa de Papelão' },
   { id: '6', row: 2, col: 6, tile: 15, img: '/cave/creepyCorridor-_094.png', kind: 'pickup', msg: 'Uma tábua firme de madeira.', ev: 'got_plank' },
   { id: '18', row: 2, col: 7, tile: 15, img: '/cave/creepyCorridor-24.png', kind: 'junk', msg: 'Vazia. Só uma ponta de lençol de elástico presa debaixo do cascalho.' },
-  { id: 'story_3', row: 2, col: 9, tile: 15, img: '/cave/book_3_closed.png', kind: 'story_portal', storyId: '3', reqBook: 'book_2', msg: 'Livro III: Hotel Serra Gelada' },
+  { id: 'story_3', row: 2, col: 9, tile: 15, img: '/cave/book_3_closed.png', kind: 'story_portal', storyId: '3', reqBook: 'book_2', msg: 'Hotel Serra Gelada' },
   { id: '17', row: 2, col: 12, tile: 15, img: '/cave/shelf_map.png', onImg: '/cave/shelf_map_on.png', specialClass: 'special-shelf', kind: 'final_shelf', msg: 'Estante Final dos 6 Livros' },
 
   { id: '12', row: 3, col: 2, tile: 13, img: '/cave/creepyCorridor-_094.png', kind: 'pickup', msg: 'Uma manivela de engrenagem!', ev: 'got_handle' },
@@ -4243,12 +4256,12 @@ const CAVE_OBJECTS = [
   { id: '7', row: 3, col: 5, tile: 13, img: '/cave/creepyCorridor-_169.png', clearedImg: '/cave/creepyCorridor-_170.png', kind: 'gap', need: '6', blockMsg: 'Fenda funda demais pra pular sem uma tábua.', okMsg: 'Tábua encaixada!', ev: 'placed_plank' },
   { id: '10', row: 3, col: 5, tile: 14, img: '/cave/creepyCorridor-24.png', kind: 'pickup', msg: 'Terceira nota misteriosa! (Na mochila)', ev: 'got_note' },
   { id: '5', row: 3, col: 7, tile: 13, img: '/cave/beam.gif', specialClass: 'special-beam', kind: 'beam', blockMsg: 'Algum explosivo à distância deve derrubar essa barreira.' },
-  { id: 'story_4', row: 3, col: 8, tile: 15, img: '/cave/book_4_closed.png', kind: 'story_portal', storyId: '4', reqBook: 'book_3', msg: 'Livro IV: O Aposentado' },
+  { id: 'story_4', row: 3, col: 8, tile: 15, img: '/cave/book_4_closed.png', kind: 'story_portal', storyId: '4', reqBook: 'book_3', msg: 'O Aposentado' },
 
-  { id: 'story_5', row: 4, col: 8, tile: 13, img: '/cave/book_5_closed.png', kind: 'story_portal', storyId: '5', reqBook: 'book_4', msg: 'Livro V: TOCA...!' },
+  { id: 'story_5', row: 4, col: 8, tile: 13, img: '/cave/book_5_closed.png', kind: 'story_portal', storyId: '5', reqBook: 'book_4', msg: 'TOCA...!' },
   { id: '13', row: 4, col: 10, tile: 13, img: '/cave/creepyCorridor-_148.png', kind: 'cog', need: '12', blockMsg: 'Falta uma manivela pra girar esse registro.', okMsg: 'Fechou a queda d\'água!', ev: 'stopped_water' },
   { id: '14', row: 4, col: 11, tile: 13, img: '/cave/waterOn.gif', clearedImg: '/cave/waterOff.gif', specialClass: 'special-water', kind: 'waterfall', blockMsg: 'Cachoeira forte demais pra atravessar!' },
-  { id: 'story_6', row: 4, col: 12, tile: 15, img: '/cave/book_6_closed.png', kind: 'story_portal', storyId: '6', reqBook: 'book_5', msg: 'Livro VI: Tá Chegando?' },
+  { id: 'story_6', row: 4, col: 12, tile: 15, img: '/cave/book_6_closed.png', kind: 'story_portal', storyId: '6', reqBook: 'book_5', msg: 'Tá Chegando?' },
 ];
 
 function renderCaveChapterScreen(savedCave = null, { justFell = false, justEarnedBook = null, remark = null } = {}) {
@@ -5725,6 +5738,7 @@ const DEV_SECTIONS = [
           ['route_/helena', '/helena (Caixa postal 18h54)'],
           ['route_/latas', '/latas (Santuário III · hex)'],
           ['route_/rascunho', '/rascunho (Tela Preta #04)'],
+          ['route_/telefone', '/telefone (Tela Preta #05)'],
           ['route_/log', '/log (recusa do operador)'],
         ],
       },

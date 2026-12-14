@@ -21,7 +21,7 @@ export function runStory2Princesa({
   registerCleanup,
 }) {
   document.body.className = 'story-mode-2';
-  document.title = 'naoclique // livro II';
+  document.title = 'naoclique // a princesa de papelão';
   if (resetIdleChillTimer) resetIdleChillTimer();
   playBgm('story2', { fadeInSec: 1.6 });
 
@@ -969,7 +969,7 @@ export function runStory2Princesa({
             st.guardCleared
               ? `<button type="button" class="s2-stage-prop s2-art-prop gold-book" data-stage-act="take_book" style="--x:85.5%; --y:66%;">
                    <span class="s2-prop-emoji">📕</span>
-                   <span class="s2-prop-tag">Pegar Livro II!</span>
+                   <span class="s2-prop-tag">Pegar o Livro!</span>
                  </button>`
               : ''
           }
@@ -1404,7 +1404,7 @@ export function runStory2Princesa({
           'happy'
         );
         narratorThenLog(
-          'A Princesa pegou o açaí, voltou pros stories e largou o Livro II no pufe.',
+          'A Princesa pegou o açaí, voltou pros stories e largou o livro no pufe.',
           'mano kkkkkkk a jornada épica inteira era um frete de açaí sem gorjeta. pega esse livro e vamo vazar.',
           'urgent'
         );
@@ -1652,13 +1652,13 @@ export function runStory2Princesa({
       if (missingClues) {
         sub.innerHTML = `
           <div class="s2-doc-callout" style="border-color:#b45309; background:#fffbeb; color:#78350f;">
-            ⚠️ <strong>Antes de sair:</strong> ainda falta coisa pro enigma do Livro II (${!st.scriptRead ? '[folha nos Bastidores] ' : ''}${!st.negativeFound ? '[negativo nos Bastidores] ' : ''}${!st.collarInspected ? '[coleira do Dragão]' : ''}). Dá pra voltar pelo mapa lá em cima.
+            ⚠️ <strong>Antes de sair:</strong> ainda falta coisa pro enigma do livro (${!st.scriptRead ? '[folha nos Bastidores] ' : ''}${!st.negativeFound ? '[negativo nos Bastidores] ' : ''}${!st.collarInspected ? '[coleira do Dragão]' : ''}). Dá pra voltar pelo mapa lá em cima.
           </div>
         `;
       }
       spots.innerHTML = !st.guardCleared
         ? `<button type="button" class="s2-spot-btn" data-bar-act="princess">👑 Falar com a Princesa</button>`
-        : `<button type="button" class="s2-spot-btn" data-bar-act="take_book" style="background:#be185d; color:#fff; border-color:#fde047;">📕 Pegar Livro II e Voltar pra Caverna</button>`;
+        : `<button type="button" class="s2-spot-btn" data-bar-act="take_book" style="background:#be185d; color:#fff; border-color:#fde047;">📕 Pegar o Livro e Voltar pra Caverna</button>`;
     }
 
     spots.querySelectorAll('[data-bar-act]').forEach((b) => {

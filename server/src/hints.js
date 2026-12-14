@@ -28,7 +28,7 @@ const HINTS_DB = {
 
   // --- OS 6 LIVROS DA CAVERNA ---
   book_1: {
-    title: 'Livro I — Última Página',
+    title: 'Fronteira da Burocracia — Última Página',
     hints: [
       'As duas pistas registradas na página esquerda escondem duas palavras em inglês que, juntas, formam o nome de um famoso jogo de fronteira.',
       'Traduza o Código Morse do Raio-X (.--. .- .--. . .-.) e volte 3 letras no alfabeto para cada letra de SOHDVH (S→P, O→L...).',
@@ -36,7 +36,7 @@ const HINTS_DB = {
     ],
   },
   book_2: {
-    title: 'Livro II — Última Página',
+    title: 'A Princesa de Papelão — Última Página',
     hints: [
       'A conta soma dois valores: o código hexadecimal da coleira (0x2F) convertido para decimal + o ano escondido no arquivo negativo_torre_02.png.',
       'Baixe negativo_torre_02.png na página esquerda e aumente o brilho/exposição ao máximo em qualquer editor de imagem para enxergar o texto gravado quase no preto puro.',
@@ -44,7 +44,7 @@ const HINTS_DB = {
     ],
   },
   book_3: {
-    title: 'Livro III — Última Página',
+    title: 'Hotel Serra Gelada — Última Página',
     hints: [
       'Cinza caindo no lugar de neve, um rádio chiando estática antes da sirene e um pai procurando uma garotinha.',
       'Pesquise a fala em inglês "Have you seen a little girl?" para identificar o clássico jogo de terror de PlayStation 1 ao qual a página se refere.',
@@ -52,7 +52,7 @@ const HINTS_DB = {
     ],
   },
   book_4: {
-    title: 'Livro IV — Última Página',
+    title: 'O Aposentado — Última Página',
     hints: [
       'O conto parodia um famoso assassino de terno preto do cinema que volta da aposentadoria por causa de um carro roubado e de um cachorro.',
       'Não procure a história do personagem fictício: olhe para a pessoa real que veste esse terno em Hollywood.',
@@ -60,7 +60,7 @@ const HINTS_DB = {
     ],
   },
   book_5: {
-    title: 'Livro V — Última Página',
+    title: 'TOCA...! — Última Página',
     hints: [
       'Pense na palavra que define as criaturas que cercaram o bar do lado de fora a noite inteira — mas agora fora da ficção.',
       'Na história do Brasil, existiu um grande líder real conhecido por esse mesmo nome que marcou a luta por liberdade.',
@@ -68,7 +68,7 @@ const HINTS_DB = {
     ],
   },
   book_6: {
-    title: 'Livro VI — Última Página',
+    title: 'Tá Chegando? — Última Página',
     hints: [
       'Este conto é sobre uma família inteira reunida. Procure uma pintura célebre da arte brasileira que leva exatamente esse tema como título.',
       'A obra se chama "A Família", pintada por um dos maiores nomes do modernismo brasileiro. Procure uma reprodução colorida da tela e olhe para a parte de baixo.',
@@ -80,7 +80,7 @@ const HINTS_DB = {
   cave_shelf: {
     title: 'Estante dos Seis Livros',
     hints: [
-      'Ignore a ordem de Livro I a Livro VI: cada livro guarda a resposta da sua última página (ela aparece escrita em cada livro na bandeja).',
+      'Ignore a ordem em que você encontrou os livros: cada livro guarda a resposta da sua última página (ela aparece escrita em cada livro na bandeja).',
       'Três livros guardam números e três guardam nomes. Nos três primeiros nichos da esquerda, coloque os números em ordem crescente (do menor para o maior).',
       'Nos três últimos nichos da direita, coloque os três livros de texto em ordem alfabética (de A a Z) pela primeira letra de cada resposta.',
     ],
@@ -180,9 +180,9 @@ const HINTS_DB = {
   riddle_voz: {
     title: 'Tela Preta #05',
     hints: [
-      'Esse era o celular dele fora do servidor: pegue o seu próprio celular na vida real e disque (11) 90000-1309.',
-      'Depois de tanto tempo trancado aqui dentro, o número dele não existe mais — ouça a gravação automática da sua operadora até o fim e leve a instrução final ao pé da letra.',
-      'A operadora sempre encerra dizendo "verifique o número... e digite/tente ______". Escreva apenas essa última palavra.',
+      'Repare na única palavra destacada da segunda frase — assim como em outros segredos do site, experimente visitá-la na barra de endereço do navegador (/telefone).',
+      'Em /telefone há apenas um papel com um número anotado. Pegue o seu próprio celular na vida real, ligue para esse número e ouça a gravação até o fim.',
+      'A gravação da operadora sempre encerra dizendo "...e digite/tente ______" (uma palavra que já estava na primeira frase da tela).',
     ],
   },
   riddle_treze: {

@@ -114,7 +114,7 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
           <div class="bk2-cover">
             <div class="bk2-cover-front">
               <div class="bk2-frame">
-                <div class="bk2-num">${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][Number(storyId)] || ''}</div>
+                <div class="bk2-num"></div>
                 <img src="/cave/book_${storyId}_closed.png" alt="" class="bk2-emblem" />
                 <div class="bk2-title">${title || ''}</div>
                 <div class="bk2-orn">✦ ✦ ✦</div>

@@ -43,7 +43,7 @@ const PHONE_ROOMS = { lobby: 'RECEPÇÃO', bar: 'BAR', corredor: '2º ANDAR', co
 export function runStory3SerraGelada({ app, setOperatorRemark, resetIdleChillTimer, finishStory, returnToCave, caveState, registerCleanup  }) {
   registerCleanup?.(() => { persist(); dispose(); });
   document.body.className = 'story-mode-3sg';
-  document.title = 'naoclique // livro III';
+  document.title = 'naoclique // hotel serra gelada';
   if (resetIdleChillTimer) resetIdleChillTimer();
   if (!document.getElementById('sg-font')) {
     const lk = document.createElement('link');

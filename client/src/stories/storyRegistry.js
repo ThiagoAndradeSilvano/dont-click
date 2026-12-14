@@ -27,7 +27,7 @@ export const BOOKS_META = {
     id: 'book_1',
     storyId: '1',
     title: 'Fronteira da Burocracia',
-    subtitle: 'Livro I // Crônicas de Vostok-Cinza',
+    subtitle: 'Crônicas de Vostok-Cinza',
     themeClass: 'book-theme-sepia',
     prologuePages: [
       {
@@ -55,7 +55,7 @@ export const BOOKS_META = {
     id: 'book_2',
     storyId: '2',
     title: 'A Princesa de Papelão',
-    subtitle: 'Livro II // Bastidores de Fita Crepe',
+    subtitle: 'Bastidores de Fita Crepe',
     themeClass: 'book-theme-pink',
     prologuePages: [
       {
@@ -112,7 +112,7 @@ export const BOOKS_META = {
     id: 'book_3',
     storyId: '3',
     title: 'Hotel Serra Gelada',
-    subtitle: 'Livro III // Câmera Fixa',
+    subtitle: 'Câmera Fixa',
     themeClass: 'book-theme-noir',
     prologuePages: [
       {
@@ -137,7 +137,7 @@ export const BOOKS_META = {
     id: 'book_4',
     storyId: '4',
     title: 'O Aposentado',
-    subtitle: 'Livro IV // Noite de Pagamento',
+    subtitle: 'Noite de Pagamento',
     themeClass: 'book-theme-noir',
     prologuePages: [
       {
@@ -162,7 +162,7 @@ export const BOOKS_META = {
     id: 'book_5',
     storyId: '5',
     title: 'TOCA...!',
-    subtitle: 'Livro V // Edição Extra Nº 13',
+    subtitle: 'Edição Extra Nº 13',
     themeClass: 'book-theme-crimson',
     prologuePages: [
       {
@@ -187,7 +187,7 @@ export const BOOKS_META = {
     id: 'book_6',
     storyId: '6',
     title: 'Tá Chegando?',
-    subtitle: 'Livro VI // Cartucho de 16 bits + Foto de Filme',
+    subtitle: 'Cartucho de 16 bits + Foto de Filme',
     themeClass: 'book-theme-crt',
     prologuePages: [
       {

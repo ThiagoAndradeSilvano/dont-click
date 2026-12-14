@@ -40,7 +40,7 @@ const PALETTES = [
 export function runStory6TaChegando({ app, setOperatorRemark, resetIdleChillTimer, finishStory, returnToCave, caveState, registerCleanup  }) {
   registerCleanup?.(() => { dispose(); });
   document.body.className = 'story-mode-6tc';
-  document.title = 'naoclique // livro VI';
+  document.title = 'naoclique // tá chegando?';
   if (resetIdleChillTimer) resetIdleChillTimer();
   if (!document.getElementById('tc6-font')) {
     const lk = document.createElement('link');

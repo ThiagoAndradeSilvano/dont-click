@@ -75,7 +75,7 @@ const MIC = { x: 470, y: 330 };
 export function runStory5Toca({ app, setOperatorRemark, resetIdleChillTimer, finishStory, returnToCave, caveState, registerCleanup  }) {
   registerCleanup?.(() => { dispose(); });
   document.body.className = 'story-mode-5t';
-  document.title = 'naoclique // livro V';
+  document.title = 'naoclique // toca...!';
   if (resetIdleChillTimer) resetIdleChillTimer();
   if (!document.getElementById('toca-font')) {
     const lk = document.createElement('link');

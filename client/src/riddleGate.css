@@ -105,6 +105,12 @@
   letter-spacing: 0.06em;
   font-variant-numeric: lining-nums tabular-nums;
 }
+.rg-line .rg-hi {
+  color: #ffffff;
+  text-shadow: 0 0 14px rgba(255, 248, 220, 0.45);
+  border-bottom: 1px solid rgba(255, 248, 220, 0.42);
+  padding-bottom: 1px;
+}
 @keyframes rgIn {
   from { opacity: 0; filter: blur(6px); }
   to { opacity: 1; filter: none; }
