@@ -10,7 +10,8 @@
 import './riddleGate.css';
 import { openHintModal } from './hintWidget.js';
 
-// --- som: guarda todo AudioContext criado pelo jogo pra poder calar tudo enquanto a tela preta está aberta
+// --- som + loops de animação: guarda AudioContexts e pausa requestAnimationFrame dos livros/minijogos
+// enquanto a Tela Preta estiver aberta, para o jogador poder clicar no disquete até no meio de um conto de ação!
 const CONTEXTS = new Set();
 const NativeAC = window.AudioContext || window.webkitAudioContext;
 if (NativeAC && !NativeAC.__rgTracked) {
@@ -20,6 +21,25 @@ if (NativeAC && !NativeAC.__rgTracked) {
   TrackedAC.__rgTracked = true;
   if (window.AudioContext) window.AudioContext = TrackedAC;
   if (window.webkitAudioContext) window.webkitAudioContext = TrackedAC;
+}
+
+const NativeRAF = window.requestAnimationFrame?.bind(window);
+const NativeCAF = window.cancelAnimationFrame?.bind(window);
+let rafFrozen = false;
+let pausedRafSeq = 9000000;
+const PAUSED_RAFS = new Map();
+if (NativeRAF && !window.__rgRafTracked) {
+  window.__rgRafTracked = true;
+  window.requestAnimationFrame = (cb) => {
+    if (!rafFrozen) return NativeRAF(cb);
+    const fakeId = ++pausedRafSeq;
+    PAUSED_RAFS.set(fakeId, cb);
+    return fakeId;
+  };
+  window.cancelAnimationFrame = (id) => {
+    if (PAUSED_RAFS.delete(id)) return;
+    NativeCAF?.(id);
+  };
 }
 
 // ---------------------------------------------------------------- trilha ambiente exclusiva da Tela Preta
@@ -493,6 +513,7 @@ function showDisk(disk, { silent = false } = {}) {
 // ---------------------------------------------------------------- congela o jogo por baixo
 function freeze() {
   if (frozen) return;
+  rafFrozen = true;
   const media = [...document.querySelectorAll('audio, video')].filter((m) => !m.paused);
   media.forEach((m) => { try { m.pause(); } catch {} });
   const ctxs = [...CONTEXTS].filter((c) => c.state === 'running');
@@ -514,6 +535,12 @@ function unfreeze() {
   stopBlackMusic(0.9);
   if (!frozen) return;
   const f = frozen; frozen = null;
+  rafFrozen = false;
+  if (PAUSED_RAFS.size && NativeRAF) {
+    const cbs = [...PAUSED_RAFS.values()];
+    PAUSED_RAFS.clear();
+    cbs.forEach((cb) => NativeRAF(cb));
+  }
   ['keydown', 'keyup', 'keypress'].forEach((k) => window.removeEventListener(k, f.block, true));
   f.ctxs.forEach((c) => { try { c.resume(); } catch {} });
   f.media.forEach((m) => { try { m.play(); } catch {} });

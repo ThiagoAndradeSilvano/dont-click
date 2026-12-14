@@ -3,7 +3,7 @@ import { BOOKS_META, openBookReaderModal, openFinalShelfModal, launchStory, stop
 import { createTroteScope, TROTE_RUNNERS } from './trote.js';
 import { renderSantuarioScreen, stopSantuario } from './santuario/santuario.js';
 import { renderArquivoScreen, stopArquivo } from './arquivo/arquivo.js';
-import { initRiddleGate, syncRiddleGate } from './riddleGate.js';
+import { initRiddleGate, syncRiddleGate, isRiddleOpen } from './riddleGate.js';
 import { openHintModal, openUselessClickerHintModal } from './hintWidget.js';
 import { playBgm, stopBgm, duckBgm } from './soundtracks.js';
 import {
@@ -337,7 +337,7 @@ const IDLE_NUDGE_MIN_GAP_MS = 75000;
 let lastIdleNudgeAt = 0;
 
 function canIdleNudge() {
-  if (isOverheatedLocal || document.hidden || isVoiceSpeakingNow) return false;
+  if (isOverheatedLocal || document.hidden || isVoiceSpeakingNow || isRiddleOpen()) return false;
   if (!isLogPresentOnScreen() || !document.getElementById('operator-msg')) return false;
   // Não atropela a intro da caverna, prólogo de livro aberto nem livro/enigma aberto na tela
   if (document.querySelector('.csb-intro') || document.getElementById('story-portal-overlay')) return false;
@@ -6113,13 +6113,13 @@ function mountDevTestPanel() {
 // ============================================================================
 // BOOT
 // ============================================================================
-// a tela preta só cai quando não estraga nada: fora de conto, minijogo, abertura de livro, vídeo, cena e fala do `log`
+// o disquete bugado pode aparecer a QUALQUER momento pós-Despertar (inclusive dentro dos 6 livros,
+// páginas abertas dos livros, caverna, subsolo, clicker e minijogos do santuário!) — só não durante
+// o erro do Despertar nem dentro da Sala Branca final (O Arquivo).
 function isRiddleSafe() {
   if (document.visibilityState !== 'visible') return false;
-  if (document.body?.className?.includes('story-mode-')) return false;
   if (['awakening_error', 'crashed', 'shitty_loading', 'arquivo', 'arquivo_done'].includes(currentStage)) return false;
-  if (document.querySelector('.bk2, .si, .csb-intro, .lb-overlay, .sn-battle, .sn-juncao, .sn-plaque, .fs-scene, .arq-modal-ov, .arq-climax-ov')) return false;
-  if (isLogBusy()) return false;
+  if (document.querySelector('.arq-root, .arq-climax-ov, .neterror-page')) return false;
   return true;
 }
 
