@@ -201,7 +201,8 @@ export const BOOKS_META = {
       'Assim que o primeiro raio amarelo bateu no asfalto, o microfone apitou pela última vez, a canção enfim terminou e os mortos foram embora em fila indiana, calmos — com o Juninho olhando para trás por último só para mandar um joinha. Sentados no meio-fio de avental sujo, Nonato, Tia Cida e Seu Filó viram o sol nascer para todo mundo, vivos e mortos.',
     ],
     recordedClues: [],
-    riddle: '<em>Os de fora nunca existiram.<br/>Apenas um fez a diferença de verdade.</em>',
+    pageWatermark: '1695',
+    riddle: '<em>“Para o nosso xará: o dia de sua morte foi marcado para sempre...”</em><br/><span style="display:block; margin-top:6px; font-style:normal;">— Zumbizinho do Minecraft.</span>',
   },
   book_6: {
     id: 'book_6',
@@ -307,6 +308,7 @@ export function openBookReaderModal(
         </div>
       </div>
       <div class="book-page book-page-right">
+        ${meta.pageWatermark ? `<div class="book-page-watermark" aria-hidden="true">${meta.pageWatermark}</div>` : ''}
         <div class="book-right-top" style="display:flex; flex-direction:column; gap:8px;">
           <div class="book-page-num">Última Página // Enigma</div>
           ${cluesHtml}

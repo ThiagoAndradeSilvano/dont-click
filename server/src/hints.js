@@ -62,8 +62,8 @@ const HINTS_DB = {
   book_5: {
     title: 'TOCA...! — Última Página',
     hints: [
-      'Pense na palavra que define as criaturas que cercaram o bar do lado de fora a noite inteira — mas agora fora da ficção.',
-      'Na história do Brasil, existiu um grande líder real conhecido por esse mesmo nome que marcou a luta por liberdade.',
+      'Repare em quem assina o bilhete ("Zumbizinho") falando de um "xará" famoso e no ano estampado grande no fundo da página (1695).',
+      'Na história do Brasil, que grande líder real tinha esse mesmo nome ("Zumbi") e morreu em 1695 — num dia que ficou marcado para sempre como o Dia da Consciência Negra?',
       'Digite o nome histórico completo pelo qual ele é lembrado (três palavras, incluindo o quilombo que liderou).',
     ],
   },

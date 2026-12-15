@@ -203,6 +203,30 @@
 .book-epilogue-p:last-child {
   margin-bottom: 0;
 }
+
+.book-page-right {
+  position: relative;
+}
+.book-page-right > *:not(.book-page-watermark) {
+  position: relative;
+  z-index: 2;
+}
+.book-page-watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-weight: 900;
+  font-size: clamp(68px, 18vw, 128px);
+  letter-spacing: 0.06em;
+  color: rgba(62, 28, 8, 0.16);
+  transform: rotate(-6deg);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
 .book-feedback { font-family: monospace; font-size: 12px; color: #dc2626; min-height: 18px; }
 .book-solved-box { font-size: 13px; padding: 10px; background: rgba(22, 163, 74, 0.14); border-radius: 4px; }
 
@@ -4425,6 +4449,19 @@ body:is([class*='story-mode-'], [data-story-cur]) :is(
     width: 32%;
     max-height: 58%;
     overflow-y: auto;
+    z-index: 2;
+  }
+  .book-open-spread.has-spread[data-book='book_5'] .book-page-watermark {
+    position: absolute;
+    inset: auto;
+    left: 54.1%;
+    top: 44%;
+    width: 35.6%;
+    height: 34%;
+    font-size: clamp(58px, 8.8cqw, 126px);
+    color: rgba(62, 28, 8, 0.16);
+    mix-blend-mode: multiply;
+    z-index: 1;
   }
   .book-open-spread.has-spread[data-book='book_5'] #book-modal-close {
     position: absolute;
