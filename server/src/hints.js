@@ -30,7 +30,7 @@ const HINTS_DB = {
   book_1: {
     title: 'Fronteira da Burocracia — Última Página',
     hints: [
-      'As duas pistas registradas na página esquerda escondem duas palavras em inglês que, juntas, formam o nome de um famoso jogo de fronteira.',
+      'As duas pistas registradas acima do enigma escondem duas palavras em inglês que, juntas, formam o nome de um famoso jogo de fronteira.',
       'Traduza o trecho em árabe (significa "letras do alfabeto"), traduza o Código Morse do Raio-X (.--. .- .--. . .-.) e volte 3 letras no alfabeto para cada letra de SOHDVH (S→P, O→L...).',
       'Com o nome do jogo em mãos (Papers, Please), pesquise a frase exata "Destructoid\'s Best of" "PC Exclusive" para descobrir o ano de 4 dígitos daquele prêmio.',
     ],
@@ -38,9 +38,9 @@ const HINTS_DB = {
   book_2: {
     title: 'A Princesa de Papelão — Última Página',
     hints: [
-      'A conta soma dois valores: o código hexadecimal da coleira (0x2F) convertido para decimal + o ano escondido no arquivo negativo_torre_02.png.',
-      'Baixe negativo_torre_02.png na página esquerda e aumente o brilho/exposição ao máximo em qualquer editor de imagem para enxergar o texto gravado quase no preto puro.',
-      'O negativo descreve o primeiro filme "O Diário da Princesa" ("The Princess Diaries"). Pegue o ano de lançamento desse primeiro filme e some com 47 (valor decimal de 0x2F).',
+      'A conta soma dois valores: o código hexadecimal da coleira da fera (0x2F) convertido para decimal + o ano de lançamento escondido na foto escura.',
+      'Clique em "baixar foto" acima do enigma e aumente o brilho/exposição ao máximo em qualquer editor de imagem para enxergar o texto gravado quase no preto puro.',
+      'A foto revelada descreve o primeiro filme "O Diário da Princesa" ("The Princess Diaries"). Pegue o ano de lançamento desse primeiro filme e some com 47 (valor decimal de 0x2F).',
     ],
   },
   book_3: {

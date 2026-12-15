@@ -149,33 +149,59 @@
 
 /* Barra de rolagem fina em tom de tinta sépia (sem o trilho branco feio do Windows!) */
 .book-open-spread,
-.book-page {
+.book-page,
+.book-left-top,
+.book-right-top {
   scrollbar-width: thin;
   scrollbar-color: rgba(78, 52, 28, 0.36) transparent;
 }
 .book-open-spread::-webkit-scrollbar,
-.book-page::-webkit-scrollbar {
+.book-page::-webkit-scrollbar,
+.book-left-top::-webkit-scrollbar,
+.book-right-top::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
 .book-open-spread::-webkit-scrollbar-button,
-.book-page::-webkit-scrollbar-button {
+.book-page::-webkit-scrollbar-button,
+.book-left-top::-webkit-scrollbar-button,
+.book-right-top::-webkit-scrollbar-button {
   display: none;
   width: 0;
   height: 0;
 }
 .book-open-spread::-webkit-scrollbar-track,
-.book-page::-webkit-scrollbar-track {
+.book-page::-webkit-scrollbar-track,
+.book-left-top::-webkit-scrollbar-track,
+.book-right-top::-webkit-scrollbar-track {
   background: transparent;
 }
 .book-open-spread::-webkit-scrollbar-thumb,
-.book-page::-webkit-scrollbar-thumb {
+.book-page::-webkit-scrollbar-thumb,
+.book-left-top::-webkit-scrollbar-thumb,
+.book-right-top::-webkit-scrollbar-thumb {
   background: rgba(78, 52, 28, 0.34);
   border-radius: 999px;
 }
 .book-open-spread::-webkit-scrollbar-thumb:hover,
-.book-page::-webkit-scrollbar-thumb:hover {
+.book-page::-webkit-scrollbar-thumb:hover,
+.book-left-top::-webkit-scrollbar-thumb:hover,
+.book-right-top::-webkit-scrollbar-thumb:hover {
   background: rgba(78, 52, 28, 0.58);
+}
+
+.book-epilogue {
+  margin-top: 8px;
+}
+.book-epilogue-p {
+  margin: 0 0 0.65em;
+  font-size: 13.5px;
+  line-height: 1.52;
+  opacity: 0.93;
+  text-indent: 1.05em;
+}
+.book-epilogue-p:last-child {
+  margin-bottom: 0;
 }
 .book-feedback { font-family: monospace; font-size: 12px; color: #dc2626; min-height: 18px; }
 .book-solved-box { font-size: 13px; padding: 10px; background: rgba(22, 163, 74, 0.14); border-radius: 4px; }
@@ -4328,15 +4354,28 @@ body:is([class*='story-mode-'], [data-story-cur]) :is(
     top: var(--pg-top);
     width: var(--pg-w);
     height: var(--pg-h);
-    padding: 0 6px 0 0;
+    padding: 0 2px 0 0;
     box-sizing: border-box;
     border: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    gap: 1.1cqh;
+    overflow: hidden;
+    gap: 0.9cqh;
   }
   .book-open-spread.has-spread .book-page-left { left: var(--pg-left-l); }
   .book-open-spread.has-spread .book-page-right { left: var(--pg-left-r); justify-content: space-between; }
+
+  .book-open-spread.has-spread:not([data-book='book_5']) .book-left-top,
+  .book-open-spread.has-spread:not([data-book='book_5']) .book-right-top {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 5px;
+  }
+  .book-open-spread.has-spread:not([data-book='book_5']) .book-left-foot,
+  .book-open-spread.has-spread:not([data-book='book_5']) #book-modal-close {
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
 
   /* No Livro V (HQ), as duas tiras retangulares desenhadas embaixo (y: 83.2%..90.4%) abrigam os botões de rodapé! */
   .book-open-spread.has-spread[data-book='book_5'] .book-page {
@@ -4351,8 +4390,9 @@ body:is([class*='story-mode-'], [data-story-cur]) :is(
     top: 20.4%;
     left: 12.4%;
     width: 32%;
-    max-height: 44%;
+    max-height: 49%;
     overflow-y: auto;
+    padding-right: 5px;
   }
   .book-open-spread.has-spread[data-book='book_5'] .book-page-left .book-status {
     position: absolute;
@@ -4406,6 +4446,14 @@ body:is([class*='story-mode-'], [data-story-cur]) :is(
 
   .book-open-spread.has-spread .book-title { font-size: clamp(14px, 2.2cqw, 21px); }
   .book-open-spread.has-spread .book-summary { font-size: clamp(10.5px, 1.2cqw, 14px); line-height: 1.42; margin: 4px 0 0; }
+  .book-open-spread.has-spread .book-epilogue { margin-top: 6px; }
+  .book-open-spread.has-spread .book-epilogue-p {
+    font-size: clamp(10.5px, 1.14cqw, 13.4px);
+    line-height: 1.46;
+    margin: 0 0 0.58em;
+    text-indent: 1em;
+  }
+  .book-open-spread.has-spread .book-epilogue-p:last-child { margin-bottom: 0; }
   .book-open-spread.has-spread .book-riddle {
     padding: clamp(8px, 1.1cqw, 13px);
     font-size: clamp(10.5px, 1.22cqw, 14.5px);

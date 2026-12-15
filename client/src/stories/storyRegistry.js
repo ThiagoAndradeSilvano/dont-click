@@ -44,7 +44,11 @@ export const BOOKS_META = {
       },
     ],
     prologue: 'No inverno cinzento da fronteira dividida, você foi convocado às pressas para assumir o Posto 04. Cinco dias de nevasca, falsificadores e segredos de Estado aguardam do outro lado do vidro.',
-    summary: 'Você sobreviveu a 5 dias na cabine do Posto 04 enfrentando falsificadores de brasão, contrabandistas, fugitivos procurados e mensageiros clandestinos.',
+    epilogue: [
+      'Durante cinco dias gelados na cabine do Posto 04, você conferiu pesos, confrontou brasões falsificados, barrou subornos, bateu o raio-X em malas chumbadas e acendeu a lâmpada roxa sobre passaportes que nem deveriam existir — contando cada moeda no fim do expediente para manter o carvão aceso por mais uma noite.',
+      'Na quinta noite, porém, não foi nenhum exército que derrubou a muralha. Ao ler o comunicado noturno no rádio, um porta-voz cansado do Ministério se atrapalhou com as folhas e anunciou ao vivo que a travessia estava liberada “imediatamente, sem demora”. Ninguém tinha mandado ele dizer aquilo.',
+      'Em poucos minutos, a fila silenciosa da Estrada-Morta virou multidão com lanternas e marretas nas mãos. Os portões cederam sem um único disparo, o rádio do supervisor morreu em chiado e o Posto 04 amanheceu deserto — restando apenas o manual aberto, cinza fria no aquecedor e um carimbo ainda úmido sobre o balcão.',
+    ],
     recordedClues: [
       '• Raio-X:  .--.  .-  .--.  .  .-.',
       '• 3 passos para trás no <bdi dir="rtl">حروف الأبجدية</bdi>: SOHDVH',
@@ -96,7 +100,11 @@ export const BOOKS_META = {
       },
     ],
     prologue: 'Um reino cenográfico em greve geral: atravesse 7 cenários interativos, use os itens do seu alforje e não deixe de investigar a câmara escura nos bastidores.',
-    summary: 'Você superou os 7 cenários do Reino de Papelão — do sindicato equino e do RH do Troll até o dragão asmático, os disjuntores 220V e a cobertura da Princesa.',
+    epilogue: [
+      'Cena após cena, o reino inteiro colado com fita crepe voltou a funcionar nos bastidores: o Bardo fez fila na açaiteria, o nobre corcel encerrou a greve do sindicato de barriga cheia, o Troll dos Recursos Humanos carimbou sua ficha na ponte de celofane e a fera asmática finalmente se encolheu para roncar depois que a poeira baixou e os disjuntores de 220 volts acordaram o elevador da torre.',
+      'Lá no alto da cobertura, iluminada por um ring light em vez de tochas, a Princesa não queria saber de espada prateada nem de resgate dramático. Ela pegou o copo de quinhentos mililitros de açaí com granola, liberou a senha da rede real, voltou imediatamente a gravar seus stories e largou o livro pesado em cima do pufe sem nem desviar o olhar da tela.',
+      'Lá embaixo, alguém puxou a cordinha da cortina de veludo, as estrelas pintadas a guache balançaram nos prendedores de roupa e a armadura de papel-alumínio pôde enfim descansar — o conto teve o seu final feliz, mesmo sem ninguém seguir uma única linha do roteiro.',
+    ],
     recordedClues: [
       '• Coleira da Fera (hexadecimal &gt; decimal): 0x2F',
       '• Foto escura da câmara escura "escura demais para enxergar algo..."',
@@ -129,7 +137,11 @@ export const BOOKS_META = {
       },
     ],
     prologue: 'Um hotel de serra fechado, neve até a janela e um único caseiro com um molho de chaves. O último que aceitou o serviço deixou uma pasta de folhas datilografadas e nenhum endereço.',
-    summary: 'Você sobreviveu a um inverno inteiro no Hotel Serra Gelada, saiu do labirinto pisando nas próprias pegadas e descobriu que sempre foi o caseiro.',
+    epilogue: [
+      'O inverno inteiro se arrastou atrás de janelas travadas pela nevasca, telefones mudos que só devolviam chiado pelos corredores e mesas de jantar postas por mãos invisíveis num salão vazio. Entre a caldeira do porão e dez folhas datilografadas repetindo a mesma frase sem nunca sair igual, o hotel foi apagando devagar a linha entre quem tinha acabado de chegar e quem nunca tinha ido embora.',
+      'Lá fora, no labirinto de sebes sob a tempestade, passos pesados farejaram seus rastros frescos um por um na neve funda. Só caminhando de costas dentro das próprias pegadas e alcançando a laje de pedra fria você conseguiu deixar o perseguidor sentado no fundo de um beco sem saída, imóvel, enquanto o vento cobria o caminho.',
+      'De volta à recepção, o retrato antigo atrás do balcão finalmente ganhou nitidez sob a poeira do vidro: Baile de Inverno — Hotel Serra Gelada — 31.12.1958. Bem na primeira fila, de gorro e sorriso aberto para o flash como quem nunca saiu dali, estava você — o caseiro, desde o princípio.',
+    ],
     recordedClues: [],
     riddle: '<em>Não era neve o que caía do céu.<br/>O rádio chiou antes da sirene tocar.<br/><br/>“Have you seen a little girl?”</em><br/><br/><strong>( ____ )</strong>',
   },
@@ -154,7 +166,11 @@ export const BOOKS_META = {
       },
     ],
     prologue: 'Um matador aposentado, um Opala roubado e um vira-lata caramelo levado de troféu. Quatro capítulos de chumbo até o iate da família Peixoto.',
-    summary: 'Você atravessou o desmanche, respeitou (ou não) as regras do Hotel Palácio, limpou a Boate Aquário e afundou o Gigante II pra trazer o Moeda de volta.',
+    epilogue: [
+      'Cinco anos de silêncio terminaram na noite em que o filho do velho Peixoto achou o Opala preto bonito no semáforo e levou o Moeda — o vira-lata caramelo que a Lena tinha deixado — como troféu para o litoral. Desenterrar a maleta debaixo do cimento do porão significava voltar para uma cidade que ainda lembrava cada regra do Hotel Palácio.',
+      'Das poças de óleo do desmanche às luzes azuis da Boate Aquário, até o cais do Guarujá sob chuva fina, cada dívida que a família Peixoto achava que o dinheiro comprava foi cobrada à vista. Quando o casco do iate Gigante II finalmente cedeu, a embarcação afundou devagar de proa na água escura, com a banda do convés tocando o último acorde até o fim.',
+      'À deriva num bote salva-vidas sob a garoa da madrugada, um homem exausto de terno encharcado recuperava o fôlego ao lado de um caramelo molhado abanando o rabo e olhando para trás — e ali mesmo, esquecido debaixo do banco de madeira, repousava um livro que ninguém tinha levado para bordo.',
+    ],
     recordedClues: [],
     riddle: '<em>Quem veste o terno.<br/>Nasceu bem longe de Hollywood.</em>',
   },
@@ -179,7 +195,11 @@ export const BOOKS_META = {
       },
     ],
     prologue: 'Sexta-feira 13 num boteco cercado de zumbi. Uma porta de aço, uma jukebox e uma estufa de coxinha até o sol nascer.',
-    summary: 'Você segurou a porta do Saideira a noite inteira, acalmou a horda com a música certa e entregou o microfone pro Marquinho na hora em que o sol nasceu.',
+    epilogue: [
+      'A sexta-feira treze transformou o boteco Saideira na última trincheira acesa da Rua Treze. Do lado de fora da porta de aço arriada, o bairro inteiro empurrava a grade — não atrás de cérebro, mas gritando em coro por um único pedido musical interrompido pela metade, enquanto a Tia Cida fritava salgado sem parar e o Seu Filó se recusava a largar seu caixote.',
+      'De hora em hora madrugada adentro, Nonato correu entre o ferrolho, as fichas da jukebox e a estufa de coxinhas, acalmando a multidão pela fresta com o repertório certo até o último assalto antes da alvorada, quando o Marquinho deslizou sua carteira de couro gasta por baixo da porta.',
+      'Assim que o primeiro raio amarelo bateu no asfalto, o microfone apitou pela última vez, a canção enfim terminou e os mortos foram embora em fila indiana, calmos — com o Juninho olhando para trás por último só para mandar um joinha. Sentados no meio-fio de avental sujo, Nonato, Tia Cida e Seu Filó viram o sol nascer para todo mundo, vivos e mortos.',
+    ],
     recordedClues: [],
     riddle: '<em>Os de fora nunca existiram.<br/>Apenas um fez a diferença de verdade.</em>',
   },
@@ -204,7 +224,11 @@ export const BOOKS_META = {
       },
     ],
     prologue: 'Carta de motorista com três semanas, perua lotada, isopor no colo da mãe e um pai que jura conhecer um atalho. A praia fica logo ali. Fica sempre logo ali.',
-    summary: 'Você dirigiu a perua da família a noite inteira sem sair do lugar, colecionou fotos que o pai não conseguiu negar e chegou na praia no primeiro dia do ano, com uma carona que nunca tinha chegado.',
+    epilogue: [
+      'O que começou às quatro da manhã do dia trinta de dezembro dentro de uma perua bege abarrotada — isopor no colo da mãe, bicicleta amarrada na traseira, cachorra caramelo enjoada antes de sair da garagem e uma carteira de motorista com três semanas no volante — virou uma madrugada sem fim pelo atalho que o pai jurava conhecer de olhos fechados.',
+      'Entre chiados de previsão do tempo no rádio AM, postos de estrada congelados em filme 35 milímetros, placas prometendo pastel e praia “a dois quilômetros” e fotografias que nem a teimosia do pai conseguia desmentir, o laço interminável de asfalto enfim se desfez quando ele aceitou dar o braço a torcer e pedir informação.',
+      'Na manhã de primeiro de janeiro, a neblina roxa abriu espaço para o sol dourado e o cheiro de maresia. A perua estacionou na areia à beira do Atlântico com a família inteira reunida diante das ondas — e pousada em silêncio sobre o painel, logo abaixo do para-brisa, ficou uma pequena flor de laranjeira deixada pela carona que finalmente tinha chegado.',
+    ],
     recordedClues: [],
     riddle: '<em>Outra igual a esta já posou em tinta, imóvel.<br/>Quem assinou — e a cor do felino.</em>',
   },
@@ -252,6 +276,14 @@ export function openBookReaderModal(
     `
     : '';
 
+  const epilogueParagraphs = Array.isArray(meta.epilogue) && meta.epilogue.length > 0
+    ? meta.epilogue
+    : [meta.summary || ''];
+  const epilogueHtml = epilogueParagraphs
+    .filter(Boolean)
+    .map((p) => `<p class="book-epilogue-p">${p}</p>`)
+    .join('');
+
   const modal = document.createElement('div');
   modal.id = 'book-reader-modal';
   modal.className = 'book-modal-backdrop';
@@ -260,11 +292,10 @@ export function openBookReaderModal(
       <div class="book-page book-page-left">
         <div class="book-left-top">
           <div class="book-badge">${meta.subtitle}</div>
-          <h2 class="book-title" style="margin-top:6px;">${meta.title}</h2>
-          <p class="book-summary">${meta.summary}</p>
+          <h2 class="book-title" style="margin-top:5px;">${meta.title}</h2>
+          <div class="book-epilogue">${epilogueHtml}</div>
         </div>
-        ${cluesHtml}
-        <div class="book-left-foot" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="book-left-foot" style="display:flex; flex-direction:column; gap:7px;">
           <div class="book-status ${isSolved ? 'solved' : 'pending'}">
             ${isSolved ? '✓ ENIGMA RESOLVIDO — PRÓXIMO LIVRO LIBERADO' : '✦ RESOLVA A ÚLTIMA PÁGINA PARA DESTRAVAR O PRÓXIMO LIVRO'}
           </div>
@@ -276,8 +307,9 @@ export function openBookReaderModal(
         </div>
       </div>
       <div class="book-page book-page-right">
-        <div class="book-right-top" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="book-right-top" style="display:flex; flex-direction:column; gap:8px;">
           <div class="book-page-num">Última Página // Enigma</div>
+          ${cluesHtml}
           <blockquote class="book-riddle">${meta.riddle}</blockquote>
           ${
             isSolved
