@@ -106,7 +106,7 @@ export const BOOKS_META = {
       filename: 'foto_aumente_a_luz.png',
       label: '⬇ baixar foto',
     },
-    riddle: '<strong>lançamento + coleira:</strong>',
+    riddle: '<em>“Ouvi, ó mui galhardo e destemido cavaleiro destas terras: por decreto real de Vossa Alteza Sereníssima, haveis de ajuntar, em soleníssima e aritmética aliança, a era do augusto <strong>lançamento</strong> ao fardo gravado na <strong>coleira</strong> — pois somente de tal régia soma há de brotar o algarismo que desencantará este pergaminho!”</em>',
   },
   book_3: {
     id: 'book_3',
