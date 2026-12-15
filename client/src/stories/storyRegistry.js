@@ -99,14 +99,14 @@ export const BOOKS_META = {
     summary: 'Você superou os 7 cenários do Reino de Papelão — do sindicato equino e do RH do Troll até o dragão asmático, os disjuntores 220V e a cobertura da Princesa.',
     recordedClues: [
       '• Coleira da Fera (hexadecimal &gt; decimal): 0x2F',
-      '• Negativo da Câmara Escura (escuro demais a olho nu — aumente o brilho/exposição):',
+      '• Foto escura da câmara escura "escura demais para enxergar algo..."',
     ],
     evidenceDownload: {
       url: '/story2/negativo_torre_02.png',
-      filename: 'negativo_aumente_a_luz.png',
-      label: '⬇ baixar negativo',
+      filename: 'foto_aumente_a_luz.png',
+      label: '⬇ baixar foto',
     },
-    riddle: 'Revele o que foi gravado no escuro do negativo.<br/><br/><strong>[ Ano de lançamento do filme ] + [ Coleira em decimal ] = ____</strong>',
+    riddle: 'Revele o que foi gravado no escuro da foto.<br/><br/><strong>[ Ano de lançamento do filme ] + [ Coleira em decimal ] = ____</strong>',
   },
   book_3: {
     id: 'book_3',
