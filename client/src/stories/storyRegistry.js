@@ -106,7 +106,7 @@ export const BOOKS_META = {
       filename: 'foto_aumente_a_luz.png',
       label: '⬇ baixar foto',
     },
-    riddle: 'Revele o que foi gravado no escuro da foto.<br/><br/><strong>[ Ano de lançamento do filme ] + [ Coleira em decimal ] = ____</strong>',
+    riddle: '<strong>lançamento + coleira:</strong>',
   },
   book_3: {
     id: 'book_3',
