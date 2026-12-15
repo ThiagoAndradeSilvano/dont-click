@@ -31,7 +31,7 @@ const HINTS_DB = {
     title: 'Fronteira da Burocracia — Última Página',
     hints: [
       'As duas pistas registradas na página esquerda escondem duas palavras em inglês que, juntas, formam o nome de um famoso jogo de fronteira.',
-      'Traduza o Código Morse do Raio-X (.--. .- .--. . .-.) e volte 3 letras no alfabeto para cada letra de SOHDVH (S→P, O→L...).',
+      'Traduza o trecho em árabe (significa "letras do alfabeto"), traduza o Código Morse do Raio-X (.--. .- .--. . .-.) e volte 3 letras no alfabeto para cada letra de SOHDVH (S→P, O→L...).',
       'Com o nome do jogo em mãos (Papers, Please), pesquise a frase exata "Destructoid\'s Best of" "PC Exclusive" para descobrir o ano de 4 dígitos daquele prêmio.',
     ],
   },

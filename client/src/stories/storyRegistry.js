@@ -47,7 +47,7 @@ export const BOOKS_META = {
     summary: 'Você sobreviveu a 5 dias na cabine do Posto 04 enfrentando falsificadores de brasão, contrabandistas, fugitivos procurados e mensageiros clandestinos.',
     recordedClues: [
       '• Raio-X:  .--.  .-  .--.  .  .-.',
-      '• Alfabeto (3 casas para trás em cada letra):  SOHDVH',
+      '• 3 passos para trás no <bdi dir="rtl">حروف الأبجدية</bdi>: SOHDVH',
     ],
     riddle: '<strong>[ Raio-X + Alfabeto ]</strong><br/>foi o vencedor de:<br/><br/><em>“Destructoid’s Best of <strong>____</strong> PC Exclusive.”</em>',
   },

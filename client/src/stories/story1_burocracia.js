@@ -998,11 +998,11 @@ export function runStory1Burocracia({
           weightPass: 72,
           weightReal: 72,
           forgedSeal: false,
-          uvText: 'ALFABETO (-3): SOHDVH',
+          uvText: '3 PASSOS PARA TRÁS NO <bdi dir="rtl">حروف الأبجدية</bdi>: SOHDVH',
           entryTicket: { code: 'TK-000', validYear: '2026', purpose: 'CHANCELARIA' },
           vaccineCert: { status: 'IMUNIZADO (2026)', batch: 'LT-00' },
           speech: '...acenda a luz roxa no meu passaporte, inspetor. falta a segunda palavra.',
-          replyApproved: '...volte 3 casas para trás em cada letra e junte com o Raio-X de ontem. boa noite, inspetor.',
+          replyApproved: '...3 passos para trás no حروف الأبجدية, e junte com o Raio-X de ontem. boa noite, inspetor.',
           replyDenied: '...sem a minha passagem, a fronteira nunca termina.',
           xrayDesc: '🔐 Pasta lacrada da Chancelaria. Dentro, uma única folha em branco... branca demais.',
           xrayBad: false,
@@ -1338,7 +1338,7 @@ export function runStory1Burocracia({
             : ''
         }
         ${capturedClue1 ? `<div style="margin-bottom:6px;"><strong>Raio-X:</strong><br/><code style="color:#7c2d12; font-weight:bold;">.--.  .-  .--.  .  .-.</code></div>` : ''}
-        ${capturedClue2 ? `<div><strong>Alfabeto (3 casas para trás em cada letra):</strong><br/><code style="color:#581c87; font-weight:bold;">SOHDVH</code></div>` : ''}
+        ${capturedClue2 ? `<div><strong>3 passos para trás no <bdi dir="rtl">حروف الأبجدية</bdi>:</strong> <code style="color:#581c87; font-weight:bold;">SOHDVH</code></div>` : ''}
       `;
     }
 
@@ -2225,7 +2225,7 @@ export function runStory1Burocracia({
             <div class="pp-paper-box">
               <div class="pp-paper-box-title">CADERNO DO INSPETOR</div>
               <div>Raio-X: <code>.--.  .-  .--.  .  .-.</code></div>
-              <div>Alfabeto (3 casas p/ trás): <code>SOHDVH</code></div>
+              <div>3 passos para trás no <bdi dir="rtl">حروف الأبجدية</bdi>: <code>SOHDVH</code></div>
             </div>
             <button type="button" class="pp-megaphone-btn" id="pp-claim-book1" style="background:linear-gradient(180deg,#16a34a,#14532d); border-color:#052e16;">📕 FECHAR O LIVRO</button>
           </div>
