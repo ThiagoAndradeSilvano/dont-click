@@ -98,7 +98,7 @@ export const BOOKS_META = {
     prologue: 'Um reino cenográfico em greve geral: atravesse 7 cenários interativos, use os itens do seu alforje e não deixe de investigar a câmara escura nos bastidores.',
     summary: 'Você superou os 7 cenários do Reino de Papelão — do sindicato equino e do RH do Troll até o dragão asmático, os disjuntores 220V e a cobertura da Princesa.',
     recordedClues: [
-      '• Coleira do Dragão (hexadecimal → decimal):  0x2F',
+      '• Coleira da Fera (hexadecimal &gt; decimal): 0x2F',
       '• Negativo da Câmara Escura (escuro demais a olho nu — aumente o brilho/exposição):',
     ],
     evidenceDownload: {
