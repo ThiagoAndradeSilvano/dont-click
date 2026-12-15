@@ -270,10 +270,350 @@ const HINTS_DB = {
 };
 
 const LOG_HINT_REMARKS = [
-  'pedindo dica agora. tá, lê isso aí e vê se destrava.',
-  'mais uma? preguiça de pensar tá batendo forte hoje.',
-  'pronto, quase desenhei pra vc. o resto é contigo.',
+  'passou na provinha da tia pra ganhar dica. tá, lê isso aí e vê se destrava.',
+  'segunda chamada do fundamental pra pedir mais uma? lê logo.',
+  'nota dez na tabuada, zero no meu enigma. pronto, o resto é contigo.',
 ];
+
+const LOG_QUIZ_FAIL_REMARKS = [
+  'não acredito que vc errou questão do ensino fundamental, cara.',
+  'reprovou na provinha da quarta série?! tenta a de recuperação aí.',
+  'errou matéria de criança e quer resolver enigma aqui dentro. parabéns.',
+];
+
+// ============================================================================
+// BANCO DE QUESTÕES DE PROVA DO ENSINO FUNDAMENTAL I (1º ao 5º ano)
+// Matérias: Matemática, Português, Ciências, Geografia, História e Artes.
+// Respostas ficam 100% no servidor; se errar, cai em "Recuperação" com outra questão!
+// ============================================================================
+const FUND1_QUESTIONS = [
+  // --- MATEMÁTICA ---
+  {
+    id: 'm1',
+    grade: '3º Ano',
+    subject: 'Matemática',
+    q: 'Pedrinho comprou 4 pacotes de figurinhas com 7 figurinhas em cada pacote. Ele deu 5 figurinhas repetidas para sua irmã. Com quantas figurinhas Pedrinho ficou?',
+    options: ['21 figurinhas', '23 figurinhas', '25 figurinhas', '28 figurinhas'],
+    ans: 1,
+  },
+  {
+    id: 'm2',
+    grade: '4º Ano',
+    subject: 'Matemática',
+    q: 'Na tabuada, quanto é 8 × 7?',
+    options: ['54', '56', '58', '64'],
+    ans: 1,
+  },
+  {
+    id: 'm3',
+    grade: '2º Ano',
+    subject: 'Matemática',
+    q: 'Quantas dezenas existem no número 140?',
+    options: ['4 dezenas', '10 dezenas', '14 dezenas', '140 dezenas'],
+    ans: 2,
+  },
+  {
+    id: 'm4',
+    grade: '3º Ano',
+    subject: 'Matemática',
+    q: 'Ana foi à cantina da escola com uma nota de R$ 20,00. Comprou um suco por R$ 6,00 e um pão de queijo por R$ 5,00. Quanto ela recebeu de troco?',
+    options: ['R$ 8,00', 'R$ 9,00', 'R$ 10,00', 'R$ 11,00'],
+    ans: 1,
+  },
+  {
+    id: 'm5',
+    grade: '4º Ano',
+    subject: 'Matemática',
+    q: 'Como chamamos o polígono que possui exatamente 5 lados?',
+    options: ['Hexágono', 'Quadrilátero', 'Pentágono', 'Octógono'],
+    ans: 2,
+  },
+  {
+    id: 'm6',
+    grade: '3º Ano',
+    subject: 'Matemática',
+    q: 'A aula de Educação Física começou às 14h20 e durou 50 minutos. A que horas a aula terminou?',
+    options: ['14h50', '15h00', '15h10', '15h20'],
+    ans: 2,
+  },
+  {
+    id: 'm7',
+    grade: '5º Ano',
+    subject: 'Matemática',
+    q: 'Uma pizza foi dividida em 8 fatias iguais e Lucas comeu 2 fatias. Qual fração representa a parte da pizza que SOBROU?',
+    options: ['2/8', '4/8', '6/8', '8/6'],
+    ans: 2,
+  },
+  {
+    id: 'm8',
+    grade: '4º Ano',
+    subject: 'Matemática',
+    q: 'Qual é o triplo de 15 somado com a metade de 10?',
+    options: ['40', '45', '50', '55'],
+    ans: 2,
+  },
+
+  // --- LÍNGUA PORTUGUESA ---
+  {
+    id: 'p1',
+    grade: '3º Ano',
+    subject: 'Português',
+    q: 'Qual é o substantivo coletivo de PEIXES?',
+    options: ['Alcateia', 'Cardume', 'Enxame', 'Matilha'],
+    ans: 1,
+  },
+  {
+    id: 'p2',
+    grade: '4º Ano',
+    subject: 'Português',
+    q: 'Qual é o substantivo coletivo de LOBOS?',
+    options: ['Manada', 'Rebanho', 'Bando', 'Alcateia'],
+    ans: 3,
+  },
+  {
+    id: 'p3',
+    grade: '3º Ano',
+    subject: 'Português',
+    q: 'Assinale a alternativa em que a separação de sílabas da palavra "BORBOLETA" está correta:',
+    options: ['BOR-BO-LE-TA', 'BO-RBO-LE-TA', 'BOR-BOL-E-TA', 'BORB-O-LE-TA'],
+    ans: 0,
+  },
+  {
+    id: 'p4',
+    grade: '4º Ano',
+    subject: 'Português',
+    q: 'Quanto à posição da sílaba tônica, a palavra "CAFÉ" é classificada como:',
+    options: ['Proparoxítona', 'Paroxítona', 'Oxítona', 'Monossílaba átona'],
+    ans: 2,
+  },
+  {
+    id: 'p5',
+    grade: '2º Ano',
+    subject: 'Português',
+    q: 'Na frase "O cachorro é muito Manso", qual é o ANTÔNIMO (contrário) de MANSO?',
+    options: ['Calmo', 'Bravo', 'Pequeno', 'Peludo'],
+    ans: 1,
+  },
+  {
+    id: 'p6',
+    grade: '3º Ano',
+    subject: 'Português',
+    q: 'Qual é o feminino de ZANGÃO?',
+    options: ['Zangona', 'Vespa', 'Abelha', 'Formiga'],
+    ans: 2,
+  },
+  {
+    id: 'p7',
+    grade: '5º Ano',
+    subject: 'Português',
+    q: 'Qual é o plural correto da palavra "CIDADÃO"?',
+    options: ['Cidadões', 'Cidadãos', 'Cidadães', 'Cidadans'],
+    ans: 1,
+  },
+  {
+    id: 'p8',
+    grade: '3º Ano',
+    subject: 'Português',
+    q: 'Qual das palavras abaixo é um SUBSTANTIVO PRÓPRIO?',
+    options: ['Caderno', 'Montanha', 'Salvador', 'Cachorro'],
+    ans: 2,
+  },
+
+  // --- CIÊNCIAS ---
+  {
+    id: 'c1',
+    grade: '4º Ano',
+    subject: 'Ciências',
+    q: 'Como se chama o processo pelo qual as plantas usam a luz do Sol para produzir seu próprio alimento?',
+    options: ['Respiração', 'Germinação', 'Fotossíntese', 'Polinização'],
+    ans: 2,
+  },
+  {
+    id: 'c2',
+    grade: '3º Ano',
+    subject: 'Ciências',
+    q: 'Quando tiramos uma pedra de gelo do congelador e ela derrete virando água líquida, ocorre a:',
+    options: ['Solidificação', 'Fusão', 'Evaporação', 'Condensação'],
+    ans: 1,
+  },
+  {
+    id: 'c3',
+    grade: '3º Ano',
+    subject: 'Ciências',
+    q: 'Qual dos animais abaixo é um MAMÍFERO que vive na água?',
+    options: ['Tubarão', 'Baleia', 'Polvo', 'Tartaruga'],
+    ans: 1,
+  },
+  {
+    id: 'c4',
+    grade: '4º Ano',
+    subject: 'Ciências',
+    q: 'O movimento que o planeta Terra faz girando em torno de si mesmo, dura cerca de 24 horas e origina o dia e a noite chama-se:',
+    options: ['Translação', 'Rotação', 'Gravitação', 'Estação'],
+    ans: 1,
+  },
+  {
+    id: 'c5',
+    grade: '2º Ano',
+    subject: 'Ciências',
+    q: 'Qual parte da planta é responsável, na maioria das espécies, por absorver água e sais minerais do solo?',
+    options: ['Folha', 'Flor', 'Fruto', 'Raiz'],
+    ans: 3,
+  },
+  {
+    id: 'c6',
+    grade: '3º Ano',
+    subject: 'Ciências',
+    q: 'Os animais que NÃO possuem coluna vertebral nem crânio (como a minhoca e a borboleta) são chamados de:',
+    options: ['Vertebrados', 'Invertebrados', 'Anfíbios', 'Répteis'],
+    ans: 1,
+  },
+  {
+    id: 'c7',
+    grade: '5º Ano',
+    subject: 'Ciências',
+    q: 'Qual é o maior planeta do nosso Sistema Solar?',
+    options: ['Saturno', 'Marte', 'Terra', 'Júpiter'],
+    ans: 3,
+  },
+
+  // --- GEOGRAFIA ---
+  {
+    id: 'g1',
+    grade: '3º Ano',
+    subject: 'Geografia',
+    q: 'Em qual ponto cardeal o Sol aparece (nasce) todas as manhãs?',
+    options: ['Norte', 'Sul', 'Leste', 'Oeste'],
+    ans: 2,
+  },
+  {
+    id: 'g2',
+    grade: '4º Ano',
+    subject: 'Geografia',
+    q: 'Em quantas grandes regiões o IBGE divide o território do Brasil?',
+    options: ['3 regiões', '4 regiões', '5 regiões', '6 regiões'],
+    ans: 2,
+  },
+  {
+    id: 'g3',
+    grade: '3º Ano',
+    subject: 'Geografia',
+    q: 'Qual é o oceano que banha todo o litoral brasileiro?',
+    options: ['Oceano Pacífico', 'Oceano Atlântico', 'Oceano Índico', 'Oceano Ártico'],
+    ans: 1,
+  },
+  {
+    id: 'g4',
+    grade: '2º Ano',
+    subject: 'Geografia',
+    q: 'O espaço caracterizado por plantações, criação de gado, sítios e fazendas é chamado de:',
+    options: ['Zona Urbana', 'Zona Industrial', 'Zona Rural', 'Zona Comercial'],
+    ans: 2,
+  },
+  {
+    id: 'g5',
+    grade: '4º Ano',
+    subject: 'Geografia',
+    q: 'Qual é a capital federal do Brasil?',
+    options: ['Rio de Janeiro', 'São Paulo', 'Salvador', 'Brasília'],
+    ans: 3,
+  },
+
+  // --- HISTÓRIA ---
+  {
+    id: 'h1',
+    grade: '4º Ano',
+    subject: 'História',
+    q: 'Antes da chegada da esquadra portuguesa em 1500, quem já habitava as terras que hoje formam o Brasil?',
+    options: ['Os espanhóis', 'Os povos indígenas', 'Os holandeses', 'Os bandeirantes'],
+    ans: 1,
+  },
+  {
+    id: 'h2',
+    grade: '4º Ano',
+    subject: 'História',
+    q: 'Em que dia e mês comemoramos a Independência do Brasil, proclamada às margens do riacho Ipiranga em 1822?',
+    options: ['21 de Abril', '7 de Setembro', '12 de Outubro', '15 de Novembro'],
+    ans: 1,
+  },
+  {
+    id: 'h3',
+    grade: '5º Ano',
+    subject: 'História',
+    q: 'Qual foi a primeira capital do Brasil durante o período colonial (antes do Rio de Janeiro e de Brasília)?',
+    options: ['Recife', 'Ouro Preto', 'Salvador', 'São Vicente'],
+    ans: 2,
+  },
+  {
+    id: 'h4',
+    grade: '5º Ano',
+    subject: 'História',
+    q: 'Em 15 de novembro de 1889, o Marechal Deodoro da Fonseca proclamou no Brasil a:',
+    options: ['Independência', 'República', 'Inconfidência', 'Constituição'],
+    ans: 1,
+  },
+
+  // --- ARTES ---
+  {
+    id: 'a1',
+    grade: '2º Ano',
+    subject: 'Artes',
+    q: 'Na pintura com tinta guache, quais são as três CORES PRIMÁRIAS tradicionais?',
+    options: [
+      'Verde, Laranja e Roxo',
+      'Azul, Amarelo e Vermelho',
+      'Preto, Branco e Cinza',
+      'Rosa, Marrom e Azul',
+    ],
+    ans: 1,
+  },
+  {
+    id: 'a2',
+    grade: '1º Ano',
+    subject: 'Artes',
+    q: 'Misturando tinta AZUL com tinta AMARELA no potinho da aula de Artes, qual cor aparece?',
+    options: ['Roxo', 'Laranja', 'Verde', 'Marrom'],
+    ans: 2,
+  },
+  {
+    id: 'a3',
+    grade: '2º Ano',
+    subject: 'Artes',
+    q: 'Misturando tinta VERMELHA com tinta AMARELA, qual cor secundária formamos?',
+    options: ['Laranja', 'Verde', 'Violeta', 'Cinza'],
+    ans: 0,
+  },
+  {
+    id: 'a4',
+    grade: '3º Ano',
+    subject: 'Artes',
+    q: 'Qual destes instrumentos musicais pertence à família das CORDAS?',
+    options: ['Flauta', 'Pandeiro', 'Violão', 'Trompete'],
+    ans: 2,
+  },
+];
+
+function publicQuiz(q) {
+  if (!q) return null;
+  return {
+    id: q.id,
+    grade: q.grade,
+    subject: q.subject,
+    q: q.q,
+    options: q.options,
+  };
+}
+
+function pickQuizForPlayer(player, avoidId = null) {
+  if (!Array.isArray(player.hintQuizSeen)) player.hintQuizSeen = [];
+  let pool = FUND1_QUESTIONS.filter((q) => !player.hintQuizSeen.includes(q.id) && q.id !== avoidId);
+  if (pool.length === 0) {
+    player.hintQuizSeen = [];
+    pool = FUND1_QUESTIONS.filter((q) => q.id !== avoidId);
+  }
+  const chosen = pool[Math.floor(Math.random() * pool.length)] || FUND1_QUESTIONS[0];
+  return chosen;
+}
 
 // Dicas 100% inúteis e sem sentido do Upgrade de Zoeira no Clicker ("Central de Dicas™")
 const USELESS_CLICKER_HINTS = [
@@ -287,7 +627,40 @@ const USELESS_CLICKER_HINTS = [
 ];
 
 export function registerHintRoutes(app, { resolvePlayer, saveDb }) {
-  // Sistema Real de Dicas (3 níveis por enigma)
+  // Sorteia (ou recupera) a questão do Ensino Fundamental I exigida para destravar a próxima dica
+  app.post('/api/hints/quiz', (req, res) => {
+    const { db, player } = resolvePlayer(req, res, req.body);
+    const target = String(req.body?.target || '').trim();
+    const entry = HINTS_DB[target];
+    if (!entry) {
+      return res.status(400).json({ ok: false, error: 'Alvo de dica inválido.' });
+    }
+    if (!player.hintsUsed || typeof player.hintsUsed !== 'object') player.hintsUsed = {};
+    if (!player.pendingHintQuiz || typeof player.pendingHintQuiz !== 'object') player.pendingHintQuiz = {};
+
+    const level = Math.max(0, Math.min(entry.hints.length, Number(player.hintsUsed[target]) || 0));
+    if (level >= entry.hints.length) {
+      return res.json({ ok: true, alreadyMax: true });
+    }
+
+    const slotKey = `${target}:${level + 1}`;
+    let q = FUND1_QUESTIONS.find((item) => item.id === player.pendingHintQuiz[slotKey]);
+    if (!q) {
+      q = pickQuizForPlayer(player);
+      player.pendingHintQuiz[slotKey] = q.id;
+      saveDb(db);
+    }
+
+    res.json({
+      ok: true,
+      target,
+      nextLevel: level + 1,
+      total: entry.hints.length,
+      quiz: publicQuiz(q),
+    });
+  });
+
+  // Sistema Real de Dicas (3 níveis por enigma — exige acertar a questão do Fundamental I para revelar!)
   app.post('/api/hints', (req, res) => {
     const { db, player } = resolvePlayer(req, res, req.body);
     const target = String(req.body?.target || '').trim();
@@ -301,22 +674,71 @@ export function registerHintRoutes(app, { resolvePlayer, saveDb }) {
     if (!player.hintsUsed || typeof player.hintsUsed !== 'object') {
       player.hintsUsed = {};
     }
+    if (!player.pendingHintQuiz || typeof player.pendingHintQuiz !== 'object') {
+      player.pendingHintQuiz = {};
+    }
 
-    let level = Math.max(0, Math.min(3, Number(player.hintsUsed[target]) || 0));
+    // Não manda reação do `log` em Telas Pretas nem no Arquivo (onde o clima é sério)
+    const isSilentContext =
+      target.startsWith('riddle_') ||
+      target.startsWith('arquivo_') ||
+      player.stage === 'arquivo';
+
+    let level = Math.max(0, Math.min(entry.hints.length, Number(player.hintsUsed[target]) || 0));
     let justRevealed = false;
 
     if (revealNext && level < entry.hints.length) {
+      const slotKey = `${target}:${level + 1}`;
+      const expectedId = player.pendingHintQuiz[slotKey];
+      const q = FUND1_QUESTIONS.find((item) => item.id === expectedId);
+      const quizId = String(req.body?.quizId || '');
+      const choice = Number(req.body?.choice);
+
+      if (!q || quizId !== q.id || !Number.isInteger(choice) || choice < 0 || choice >= q.options.length) {
+        const fresh = q || pickQuizForPlayer(player);
+        player.pendingHintQuiz[slotKey] = fresh.id;
+        saveDb(db);
+        return res.json({
+          ok: true,
+          needsQuiz: true,
+          quiz: publicQuiz(fresh),
+          level,
+          total: entry.hints.length,
+          revealed: entry.hints.slice(0, level),
+          title: entry.title,
+        });
+      }
+
+      if (choice !== q.ans) {
+        // Errou questão do Fundamental I -> vai pra Recuperação com outra questão nova!
+        player.hintQuizFails = (Number(player.hintQuizFails) || 0) + 1;
+        const recovery = pickQuizForPlayer(player, q.id);
+        player.pendingHintQuiz[slotKey] = recovery.id;
+        saveDb(db);
+        const failRemark = !isSilentContext
+          ? LOG_QUIZ_FAIL_REMARKS[(player.hintQuizFails - 1) % LOG_QUIZ_FAIL_REMARKS.length]
+          : null;
+        return res.json({
+          ok: true,
+          quizWrong: true,
+          quiz: publicQuiz(recovery),
+          level,
+          total: entry.hints.length,
+          revealed: entry.hints.slice(0, level),
+          title: entry.title,
+          remark: failRemark,
+        });
+      }
+
+      // Acertou a questão -> marca como vista e libera a dica!
+      if (!Array.isArray(player.hintQuizSeen)) player.hintQuizSeen = [];
+      if (!player.hintQuizSeen.includes(q.id)) player.hintQuizSeen.push(q.id);
+      delete player.pendingHintQuiz[slotKey];
       level += 1;
       player.hintsUsed[target] = level;
       justRevealed = true;
       saveDb(db);
     }
-
-    // Não manda reação do `log` em Telas Pretas nem no Arquivo após a Gaveta 3 (onde o clima é sério)
-    const isSilentContext =
-      target.startsWith('riddle_') ||
-      target.startsWith('arquivo_') ||
-      player.stage === 'arquivo';
 
     const remark =
       justRevealed && !isSilentContext
@@ -330,6 +752,7 @@ export function registerHintRoutes(app, { resolvePlayer, saveDb }) {
       level,
       total: entry.hints.length,
       revealed: entry.hints.slice(0, level),
+      justRevealed,
       remark,
     });
   });

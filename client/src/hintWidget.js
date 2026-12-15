@@ -3,8 +3,11 @@ import './hintWidget.css';
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+const LETTERS = ['A', 'B', 'C', 'D'];
+
 /**
  * Abre o modal progressivo de 3 dicas para um enigma específico (`target`), 100% buscado no servidor.
+ * Para destravar cada nova dica, o jogador precisa responder uma questão de prova do Ensino Fundamental I!
  * `theme`: 'terminal' | 'book' | 'shelf' | 'stone' | 'black'
  * `host`: opcional (ex: `.rg-root` na Tela Preta para não ser bloqueado pelo freeze de teclado)
  */
@@ -32,6 +35,7 @@ export async function openHintModal({
       <div class="dc-hint-list" id="dc-hint-list">
         <div class="dc-hint-empty">Consultando...</div>
       </div>
+      <div id="dc-hint-quiz-slot"></div>
       <div class="dc-hint-actions">
         <button type="button" class="dc-hint-btn primary" id="dc-hint-next" disabled>Carregando...</button>
         <button type="button" class="dc-hint-btn" id="dc-hint-close">Fechar</button>
@@ -43,6 +47,10 @@ export async function openHintModal({
 
   let cooldownTimer = null;
   let alive = true;
+  let activeQuiz = null;
+  let submittingQuiz = false;
+  let currentData = null;
+
   const close = () => {
     alive = false;
     if (cooldownTimer) clearInterval(cooldownTimer);
@@ -64,10 +72,111 @@ export async function openHintModal({
   const titleEl = ov.querySelector('#dc-hint-title');
   const dotsEl = ov.querySelector('#dc-hint-dots');
   const listEl = ov.querySelector('#dc-hint-list');
+  const quizSlot = ov.querySelector('#dc-hint-quiz-slot');
   const nextBtn = ov.querySelector('#dc-hint-next');
+
+  const clearQuizUI = () => {
+    activeQuiz = null;
+    submittingQuiz = false;
+    if (quizSlot) quizSlot.innerHTML = '';
+  };
+
+  const renderQuizUI = (quiz, { nextLevel, total, wrongNotice = false } = {}) => {
+    if (!alive || !quizSlot || !quiz) return;
+    activeQuiz = quiz;
+    submittingQuiz = false;
+    if (nextBtn) nextBtn.style.display = 'none';
+
+    quizSlot.innerHTML = `
+      <div class="dc-quiz-sheet ${wrongNotice ? 'is-recovery' : ''}">
+        <div class="dc-quiz-hdr">
+          <span class="dc-quiz-school">✏️ Avaliação — Ensino Fundamental I</span>
+          <span class="dc-quiz-badge">${esc(quiz.subject)} · ${esc(quiz.grade)}</span>
+        </div>
+        ${
+          wrongNotice
+            ? `<div class="dc-quiz-wrong">✗ Nota zero! Errou questão do Fundamental I — resolva a de recuperação para liberar a Dica ${nextLevel}/${total}:</div>`
+            : `<div class="dc-quiz-sub">Responda a questão abaixo para liberar a <strong>Dica ${nextLevel}/${total}</strong>:</div>`
+        }
+        <div class="dc-quiz-q">${esc(quiz.q)}</div>
+        <div class="dc-quiz-opts">
+          ${(quiz.options || [])
+            .map(
+              (opt, idx) => `
+                <button type="button" class="dc-quiz-opt" data-quiz-choice="${idx}">
+                  <span class="dc-quiz-letter">${LETTERS[idx] || idx + 1})</span>
+                  <span>${esc(opt)}</span>
+                </button>
+              `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    quizSlot.querySelectorAll('[data-quiz-choice]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (submittingQuiz || !activeQuiz) return;
+        submittingQuiz = true;
+        const choice = Number(btn.getAttribute('data-quiz-choice'));
+        quizSlot.querySelectorAll('.dc-quiz-opt').forEach((b) => {
+          b.disabled = true;
+        });
+        btn.classList.add('is-picked');
+
+        const r = await apiPost('/api/hints', {
+          target,
+          revealNext: true,
+          quizId: activeQuiz.id,
+          choice,
+        });
+        if (!alive || !r?.ok) {
+          submittingQuiz = false;
+          return;
+        }
+
+        if (r.remark && setOperatorRemark) {
+          setOperatorRemark(r.remark, { priority: 'action', key: true });
+        }
+
+        if (r.quizWrong && r.quiz) {
+          btn.classList.add('is-wrong');
+          const sheet = quizSlot.querySelector('.dc-quiz-sheet');
+          sheet?.classList.add('dc-quiz-shake');
+          setTimeout(() => {
+            if (!alive) return;
+            renderQuizUI(r.quiz, {
+              nextLevel: (Number(r.level) || 0) + 1,
+              total: Number(r.total) || 3,
+              wrongNotice: true,
+            });
+          }, 520);
+          return;
+        }
+
+        if (r.needsQuiz && r.quiz) {
+          renderQuizUI(r.quiz, {
+            nextLevel: (Number(r.level) || 0) + 1,
+            total: Number(r.total) || 3,
+            wrongNotice: false,
+          });
+          return;
+        }
+
+        // Acertou! Carimbo rápido de aprovado e revela a dica
+        btn.classList.add('is-right');
+        setTimeout(() => {
+          if (!alive) return;
+          clearQuizUI();
+          renderState(r, r.level < r.total);
+        }, 340);
+      });
+    });
+  };
 
   const renderState = (data, withCooldown = false) => {
     if (!alive || !data?.ok) return;
+    currentData = data;
     const total = Number(data.total) || 3;
     const level = Number(data.level) || 0;
     const revealed = Array.isArray(data.revealed) ? data.revealed : [];
@@ -83,7 +192,7 @@ export async function openHintModal({
       if (revealed.length === 0) {
         listEl.innerHTML = `
           <div class="dc-hint-empty">
-            Empacou neste enigma? Você pode revelar até <strong>3 dicas graduais</strong> — da mais sutil até o passo final, sem estragar a solução na sua cara.
+            Empacou neste enigma? Você pode pedir até <strong>3 dicas graduais</strong> — mas cada uma custa acertar uma questão de prova do <strong>Ensino Fundamental I</strong>.
           </div>
         `;
       } else {
@@ -104,13 +213,13 @@ export async function openHintModal({
     if (!nextBtn) return;
     if (cooldownTimer) clearInterval(cooldownTimer);
 
-    if (level >= total) {
+    if (level >= total || activeQuiz) {
       nextBtn.style.display = 'none';
       return;
     }
 
     nextBtn.style.display = '';
-    const targetLabel = `Revelar Dica ${level + 1}/${total}`;
+    const targetLabel = `Pedir Dica ${level + 1}/${total}`;
 
     if (!withCooldown) {
       nextBtn.disabled = false;
@@ -149,12 +258,21 @@ export async function openHintModal({
   nextBtn?.addEventListener('click', async () => {
     if (nextBtn.disabled) return;
     nextBtn.disabled = true;
-    const r = await apiPost('/api/hints', { target, revealNext: true });
-    if (!alive || !r?.ok) return;
-    if (r.remark && setOperatorRemark) {
-      setOperatorRemark(r.remark, { priority: 'action', key: true });
+    const qRes = await apiPost('/api/hints/quiz', { target });
+    if (!alive || !qRes?.ok) {
+      nextBtn.disabled = false;
+      return;
     }
-    renderState(r, r.level < r.total);
+    if (qRes.alreadyMax) {
+      const fresh = await apiPost('/api/hints', { target, revealNext: false });
+      if (alive && fresh?.ok) renderState(fresh, false);
+      return;
+    }
+    renderQuizUI(qRes.quiz, {
+      nextLevel: qRes.nextLevel || ((Number(currentData?.level) || 0) + 1),
+      total: qRes.total || 3,
+      wrongNotice: false,
+    });
   });
 }
 
