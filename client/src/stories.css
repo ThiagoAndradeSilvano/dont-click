@@ -4419,24 +4419,24 @@ body:is([class*='story-mode-'], [data-story-cur]) :is(
     container-type: size;
     color: #2b2114;
   }
-  /* Coordenadas medidas em 1600x1000 sobre as molduras reais de book_1..6_spread.webp (aproveitando toda a folha interna sem barra de rolagem) */
+  /* Coordenadas medidas pixel a pixel em 1600x1000 estritamente dentro das molduras pintadas de book_1..6_spread.webp */
   .book-open-spread.has-spread[data-book='book_1'] {
-    --pg-top: 12.2%; --pg-h: 69.5%; --pg-w: 28.4%; --pg-left-l: 18.1%; --pg-left-r: 53.5%;
+    --pg-top: 15.5%; --pg-h: 62%; --pg-w: 28.2%; --pg-left-l: 18.2%; --pg-left-r: 53.6%;
   }
   .book-open-spread.has-spread[data-book='book_2'] {
-    --pg-top: 12.5%; --pg-h: 67.5%; --pg-w: 31.6%; --pg-left-l: 15%; --pg-left-r: 53.4%;
+    --pg-top: 15.5%; --pg-h: 60%; --pg-w: 31.5%; --pg-left-l: 15%; --pg-left-r: 53.5%;
   }
   .book-open-spread.has-spread[data-book='book_3'] {
-    --pg-top: 15.6%; --pg-h: 60.6%; --pg-w: 27.4%; --pg-left-l: 17.9%; --pg-left-r: 54.9%;
+    --pg-top: 17.2%; --pg-h: 54.8%; --pg-w: 27.2%; --pg-left-l: 18%; --pg-left-r: 55%;
   }
   .book-open-spread.has-spread[data-book='book_4'] {
-    --pg-top: 14.2%; --pg-h: 64.5%; --pg-w: 27.6%; --pg-left-l: 17.9%; --pg-left-r: 54.9%;
+    --pg-top: 16.5%; --pg-h: 58%; --pg-w: 27.5%; --pg-left-l: 18%; --pg-left-r: 55%;
   }
   .book-open-spread.has-spread[data-book='book_5'] {
-    --pg-top: 19.4%; --pg-h: 59.5%; --pg-w: 32%; --pg-left-l: 12.4%; --pg-left-r: 56%;
+    --pg-top: 20.4%; --pg-h: 57.2%; --pg-w: 32%; --pg-left-l: 12.4%; --pg-left-r: 56%;
   }
   .book-open-spread.has-spread[data-book='book_6'] {
-    --pg-top: 13.5%; --pg-h: 66.5%; --pg-w: 28%; --pg-left-l: 17.4%; --pg-left-r: 54.7%;
+    --pg-top: 15.5%; --pg-h: 61.5%; --pg-w: 27.8%; --pg-left-l: 17.5%; --pg-left-r: 54.8%;
   }
 
   .book-open-spread.has-spread .book-page {
@@ -4485,11 +4485,11 @@ body:is([class*='story-mode-'], [data-story-cur]) :is(
   }
   .book-open-spread.has-spread[data-book='book_5'] .book-page-left .book-left-top {
     position: absolute;
-    top: 19.4%;
+    top: 20.4%;
     left: 12.4%;
     width: 32%;
-    height: 53.5%;
-    max-height: 53.5%;
+    height: 50.5%;
+    max-height: 50.5%;
     overflow: hidden;
     padding-right: 0;
   }
@@ -4519,11 +4519,11 @@ body:is([class*='story-mode-'], [data-story-cur]) :is(
   }
   .book-open-spread.has-spread[data-book='book_5'] .book-page-right .book-right-top {
     position: absolute;
-    top: 19.4%;
+    top: 20.4%;
     left: 56%;
     width: 32%;
-    height: 60%;
-    max-height: 60%;
+    height: 57.2%;
+    max-height: 57.2%;
     overflow: hidden;
     z-index: 2;
   }
@@ -4562,11 +4562,11 @@ body:is([class*='story-mode-'], [data-story-cur]) :is(
     margin-top: 0.35cqh;
   }
   .book-open-spread.has-spread .book-summary { font-size: clamp(9px, 1.1cqw, 13.5px); line-height: 1.4; margin: 4px 0 0; }
-  .book-open-spread.has-spread .book-epilogue { margin-top: 0.8cqh; }
+  .book-open-spread.has-spread .book-epilogue { margin-top: 0.6cqh; }
   .book-open-spread.has-spread .book-epilogue-p {
-    font-size: calc(clamp(9px, 1.15cqw, 13.8px) * var(--tx-scale, 1));
-    line-height: 1.5;
-    margin: 0 0 0.7em;
+    font-size: calc(clamp(8.5px, 1.08cqw, 13.2px) * var(--tx-scale, 1));
+    line-height: 1.46;
+    margin: 0 0 0.6em;
     text-indent: 1.05em;
   }
   .book-open-spread.has-spread .book-pager {
@@ -4586,14 +4586,14 @@ body:is([class*='story-mode-'], [data-story-cur]) :is(
   }
   .book-open-spread.has-spread .book-epilogue-p:last-child { margin-bottom: 0; }
   .book-open-spread.has-spread .book-riddle {
-    padding: clamp(6px, 0.95cqw, 12px);
-    font-size: calc(clamp(8.5px, 1.15cqw, 14px) * var(--tx-scale, 1));
-    line-height: 1.4;
+    padding: calc(clamp(6px, 0.9cqw, 11px) * var(--tx-scale, 1));
+    font-size: calc(clamp(8.5px, 1.12cqw, 13.6px) * var(--tx-scale, 1));
+    line-height: 1.38;
   }
   .book-open-spread.has-spread .book-clues-box {
-    padding: clamp(5px, 0.75cqw, 9px);
-    font-size: calc(clamp(8px, 0.98cqw, 11.8px) * var(--tx-scale, 1));
-    line-height: 1.36;
+    padding: calc(clamp(5px, 0.7cqw, 8px) * var(--tx-scale, 1));
+    font-size: calc(clamp(8px, 0.96cqw, 11.5px) * var(--tx-scale, 1));
+    line-height: 1.34;
   }
   .book-open-spread.has-spread .book-input {
     padding: clamp(6px, 0.8cqw, 9px) clamp(8px, 0.9cqw, 11px);
