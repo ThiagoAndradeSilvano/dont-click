@@ -44,10 +44,15 @@ export const BOOKS_META = {
       },
     ],
     prologue: 'No inverno cinzento da fronteira dividida, você foi convocado às pressas para assumir o Posto 04. Cinco dias de nevasca, falsificadores e segredos de Estado aguardam do outro lado do vidro.',
-    epilogue: [
-      'Durante cinco dias gelados na cabine do Posto 04, você conferiu pesos, confrontou brasões falsificados, barrou subornos, bateu o raio-X em malas chumbadas e acendeu a lâmpada roxa sobre passaportes que nem deveriam existir — contando cada moeda no fim do expediente para manter o carvão aceso por mais uma noite.',
-      'Na quinta noite, porém, não foi nenhum exército que derrubou a muralha. Ao ler o comunicado noturno no rádio, um porta-voz cansado do Ministério se atrapalhou com as folhas e anunciou ao vivo que a travessia estava liberada “imediatamente, sem demora”. Ninguém tinha mandado ele dizer aquilo.',
-      'Em poucos minutos, a fila silenciosa da Estrada-Morta virou multidão com lanternas e marretas nas mãos. Os portões cederam sem um único disparo, o rádio do supervisor morreu em chiado e o Posto 04 amanheceu deserto — restando apenas o manual aberto, cinza fria no aquecedor e um carimbo ainda úmido sobre o balcão.',
+    epiloguePages: [
+      [
+        'Durante cinco dias gelados na cabine do Posto 04, você conferiu pesos, confrontou brasões falsificados, barrou subornos, bateu o raio-X em malas chumbadas e acendeu a lâmpada roxa sobre passaportes clandestinos — contando cada moeda no fim do turno para manter o carvão aceso por mais uma noite.',
+        'Na quinta noite, porém, não foi nenhum exército que derrubou a muralha. Ao ler o comunicado noturno no rádio, um porta-voz cansado do Ministério se atrapalhou com as folhas e anunciou ao vivo que a travessia estava liberada “imediatamente, sem demora”.',
+      ],
+      [
+        'Ninguém tinha mandado ele dizer aquilo, mas já era tarde para voltar atrás. Em poucos minutos, a fila silenciosa da Estrada-Morta virou multidão cantando sob a neve com lanternas e marretas nas mãos.',
+        'Os portões cederam sem um único disparo e o rádio do supervisor morreu em chiado. O Posto 04 amanheceu deserto — restando apenas o manual aberto, cinza fria no aquecedor e um carimbo verde ainda úmido sobre o balcão.',
+      ],
     ],
     recordedClues: [
       '• Raio-X:  .--.  .-  .--.  .  .-.',
@@ -100,10 +105,15 @@ export const BOOKS_META = {
       },
     ],
     prologue: 'Um reino cenográfico em greve geral: atravesse 7 cenários interativos, use os itens do seu alforje e não deixe de investigar a câmara escura nos bastidores.',
-    epilogue: [
-      'Cena após cena, o reino inteiro colado com fita crepe voltou a funcionar nos bastidores: o Bardo fez fila na açaiteria, o nobre corcel encerrou a greve do sindicato de barriga cheia, o Troll dos Recursos Humanos carimbou sua ficha na ponte de celofane e a fera asmática finalmente se encolheu para roncar depois que a poeira baixou e os disjuntores de 220 volts acordaram o elevador da torre.',
-      'Lá no alto da cobertura, iluminada por um ring light em vez de tochas, a Princesa não queria saber de espada prateada nem de resgate dramático. Ela pegou o copo de quinhentos mililitros de açaí com granola, liberou a senha da rede real, voltou imediatamente a gravar seus stories e largou o livro pesado em cima do pufe sem nem desviar o olhar da tela.',
-      'Lá embaixo, alguém puxou a cordinha da cortina de veludo, as estrelas pintadas a guache balançaram nos prendedores de roupa e a armadura de papel-alumínio pôde enfim descansar — o conto teve o seu final feliz, mesmo sem ninguém seguir uma única linha do roteiro.',
+    epiloguePages: [
+      [
+        'Cena após cena, o reino inteiro colado com fita crepe voltou a funcionar nos bastidores: o Bardo abriu fila na açaiteria, o nobre corcel encerrou a greve do sindicato de barriga cheia e o Troll dos Recursos Humanos carimbou sua ficha na ponte do rio de celofane.',
+        'Adiante, a fera asmática finalmente se encolheu para roncar depois que a poeira do palco baixou, e os disjuntores de 220 volts acordaram o elevador encantado rumo ao topo da torre.',
+      ],
+      [
+        'Na cobertura, iluminada por um ring light em vez de tochas, a Princesa não queria saber de espada prateada nem de resgate dramático. Pegou o copo de quinhentos mililitros de açaí, liberou a rede real, voltou aos stories e largou o livro pesado no pufe.',
+        'Lá embaixo, puxaram a cordinha da cortina de veludo e as estrelas de guache balançaram nos prendedores — o conto teve seu final feliz, mesmo sem ninguém seguir uma única linha do roteiro.',
+      ],
     ],
     recordedClues: [
       '• Coleira da Fera (hexadecimal &gt; decimal): 0x2F',
@@ -137,10 +147,15 @@ export const BOOKS_META = {
       },
     ],
     prologue: 'Um hotel de serra fechado, neve até a janela e um único caseiro com um molho de chaves. O último que aceitou o serviço deixou uma pasta de folhas datilografadas e nenhum endereço.',
-    epilogue: [
-      'O inverno inteiro se arrastou atrás de janelas travadas pela nevasca, telefones mudos que só devolviam chiado pelos corredores e mesas de jantar postas por mãos invisíveis num salão vazio. Entre a caldeira do porão e dez folhas datilografadas repetindo a mesma frase sem nunca sair igual, o hotel foi apagando devagar a linha entre quem tinha acabado de chegar e quem nunca tinha ido embora.',
-      'Lá fora, no labirinto de sebes sob a tempestade, passos pesados farejaram seus rastros frescos um por um na neve funda. Só caminhando de costas dentro das próprias pegadas e alcançando a laje de pedra fria você conseguiu deixar o perseguidor sentado no fundo de um beco sem saída, imóvel, enquanto o vento cobria o caminho.',
-      'De volta à recepção, o retrato antigo atrás do balcão finalmente ganhou nitidez sob a poeira do vidro: Baile de Inverno — Hotel Serra Gelada — 31.12.1958. Bem na primeira fila, de gorro e sorriso aberto para o flash como quem nunca saiu dali, estava você — o caseiro, desde o princípio.',
+    epiloguePages: [
+      [
+        'O inverno inteiro se arrastou atrás de janelas travadas pela nevasca, telefones mudos que só devolviam chiado pelos corredores e mesas postas por mãos invisíveis num salão vazio. Entre a caldeira do porão e dez folhas datilografadas repetindo a mesma frase, o hotel foi apagando quem chegou de quem nunca saiu.',
+        'Lá fora, no labirinto de sebes sob a tempestade, passos pesados farejaram seus rastros frescos um por um na neve funda.',
+      ],
+      [
+        'Só caminhando de costas dentro das próprias pegadas e pisando na laje de pedra fria você deixou o perseguidor sentado no fundo de um beco sem saída, imóvel, enquanto o vento cobria a trilha.',
+        'De volta à recepção, o retrato atrás do balcão ganhou nitidez sob o vidro: Baile de Inverno — Hotel Serra Gelada — 31.12.1958. Na primeira fila, de gorro e sorriso aberto para o flash, estava você — o caseiro, desde o princípio.',
+      ],
     ],
     recordedClues: [],
     riddle: '<em>Não era neve o que caía do céu.<br/>O rádio chiou antes da sirene tocar.<br/><br/>“Have you seen a little girl?”</em><br/><br/><strong>( ____ )</strong>',
@@ -166,10 +181,15 @@ export const BOOKS_META = {
       },
     ],
     prologue: 'Um matador aposentado, um Opala roubado e um vira-lata caramelo levado de troféu. Quatro capítulos de chumbo até o iate da família Peixoto.',
-    epilogue: [
-      'Cinco anos de silêncio terminaram na noite em que o filho do velho Peixoto achou o Opala preto bonito no semáforo e levou o Moeda — o vira-lata caramelo que a Lena tinha deixado — como troféu para o litoral. Desenterrar a maleta debaixo do cimento do porão significava voltar para uma cidade que ainda lembrava cada regra do Hotel Palácio.',
-      'Das poças de óleo do desmanche às luzes azuis da Boate Aquário, até o cais do Guarujá sob chuva fina, cada dívida que a família Peixoto achava que o dinheiro comprava foi cobrada à vista. Quando o casco do iate Gigante II finalmente cedeu, a embarcação afundou devagar de proa na água escura, com a banda do convés tocando o último acorde até o fim.',
-      'À deriva num bote salva-vidas sob a garoa da madrugada, um homem exausto de terno encharcado recuperava o fôlego ao lado de um caramelo molhado abanando o rabo e olhando para trás — e ali mesmo, esquecido debaixo do banco de madeira, repousava um livro que ninguém tinha levado para bordo.',
+    epiloguePages: [
+      [
+        'Cinco anos de silêncio terminaram na noite em que o filho do velho Peixoto achou o Opala preto bonito no semáforo e levou o Moeda — o vira-lata caramelo que a Lena tinha deixado — de troféu para o litoral. Quebrar o cimento do porão significava voltar a uma cidade que ainda conhecia cada regra do Hotel Palácio.',
+        'Das poças de óleo do desmanche às luzes azuis da Boate Aquário, cada dívida que os Peixoto achavam que o dinheiro comprava foi cobrada à vista.',
+      ],
+      [
+        'No cais do Guarujá sob chuva fina, o casco do iate Gigante II finalmente cedeu e afundou devagar de proa na água escura, com a banda do convés tocando o último acorde até o fim.',
+        'À deriva num bote salva-vidas na garoa da madrugada, um homem exausto de terno molhado respirava fundo ao lado de um caramelo abanando o rabo — e, esquecido debaixo do banco de madeira, repousava um livro que ninguém tinha levado para bordo.',
+      ],
     ],
     recordedClues: [],
     riddle: '<em>Quem veste o terno.<br/>Nasceu bem longe de Hollywood.</em>',
@@ -195,10 +215,15 @@ export const BOOKS_META = {
       },
     ],
     prologue: 'Sexta-feira 13 num boteco cercado de zumbi. Uma porta de aço, uma jukebox e uma estufa de coxinha até o sol nascer.',
-    epilogue: [
-      'A sexta-feira treze transformou o boteco Saideira na última trincheira acesa da Rua Treze. Do lado de fora da porta de aço arriada, o bairro inteiro empurrava a grade — não atrás de cérebro, mas gritando em coro por um único pedido musical interrompido pela metade, enquanto a Tia Cida fritava salgado sem parar e o Seu Filó se recusava a largar seu caixote.',
-      'De hora em hora madrugada adentro, Nonato correu entre o ferrolho, as fichas da jukebox e a estufa de coxinhas, acalmando a multidão pela fresta com o repertório certo até o último assalto antes da alvorada, quando o Marquinho deslizou sua carteira de couro gasta por baixo da porta.',
-      'Assim que o primeiro raio amarelo bateu no asfalto, o microfone apitou pela última vez, a canção enfim terminou e os mortos foram embora em fila indiana, calmos — com o Juninho olhando para trás por último só para mandar um joinha. Sentados no meio-fio de avental sujo, Nonato, Tia Cida e Seu Filó viram o sol nascer para todo mundo, vivos e mortos.',
+    epiloguePages: [
+      [
+        'A sexta-feira treze transformou o boteco Saideira na última trincheira acesa da Rua Treze. Fora da porta de aço arriada, o bairro inteiro empurrava a grade — não atrás de cérebro, mas gritando por um único pedido musical interrompido pela metade, enquanto Tia Cida fritava salgado e Seu Filó não largava seu caixote.',
+        'De hora em hora madrugada adentro, Nonato correu entre o ferrolho, as fichas da jukebox e a estufa de coxinhas para segurar a multidão até a alvorada.',
+      ],
+      [
+        'No último assalto antes do amanhecer, Marquinho deslizou sua carteira de couro gasta pela fresta e recebeu o microfone quando o primeiro raio amarelo bateu no asfalto.',
+        'A canção enfim terminou e os mortos foram embora em fila indiana, calmos — com o Juninho olhando para trás por último para mandar um joinha. Sentados no meio-fio, Nonato, Tia Cida e Seu Filó viram o sol nascer para todo mundo, vivos e mortos.',
+      ],
     ],
     recordedClues: [],
     pageWatermark: '1695',
@@ -225,10 +250,15 @@ export const BOOKS_META = {
       },
     ],
     prologue: 'Carta de motorista com três semanas, perua lotada, isopor no colo da mãe e um pai que jura conhecer um atalho. A praia fica logo ali. Fica sempre logo ali.',
-    epilogue: [
-      'O que começou às quatro da manhã do dia trinta de dezembro dentro de uma perua bege abarrotada — isopor no colo da mãe, bicicleta amarrada na traseira, cachorra caramelo enjoada antes de sair da garagem e uma carteira de motorista com três semanas no volante — virou uma madrugada sem fim pelo atalho que o pai jurava conhecer de olhos fechados.',
-      'Entre chiados de previsão do tempo no rádio AM, postos de estrada congelados em filme 35 milímetros, placas prometendo pastel e praia “a dois quilômetros” e fotografias que nem a teimosia do pai conseguia desmentir, o laço interminável de asfalto enfim se desfez quando ele aceitou dar o braço a torcer e pedir informação.',
-      'Na manhã de primeiro de janeiro, a neblina roxa abriu espaço para o sol dourado e o cheiro de maresia. A perua estacionou na areia à beira do Atlântico com a família inteira reunida diante das ondas — e pousada em silêncio sobre o painel, logo abaixo do para-brisa, ficou uma pequena flor de laranjeira deixada pela carona que finalmente tinha chegado.',
+    epiloguePages: [
+      [
+        'O que começou às quatro da manhã do dia trinta de dezembro numa perua bege abarrotada — isopor no colo da mãe, bicicleta amarrada atrás, cachorra caramelo enjoada na garagem e carteira de motorista de três semanas ao volante — virou uma madrugada sem fim pelo atalho que o pai jurava conhecer de cor.',
+        'Entre chiados do rádio AM, postos parados em filme 35 milímetros e placas prometendo pastel e praia “a dois quilômetros”, a estrada dava voltas no mesmo lugar.',
+      ],
+      [
+        'Só diante das fotografias reveladas que nem a teimosia dele conseguia desmentir o pai finalmente deu o braço a torcer, pediu informação e o laço de asfalto se desfez.',
+        'Na manhã de primeiro de janeiro, a neblina roxa abriu para o sol dourado. A perua parou na areia com a família reunida diante do mar — e sobre o painel, abaixo do para-brisa, ficou uma florzinha de laranjeira deixada pela carona que enfim tinha chegado.',
+      ],
     ],
     recordedClues: [],
     riddle: '<em>Outra igual a esta já posou em tinta, imóvel.<br/>Quem assinou — e a cor do felino.</em>',
@@ -256,34 +286,31 @@ export function openBookReaderModal(
   const isSolved = Array.isArray(caveState.booksSolved) && caveState.booksSolved.includes(bookId);
 
   const evidenceBtnHtml = meta.evidenceDownload
-    ? `
-      <div style="margin-top:8px;">
-        <a
-          href="${meta.evidenceDownload.url}"
-          download="${meta.evidenceDownload.filename}"
-          style="display:inline-block; background:#18181b; color:#fde047; border:1.5px solid #fbbf24; border-radius:5px; padding:6px 11px; font-family:monospace; font-size:11.5px; font-weight:bold; text-decoration:none;"
-        >${meta.evidenceDownload.label}</a>
-      </div>
-    `
+    ? `<a class="book-evidence-dl" href="${meta.evidenceDownload.url}" download="${meta.evidenceDownload.filename}">${meta.evidenceDownload.label}</a>`
     : '';
 
   const cluesHtml = Array.isArray(meta.recordedClues) && meta.recordedClues.length > 0
     ? `
       <div class="book-clues-box">
-        <div class="book-clues-hdr">📌 Pistas Registradas na História:</div>
+        <div class="book-clues-hdr-row">
+          <span class="book-clues-hdr">📌 Pistas Registradas na História:</span>
+          ${evidenceBtnHtml}
+        </div>
         ${meta.recordedClues.map((c) => `<div>${c}</div>`).join('')}
-        ${evidenceBtnHtml}
       </div>
     `
     : '';
 
-  const epilogueParagraphs = Array.isArray(meta.epilogue) && meta.epilogue.length > 0
-    ? meta.epilogue
-    : [meta.summary || ''];
-  const epilogueHtml = epilogueParagraphs
-    .filter(Boolean)
-    .map((p) => `<p class="book-epilogue-p">${p}</p>`)
-    .join('');
+  const pages = Array.isArray(meta.epiloguePages) && meta.epiloguePages.length > 0
+    ? meta.epiloguePages
+    : [Array.isArray(meta.epilogue) ? meta.epilogue : [meta.summary || '']];
+  let pageIdx = 0;
+
+  const renderPageHtml = (idx) =>
+    (pages[idx] || [])
+      .filter(Boolean)
+      .map((p) => `<p class="book-epilogue-p">${p}</p>`)
+      .join('');
 
   const modal = document.createElement('div');
   modal.id = 'book-reader-modal';
@@ -292,9 +319,22 @@ export function openBookReaderModal(
     <div class="book-open-spread ${meta.themeClass} has-spread" data-book="${bookId}" style="--spread:url('/cave/book_${String(bookId).replace('book_', '')}_spread.webp')">
       <div class="book-page book-page-left">
         <div class="book-left-top">
-          <div class="book-badge">${meta.subtitle}</div>
-          <h2 class="book-title">${meta.title}</h2>
-          <div class="book-epilogue">${epilogueHtml}</div>
+          <div class="book-left-prose">
+            <div class="book-badge">${meta.subtitle}</div>
+            <h2 class="book-title">${meta.title}</h2>
+            <div class="book-epilogue" id="book-epilogue-body">${renderPageHtml(0)}</div>
+          </div>
+          ${
+            pages.length > 1
+              ? `
+                <div class="book-pager">
+                  <button type="button" class="book-pager-btn" id="book-pg-prev" disabled>◂ anterior</button>
+                  <span class="book-pager-ind" id="book-pg-ind">pág. 1 / ${pages.length}</span>
+                  <button type="button" class="book-pager-btn" id="book-pg-next">próxima ▸</button>
+                </div>
+              `
+              : ''
+          }
         </div>
         <div class="book-left-foot">
           <div class="book-status ${isSolved ? 'solved' : 'pending'}">
@@ -342,12 +382,34 @@ export function openBookReaderModal(
       col.style.setProperty('--tx-scale', '1');
       if (col.clientHeight <= 0) return;
       let scale = 1;
-      while (col.scrollHeight > col.clientHeight + 1 && scale > 0.68) {
+      while (col.scrollHeight > col.clientHeight + 1 && scale > 0.65) {
         scale = Math.round((scale - 0.03) * 100) / 100;
         col.style.setProperty('--tx-scale', String(scale));
       }
     });
   };
+
+  const epiBody = modal.querySelector('#book-epilogue-body');
+  const prevBtn = modal.querySelector('#book-pg-prev');
+  const nextBtn = modal.querySelector('#book-pg-next');
+  const indEl = modal.querySelector('#book-pg-ind');
+  const setPage = (nextIdx) => {
+    if (nextIdx < 0 || nextIdx >= pages.length) return;
+    pageIdx = nextIdx;
+    if (epiBody) {
+      epiBody.classList.remove('is-turning');
+      void epiBody.offsetWidth;
+      epiBody.innerHTML = renderPageHtml(pageIdx);
+      epiBody.classList.add('is-turning');
+    }
+    if (prevBtn) prevBtn.disabled = pageIdx === 0;
+    if (nextBtn) nextBtn.disabled = pageIdx >= pages.length - 1;
+    if (indEl) indEl.textContent = `pág. ${pageIdx + 1} / ${pages.length}`;
+    fitBookColumns();
+  };
+  prevBtn?.addEventListener('click', () => setPage(pageIdx - 1));
+  nextBtn?.addEventListener('click', () => setPage(pageIdx + 1));
+
   fitBookColumns();
   requestAnimationFrame(fitBookColumns);
   const onResizeFit = () => fitBookColumns();
