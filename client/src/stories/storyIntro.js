@@ -46,9 +46,16 @@ export function abortIntros() {
   document.querySelectorAll('.si, .bk2').forEach((e) => e.remove());
 }
 
-// ------------------------------------------------------------------ 1) O LIVRO QUE SE ABRE (físico e cinematográfico)
-// Capa pintada em 3D com espessura real de miolo, páginas internas com a arte de cada livro (book_N_spread.webp),
-// quatro folhas físicas folheando pela lombada com som tátil de couro/papel e mergulho suave da câmera pra dentro da página.
+// ------------------------------------------------------------------ 1) O LIVRO QUE SE ABRE (6 hovers + 6 aberturas exclusivas)
+// Cada livro tem sua própria atmosfera de hover e de abertura:
+//  1: Fronteira da Burocracia -> Gelo, nevasca soprando e holofote militar varrendo a capa
+//  2: A Princesa de Papelão   -> Fofo, flutuação alegre, brilho rosado/dourado e estrelinhas de papel subindo
+//  3: Hotel Serra Gelada      -> Terror psicológico, luz falhando, cinzas caindo e espasmos sutis no escuro
+//  4: O Aposentado            -> Noir noturno, chuva diagonal, reflexo de néon vermelho e relâmpago ao abrir
+//  5: TOCA...!                -> Gibi de zumbi, pancadas por dentro da capa ("tum-tum!") e explosão pulp ao abrir
+//  6: Tá Chegando?            -> Pôr do sol retrô 16-bits, calor de estrada e flash de câmera 35mm ao abrir
+// Suporta automaticamente /sfx/book_open_1..6 (.mp3 ou .wav) assim que os arquivos forem colocados na pasta,
+// com fallback procedural exclusivo para cada um dos 6 livros enquanto o arquivo externo não existir.
 let REVERB = null;
 function prepareBookReverb() {
   const c = ac(); if (!c || REVERB) return;
@@ -67,57 +74,103 @@ function prepareBookReverb() {
   REVERB = cv;
 }
 
-function playBookOpenFoley() {
+const BOOK_OPEN_SFX_CACHE = {};
+async function probeCustomBookOpenSfx(storyId) {
+  const key = String(storyId);
+  if (key in BOOK_OPEN_SFX_CACHE) return BOOK_OPEN_SFX_CACHE[key];
+  for (const ext of ['mp3', 'wav', 'ogg']) {
+    const url = `/sfx/book_open_${key}.${ext}`;
+    try {
+      const r = await fetch(url, { method: 'HEAD' });
+      const ct = (r.headers.get('content-type') || '').toLowerCase();
+      if (r.ok && ct.includes('audio')) {
+        BOOK_OPEN_SFX_CACHE[key] = url;
+        return url;
+      }
+    } catch {}
+  }
+  BOOK_OPEN_SFX_CACHE[key] = null;
+  return null;
+}
+
+function playProceduralBookOpenFoley(storyId) {
   const c = ac(); if (!c) return;
   prepareBookReverb();
   const rv = REVERB;
-  const now = c.currentTime;
+  const id = Number(storyId) || 1;
 
-  // 1) Destrava sutil do fecho + couro pesado da lombada cedendo
-  tone(420, 190, 0.09, { type: 'triangle', vol: 0.045 });
-  noise(0.85, { f: 210, type: 'lowpass', vol: 0.14 });
-  noise(0.35, { f: 680, q: 2.4, vol: 0.035, t: 0.12 });
-
-  // 2) Quatro folhas de papel grosso virando em cascata pela lombada
-  [0.32, 0.48, 0.63, 0.79].forEach((tOff, idx) => {
-    noise(0.24, { f: 1450 + idx * 180, type: 'bandpass', q: 1.15, vol: 0.055 - idx * 0.007, t: tOff });
-    noise(0.09, { f: 3200, type: 'highpass', q: 0.7, vol: 0.018, t: tOff + 0.05 });
+  // Base física comum: páginas folheando pela lombada
+  [0.28, 0.43, 0.58, 0.74].forEach((tOff, idx) => {
+    noise(0.22, { f: 1450 + idx * 170, type: 'bandpass', q: 1.2, vol: 0.05 - idx * 0.006, t: tOff });
   });
 
-  // 3) Acorde grave e cinematográfico (corda + sopro abafado) quando a câmera mergulha na folha aberta
-  const lp = c.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.setValueAtTime(260, now + 0.55);
-  lp.frequency.exponentialRampToValueAtTime(1150, now + 2.1);
-  const pg = c.createGain();
-  pg.gain.setValueAtTime(0.0001, now + 0.55);
-  pg.gain.exponentialRampToValueAtTime(0.065, now + 1.35);
-  pg.gain.exponentialRampToValueAtTime(0.0001, now + 2.7);
-  lp.connect(pg);
-  if (rv) pg.connect(rv);
-  pg.connect(c.destination);
-
-  for (const n of [45, 52, 57, 60, 64]) {
-    const o = c.createOscillator();
-    o.type = n < 55 ? 'triangle' : 'sine';
-    o.frequency.setValueAtTime(midi(n), now + 0.55);
-    const g = c.createGain();
-    g.gain.value = n < 55 ? 0.11 : 0.065;
-    o.connect(g); g.connect(lp);
-    o.start(now + 0.55); o.stop(now + 2.75);
+  if (id === 1) {
+    // 1) Gelo / Fronteira: trava metálica pesada + rajada cortante de vento ártico
+    tone(520, 170, 0.08, { type: 'square', vol: 0.035 });
+    noise(1.8, { f: 620, type: 'bandpass', q: 1.6, vol: 0.14, t: 0.05, out: rv });
+    noise(1.3, { f: 2400, type: 'highpass', q: 0.9, vol: 0.035, t: 0.15, out: rv });
+    tone(110, 82.4, 1.9, { type: 'sawtooth', vol: 0.035, t: 0.4, out: rv });
+  } else if (id === 2) {
+    // 2) Fofo / Conto de Fadas: caixinha de música doce + brilho cintilante
+    noise(0.45, { f: 320, type: 'lowpass', vol: 0.07 });
+    [72, 76, 79, 84, 88].forEach((m, i) => {
+      tone(midi(m), midi(m), 1.1, { type: 'sine', vol: 0.045, t: 0.12 + i * 0.11, out: rv });
+      tone(midi(m) * 2, midi(m) * 2, 0.45, { type: 'triangle', vol: 0.012, t: 0.12 + i * 0.11, out: rv });
+    });
+  } else if (id === 3) {
+    // 3) Terror / Hotel Serra Gelada: dobradiça enferrujada + chiado de rádio + corda dissonante grave
+    tone(880, 310, 0.45, { type: 'sawtooth', vol: 0.018, out: rv });
+    noise(0.55, { f: 1900, type: 'bandpass', q: 2.8, vol: 0.05, t: 0.08 });
+    tone(65.4, 61.7, 2.2, { type: 'sawtooth', vol: 0.045, t: 0.2, out: rv });
+    tone(92.5, 90.0, 2.1, { type: 'triangle', vol: 0.035, t: 0.25, out: rv });
+  } else if (id === 4) {
+    // 4) Noir / O Aposentado: trava de maleta + estrondo grave de trovão na chuva
+    tone(640, 210, 0.06, { type: 'triangle', vol: 0.05 });
+    noise(0.18, { f: 2600, type: 'highpass', vol: 0.05, t: 0.18 });
+    noise(2.0, { f: 135, type: 'lowpass', vol: 0.24, t: 0.22, out: rv });
+    tone(55, 41.2, 1.8, { type: 'triangle', vol: 0.08, t: 0.3, out: rv });
+  } else if (id === 5) {
+    // 5) Gibi Zumbi / TOCA...!: pancada dupla + ferrolho de aço correndo + acorde rasgado
+    tone(115, 48, 0.14, { type: 'sine', vol: 0.16 });
+    noise(0.22, { f: 950, type: 'bandpass', q: 2.2, vol: 0.1, t: 0.08 });
+    [52, 59, 64].forEach((m) => tone(midi(m), midi(m) * 0.99, 1.1, { type: 'sawtooth', vol: 0.028, t: 0.35, out: rv }));
+  } else {
+    // 6) Estrada / Tá Chegando?: clique + flash de câmera 35mm + acorde nostálgico 16-bits
+    noise(0.045, { f: 3400, type: 'highpass', vol: 0.16 });
+    noise(0.07, { f: 1250, type: 'bandpass', vol: 0.12, t: 0.06 });
+    [62, 66, 69, 74].forEach((m, i) => {
+      tone(midi(m), midi(m), 0.95, { type: 'triangle', vol: 0.04, t: 0.2 + i * 0.09, out: rv });
+    });
   }
-  // Sopro grave final da transição
-  noise(1.1, { f: 340, type: 'lowpass', vol: 0.09, t: 1.25, out: rv || c.destination });
+}
+
+async function triggerBookOpenAudio(storyId) {
+  const customUrl = await probeCustomBookOpenSfx(storyId);
+  if (customUrl) {
+    try {
+      const au = new Audio(customUrl);
+      au.volume = 0.82;
+      await au.play();
+      return;
+    } catch {}
+  }
+  playProceduralBookOpenFoley(storyId);
 }
 
 export function openBook({ storyId, title, subtitle, skin, onCancel }) {
   return new Promise((resolve) => {
+    const sId = String(storyId || '1');
+    const idNum = Number(sId) || 1;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const ov = document.createElement('div');
     ov.className = 'bk2';
+    ov.dataset.story = sId;
     ov.style.setProperty('--leather', skin.leather);
     ov.style.setProperty('--gold', skin.gold);
     ov.style.setProperty('--light', skin.light);
+
+    // Já verifica em background se existe /sfx/book_open_N.mp3|.wav
+    probeCustomBookOpenSfx(sId);
 
     // Pré-carrega capa (book_N_cover.webp) E folha aberta real (book_N_spread.webp)
     const coverImg = new Image();
@@ -125,20 +178,22 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
       ov.style.setProperty('--cover', `url("${coverImg.src}")`);
       ov.classList.add('has-cover');
     };
-    coverImg.src = `/cave/book_${storyId}_cover.webp`;
+    coverImg.src = `/cave/book_${sId}_cover.webp`;
 
     const spreadImg = new Image();
     spreadImg.onload = () => {
       ov.style.setProperty('--spread-art', `url("${spreadImg.src}")`);
       ov.classList.add('has-spread-art');
     };
-    spreadImg.src = `/cave/book_${storyId}_spread.webp`;
+    spreadImg.src = `/cave/book_${sId}_spread.webp`;
 
     const safeTitle = String(title || '');
     const safeSub = String(subtitle || '');
 
     ov.innerHTML = `
       <div class="bk2-spotlight"></div>
+      <canvas class="bk2-fx" aria-hidden="true"></canvas>
+      <div class="bk2-flash" aria-hidden="true"></div>
       <div class="bk2-vig"></div>
       <div class="bk2-scene">
         <div class="bk2-tilt">
@@ -166,10 +221,11 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
               <div class="bk2-cover-front">
                 <div class="bk2-frame">
                   <div class="bk2-num"></div>
-                  <img src="/cave/book_${storyId}_closed.png" alt="" class="bk2-emblem" />
+                  <img src="/cave/book_${sId}_closed.png" alt="" class="bk2-emblem" />
                   <div class="bk2-title">${safeTitle}</div>
                   <div class="bk2-orn">✦ ✦ ✦</div>
                 </div>
+                <div class="bk2-cover-fx" aria-hidden="true"></div>
               </div>
               <div class="bk2-cover-back">
                 <div class="bk2-left-sheet">
@@ -177,8 +233,8 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
                     <span>EX · LIBRIS</span>
                     <strong>${safeTitle}</strong>
                   </div>
+                  <div class="bk2-gutter-left"></div>
                 </div>
-                <div class="bk2-gutter-left"></div>
               </div>
             </div>
             <div class="bk2-spine"></div>
@@ -199,9 +255,226 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
     requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('in')));
     setTimeout(() => { try { prepareBookReverb(); } catch {} }, 400);
 
+    // Hover unificado (passar o mouse no livro OU no botão "abrir o livro" ativa o hover temático daquele livro!)
+    const bookEl = ov.querySelector('.bk2-book');
+    const openBtn = ov.querySelector('.bk2-open');
+    let hovering = false;
+    let opened = false;
+    let openAt = 0;
+    const setHover = (v) => {
+      if (opened) return;
+      hovering = v;
+      ov.classList.toggle('is-hovered', v);
+    };
+    [bookEl, openBtn].forEach((el) => {
+      el?.addEventListener('pointerenter', () => setHover(true));
+      el?.addEventListener('pointerleave', () => setHover(false));
+    });
+
+    // Partículas/efeitos temáticos exclusivos por livro no canvas (SÓ aparecem no hover e na abertura, zero bolas genéricas!)
+    const fxCv = ov.querySelector('.bk2-fx');
+    const fg = fxCv.getContext('2d');
+    let fxAlive = true;
+    const particles = [];
+    const spawnParticle = (burst = false) => {
+      const W = fxCv.width || innerWidth;
+      const H = fxCv.height || innerHeight;
+      const cx = W * 0.5;
+      const cy = H * 0.44;
+      if (idNum === 1) {
+        // 1: Cristais de gelo e flocos angulares soprados em diagonal
+        particles.push({
+          x: burst ? cx + (Math.random() - 0.5) * 180 : Math.random() * W * 0.8,
+          y: burst ? cy + (Math.random() - 0.5) * 220 : -12,
+          vx: (burst ? 3.2 : 1.7) + Math.random() * 2.4,
+          vy: (burst ? -0.6 + Math.random() * 2.8 : 1.9 + Math.random() * 2.2),
+          sz: 2.5 + Math.random() * 3.8,
+          rot: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 0.08,
+          life: 1,
+          decay: burst ? 0.016 : 0.009,
+        });
+      } else if (idNum === 2) {
+        // 2: Estrelinhas 4-pontas (✦) e confetes fofos subindo ao redor do livro
+        particles.push({
+          x: cx + (Math.random() - 0.5) * (burst ? 290 : 230),
+          y: cy + (Math.random() - 0.5) * (burst ? 260 : 210),
+          vx: (Math.random() - 0.5) * (burst ? 3.2 : 0.7),
+          vy: -(0.6 + Math.random() * (burst ? 2.6 : 1.1)),
+          sz: (burst ? 6 : 4.5) + Math.random() * 6,
+          ph: Math.random() * 6.28,
+          pink: Math.random() < 0.45,
+          life: 1,
+          decay: burst ? 0.015 : 0.014,
+        });
+      } else if (idNum === 3) {
+        // 3: Flocos irregulares de cinza fria (Silent Hill) caindo devagar no breu
+        particles.push({
+          x: cx + (Math.random() - 0.5) * (burst ? 420 : 320),
+          y: burst ? cy + (Math.random() - 0.5) * 260 : cy - 190 + Math.random() * 60,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: (burst ? -0.8 + Math.random() * 1.8 : 0.55 + Math.random() * 0.85),
+          sz: 1.8 + Math.random() * 2.8,
+          ph: Math.random() * 6.28,
+          life: 1,
+          decay: 0.008,
+        });
+      } else if (idNum === 4) {
+        // 4: Traços finos de chuva noturna noir cortando a luz vermelha/âmbar
+        particles.push({
+          x: Math.random() * (W + 140) - 40,
+          y: -30,
+          vx: -2.4,
+          vy: 14 + Math.random() * 7,
+          len: 16 + Math.random() * 22,
+          red: Math.random() < 0.35,
+          life: 1,
+          decay: 0.022,
+        });
+      } else if (idNum === 5) {
+        // 5: Linhas radiais de impacto de HQ pulp saindo detrás do livro
+        const ang = Math.random() * Math.PI * 2;
+        particles.push({
+          ang,
+          r0: (burst ? 75 : 105) + Math.random() * 35,
+          len: (burst ? 70 : 32) + Math.random() * (burst ? 95 : 36),
+          w: 1.5 + Math.random() * 2.2,
+          yel: Math.random() < 0.55,
+          life: 1,
+          decay: burst ? 0.035 : 0.055,
+        });
+      } else {
+        // 6: Faixas horizontais quentes de pôr do sol 16-bits / poeira dourada de estrada
+        particles.push({
+          x: cx + (Math.random() - 0.5) * (burst ? 360 : 260),
+          y: cy + 120 - Math.random() * 220,
+          vx: (burst ? 1.8 : 0.8) * (Math.random() < 0.5 ? -1 : 1),
+          vy: -(0.35 + Math.random() * 0.7),
+          w: (burst ? 22 : 12) + Math.random() * 18,
+          h: 2 + Math.floor(Math.random() * 2) * 2,
+          col: Math.random() < 0.5 ? '#ffd27a' : '#ff8a4c',
+          life: 1,
+          decay: 0.018,
+        });
+      }
+    };
+
+    const drawStar4 = (x, y, r) => {
+      fg.beginPath();
+      fg.moveTo(x, y - r);
+      fg.quadraticCurveTo(x, y, x + r, y);
+      fg.quadraticCurveTo(x, y, x, y + r);
+      fg.quadraticCurveTo(x, y, x - r, y);
+      fg.quadraticCurveTo(x, y, x, y - r);
+      fg.closePath();
+      fg.fill();
+    };
+
+    const renderFx = () => {
+      if (!fxAlive) return;
+      if (fxCv.width !== innerWidth || fxCv.height !== innerHeight) {
+        fxCv.width = innerWidth;
+        fxCv.height = innerHeight;
+      }
+      const W = fxCv.width;
+      const H = fxCv.height;
+      fg.clearRect(0, 0, W, H);
+
+      const active = (hovering || opened) && !reduce;
+      if (active) {
+        const rate = opened ? 3 : idNum === 4 ? 3 : idNum === 5 ? (Math.random() < 0.45 ? 2 : 0) : 1;
+        for (let i = 0; i < rate; i++) {
+          if (particles.length < 95) spawnParticle(opened && performance.now() - openAt < 900);
+        }
+      }
+
+      // 1: Feixe de holofote militar varrendo no hover/abertura da Fronteira
+      if (idNum === 1 && (hovering || opened)) {
+        const t = performance.now() / 1000;
+        const sweep = Math.sin(t * (opened ? 2.6 : 1.15)) * 0.42;
+        fg.save();
+        fg.translate(W * 0.5 + sweep * W * 0.28, -40);
+        const grad = fg.createLinearGradient(0, 0, 0, H * 0.92);
+        grad.addColorStop(0, opened ? 'rgba(186, 230, 253, 0.22)' : 'rgba(186, 230, 253, 0.12)');
+        grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+        fg.fillStyle = grad;
+        fg.beginPath();
+        fg.moveTo(-26, 0);
+        fg.lineTo(26, 0);
+        fg.lineTo(150, H * 0.95);
+        fg.lineTo(-150, H * 0.95);
+        fg.closePath();
+        fg.fill();
+        fg.restore();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        if (idNum === 1) {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          fg.save();
+          fg.translate(p.x, p.y);
+          fg.rotate(p.rot);
+          fg.strokeStyle = `rgba(210, 244, 255, ${p.life * 0.78})`;
+          fg.lineWidth = 1.2;
+          fg.beginPath();
+          fg.moveTo(-p.sz, 0); fg.lineTo(p.sz, 0);
+          fg.moveTo(0, -p.sz); fg.lineTo(0, p.sz);
+          fg.stroke();
+          fg.restore();
+        } else if (idNum === 2) {
+          p.x += p.vx + Math.sin(performance.now() * 0.004 + p.ph) * 0.25;
+          p.y += p.vy;
+          const tw = 0.55 + 0.45 * Math.sin(performance.now() * 0.01 + p.ph);
+          fg.fillStyle = p.pink
+            ? `rgba(251, 182, 218, ${p.life * tw * 0.9})`
+            : `rgba(254, 240, 138, ${p.life * tw * 0.95})`;
+          drawStar4(p.x, p.y, p.sz * (0.7 + tw * 0.35));
+        } else if (idNum === 3) {
+          p.x += p.vx + Math.sin(performance.now() * 0.002 + p.ph) * 0.3;
+          p.y += p.vy;
+          fg.fillStyle = `rgba(205, 210, 208, ${p.life * 0.42})`;
+          fg.fillRect(p.x, p.y, p.sz, p.sz * 0.7);
+        } else if (idNum === 4) {
+          p.x += p.vx; p.y += p.vy;
+          fg.strokeStyle = p.red
+            ? `rgba(248, 113, 113, ${p.life * 0.36})`
+            : `rgba(200, 215, 235, ${p.life * 0.28})`;
+          fg.lineWidth = 1.15;
+          fg.beginPath();
+          fg.moveTo(p.x, p.y);
+          fg.lineTo(p.x + p.vx * 1.1, p.y + p.len);
+          fg.stroke();
+        } else if (idNum === 5) {
+          const cx = W * 0.5; const cy = H * 0.44;
+          fg.strokeStyle = p.yel
+            ? `rgba(250, 204, 21, ${p.life * 0.75})`
+            : `rgba(239, 68, 68, ${p.life * 0.7})`;
+          fg.lineWidth = p.w;
+          fg.beginPath();
+          fg.moveTo(cx + Math.cos(p.ang) * p.r0, cy + Math.sin(p.ang) * p.r0);
+          fg.lineTo(cx + Math.cos(p.ang) * (p.r0 + p.len), cy + Math.sin(p.ang) * (p.r0 + p.len));
+          fg.stroke();
+        } else {
+          p.x += p.vx; p.y += p.vy;
+          fg.fillStyle = p.col;
+          fg.globalAlpha = p.life * 0.72;
+          fg.fillRect(Math.round(p.x), Math.round(p.y), Math.round(p.w), p.h);
+          fg.globalAlpha = 1;
+        }
+      }
+
+      requestAnimationFrame(renderFx);
+    };
+    renderFx();
+
     // Inclinação 3D sutil seguindo o mouse enquanto o livro está fechado na mão
     const tiltEl = ov.querySelector('.bk2-tilt');
-    let opened = false;
     const onMove = (e) => {
       if (opened || reduce || !tiltEl) return;
       const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
@@ -213,6 +486,7 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
 
     let done = false;
     const cleanupListeners = () => {
+      fxAlive = false;
       window.removeEventListener('keydown', kd);
       window.removeEventListener('pointermove', onMove);
     };
@@ -242,24 +516,31 @@ export function openBook({ storyId, title, subtitle, skin, onCancel }) {
       if (done) return;
       done = true;
       opened = true;
-      cleanupListeners();
+      openAt = performance.now();
+      ov.classList.remove('is-hovered');
+      window.removeEventListener('keydown', kd);
+      window.removeEventListener('pointermove', onMove);
       if (tiltEl) {
         tiltEl.style.setProperty('--mx', '0deg');
         tiltEl.style.setProperty('--my', '0deg');
       }
-      playBookOpenFoley();
-      ov.classList.add('opening'); // centraliza o livro, abre a capa e folheia as 4 páginas pela lombada
-      setTimeout(() => ov.classList.add('diving'), reduce ? 60 : 1280); // câmera mergulha direto na página aberta
-      setTimeout(() => ov.classList.add('curtain'), reduce ? 120 : 1850); // dissolve cinematográfico escuro
+      if (!reduce) {
+        for (let i = 0; i < 18; i++) spawnParticle(true);
+      }
+      triggerBookOpenAudio(sId);
+      ov.classList.add('opening'); // centraliza o livro, dispara o efeito exclusivo do livro e folheia as 4 páginas
+      setTimeout(() => ov.classList.add('diving'), reduce ? 60 : 1320); // câmera mergulha direto na página aberta
+      setTimeout(() => ov.classList.add('curtain'), reduce ? 120 : 1900); // dissolve cinematográfico
       setTimeout(() => {
+        fxAlive = false;
         if (!ov.isConnected) return;
         activeBook = null;
         resolve(ov);
-      }, reduce ? 260 : 2350);
+      }, reduce ? 260 : 2400);
     }
 
-    ov.querySelector('.bk2-open').addEventListener('click', open);
-    ov.querySelector('.bk2-book').addEventListener('click', open);
+    openBtn.addEventListener('click', open);
+    bookEl.addEventListener('click', open);
     ov.querySelector('.bk2-cancel').addEventListener('click', cancel);
   });
 }
