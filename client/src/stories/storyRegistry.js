@@ -293,23 +293,23 @@ export function openBookReaderModal(
       <div class="book-page book-page-left">
         <div class="book-left-top">
           <div class="book-badge">${meta.subtitle}</div>
-          <h2 class="book-title" style="margin-top:5px;">${meta.title}</h2>
+          <h2 class="book-title">${meta.title}</h2>
           <div class="book-epilogue">${epilogueHtml}</div>
         </div>
-        <div class="book-left-foot" style="display:flex; flex-direction:column; gap:7px;">
+        <div class="book-left-foot">
           <div class="book-status ${isSolved ? 'solved' : 'pending'}">
             ${isSolved ? '✓ ENIGMA RESOLVIDO — PRÓXIMO LIVRO LIBERADO' : '✦ RESOLVA A ÚLTIMA PÁGINA PARA DESTRAVAR O PRÓXIMO LIVRO'}
           </div>
           ${
             onReplay
-              ? `<button type="button" id="book-replay-btn" class="book-close-btn" style="margin-top:0; font-size:11.5px;">↻ Rejogar este Conto (Opcional)</button>`
+              ? `<button type="button" id="book-replay-btn" class="book-close-btn">↻ Rejogar este Conto (Opcional)</button>`
               : ''
           }
         </div>
       </div>
       <div class="book-page book-page-right">
         ${meta.pageWatermark ? `<div class="book-page-watermark" aria-hidden="true">${meta.pageWatermark}</div>` : ''}
-        <div class="book-right-top" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="book-right-top">
           <div class="book-page-num">Última Página // Enigma</div>
           ${cluesHtml}
           <blockquote class="book-riddle">${meta.riddle}</blockquote>
@@ -321,8 +321,8 @@ export function openBookReaderModal(
                   <input type="text" id="book-riddle-input" class="book-input" placeholder="Sua resposta..." autocomplete="off" />
                   <button type="button" id="book-riddle-submit" class="book-submit-btn">Validar</button>
                 </div>
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:24px;">
-                  <div class="book-feedback" id="book-riddle-feedback" style="margin:0;"></div>
+                <div class="book-feedback-row">
+                  <div class="book-feedback" id="book-riddle-feedback"></div>
                   <button type="button" id="book-hint-btn" class="dc-hint-trigger theme-book">? Dica</button>
                 </div>
               `
@@ -335,9 +335,31 @@ export function openBookReaderModal(
 
   document.body.appendChild(modal);
 
-  document.getElementById('book-modal-close')?.addEventListener('click', () => modal.remove());
-  document.getElementById('book-replay-btn')?.addEventListener('click', () => {
+  // Garante zero barra de rolagem e zero texto cortado em qualquer resolução/zoom
+  const fitBookColumns = () => {
+    if (!modal.isConnected) return;
+    modal.querySelectorAll('.book-left-top, .book-right-top').forEach((col) => {
+      col.style.setProperty('--tx-scale', '1');
+      if (col.clientHeight <= 0) return;
+      let scale = 1;
+      while (col.scrollHeight > col.clientHeight + 1 && scale > 0.68) {
+        scale = Math.round((scale - 0.03) * 100) / 100;
+        col.style.setProperty('--tx-scale', String(scale));
+      }
+    });
+  };
+  fitBookColumns();
+  requestAnimationFrame(fitBookColumns);
+  const onResizeFit = () => fitBookColumns();
+  window.addEventListener('resize', onResizeFit);
+  const closeModal = () => {
+    window.removeEventListener('resize', onResizeFit);
     modal.remove();
+  };
+
+  document.getElementById('book-modal-close')?.addEventListener('click', closeModal);
+  document.getElementById('book-replay-btn')?.addEventListener('click', () => {
+    closeModal();
     if (onReplay) onReplay();
   });
 
@@ -354,7 +376,7 @@ export function openBookReaderModal(
 
     if (res?.ok) {
       if (res.remark) setOperatorRemark(res.remark, { priority: 'action', key: true });
-      modal.remove();
+      closeModal();
       if (onSolved) onSolved(res.caveState);
     } else {
       if (feedbackEl) feedbackEl.textContent = 'Resposta incorreta.';
