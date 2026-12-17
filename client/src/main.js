@@ -486,42 +486,116 @@ function playOperatorVoiceClip(voiceUrl, { onBlocked = null } = {}) {
 }
 
 let lastTypeTickAt = 0;
+let logTypingRawBufPromise = null;
+let logTypingAudioBuffer = null;
+let logTypingDecodeStarted = false;
+let logTypingStrokeIdx = 0;
+
+// 48 batidas reais extraídas sem sobreposição de /sfx/log_typing.wav [inicioSeg, duracaoSeg]
+const LOG_TYPING_SLICES = [
+  [0.008, 0.052], [0.064, 0.08], [0.148, 0.064], [0.24, 0.056], [0.3, 0.06], [0.432, 0.06],
+  [0.496, 0.104], [0.604, 0.064], [0.708, 0.108], [0.888, 0.056], [0.948, 0.056], [1.324, 0.08],
+  [1.408, 0.064], [1.62, 0.044], [1.668, 0.06], [1.732, 0.072], [1.816, 0.076], [1.896, 0.072],
+  [1.972, 0.052], [2.028, 0.056], [2.088, 0.056], [2.148, 0.068], [2.224, 0.056], [2.308, 0.052],
+  [2.364, 0.052], [2.472, 0.06], [2.536, 0.06], [2.6, 0.064], [2.676, 0.056], [2.772, 0.124],
+  [2.908, 0.072], [2.984, 0.06], [3.084, 0.048], [3.136, 0.056], [3.272, 0.104], [3.42, 0.076],
+  [3.5, 0.088], [3.592, 0.072], [3.668, 0.056], [3.796, 0.08], [3.88, 0.112], [3.996, 0.052],
+  [4.052, 0.04], [4.096, 0.056], [4.156, 0.056], [4.264, 0.068], [4.34, 0.056], [4.456, 0.068],
+];
+const LOG_SPACE_SLICES = [
+  [0.496, 0.104], [0.708, 0.108], [2.772, 0.124], [3.272, 0.104], [3.88, 0.112],
+];
+
+// Pré-busca os bytes de /sfx/log_typing.wav logo ao carregar a página para decodificar instantaneamente
+function prefetchLogTypingWav() {
+  if (!logTypingRawBufPromise) {
+    logTypingRawBufPromise = fetch('/sfx/log_typing.wav')
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null);
+  }
+  return logTypingRawBufPromise;
+}
+prefetchLogTypingWav();
+
+function ensureLogTypingDecoded(ctx) {
+  if (logTypingAudioBuffer || logTypingDecodeStarted || !ctx) return;
+  logTypingDecodeStarted = true;
+  prefetchLogTypingWav().then((arr) => {
+    if (!arr) return;
+    ctx.decodeAudioData(arr.slice(0))
+      .then((decoded) => { logTypingAudioBuffer = decoded; })
+      .catch(() => { logTypingDecodeStarted = false; });
+  });
+}
+['pointerdown', 'keydown'].forEach((ev) =>
+  window.addEventListener(ev, () => { try { ensureLogTypingDecoded(ensureAudio()); } catch {} }, { once: true, capture: true })
+);
 
 function playOperatorTypeKey(ch = 'a') {
-  if (ch === ' ' || ch === '\n') return;
-  // Quando a voz real dele está falando, silencia o tec-tec pra voz ficar 100% limpa!
+  if (ch === '\n') return;
+  // Quando a voz real dele está falando, silencia o teclado pra voz ficar 100% limpa
   if (isVoiceSpeakingNow) return;
 
+  const isSpace = ch === ' ';
   const nowMs = performance.now();
-  if (nowMs - lastTypeTickAt < 46) return; // Evita metralhadora estridente em frases rápidas
+  if (nowMs - lastTypeTickAt < (isSpace ? 76 : 56)) return;
   lastTypeTickAt = nowMs;
 
   try {
     const ctx = ensureAudio();
+    if (!ctx) return;
+    ensureLogTypingDecoded(ctx);
+
     const isStoryMode = document.body?.className?.includes('story-mode-');
     const inCave = currentStage === 'cave_2d' || currentStage === 'cave_escaped' || currentStage === 'santuario' || isStoryMode;
 
+    if (logTypingAudioBuffer) {
+      const pair = isSpace
+        ? LOG_SPACE_SLICES[logTypingStrokeIdx % LOG_SPACE_SLICES.length]
+        : LOG_TYPING_SLICES[logTypingStrokeIdx % LOG_TYPING_SLICES.length];
+      logTypingStrokeIdx += 1;
+
+      const [offsetSec, durSec] = pair;
+      const src = ctx.createBufferSource();
+      src.buffer = logTypingAudioBuffer;
+      src.playbackRate.value = isSpace ? 0.92 : 0.97 + ((ch.charCodeAt(0) * 7) % 7) * 0.01;
+
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
+      const vol = (inCave ? 0.24 : 0.28) * (isSpace ? 0.85 : 1);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.setValueAtTime(vol, now + Math.max(0.01, durSec - 0.008));
+      gain.gain.linearRampToValueAtTime(0.0001, now + durSec);
+
+      if (inCave) {
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 3400;
+        src.connect(lp);
+        lp.connect(gain);
+      } else {
+        src.connect(gain);
+      }
+      gain.connect(ctx.destination);
+      src.start(now, offsetSec, durSec + 0.004);
+      return;
+    }
+
+    // Fallback instantâneo apenas no primeiro frame enquanto decodeAudioData conclui (~3ms)
     const osc = ctx.createOscillator();
     const lp = ctx.createBiquadFilter();
     const gain = ctx.createGain();
-
-    // Estalo mecânico aveludado e grave (zero apito agudo e zero loop de feedback!)
     osc.type = 'triangle';
     const pitch = (inCave ? 195 : 240) + ((ch.charCodeAt(0) * 11) % 65);
     osc.frequency.setValueAtTime(pitch, ctx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(85, ctx.currentTime + 0.018);
-
     lp.type = 'lowpass';
     lp.frequency.value = inCave ? 420 : 580;
-
-    const baseVol = inCave ? 0.011 : 0.015;
-    gain.gain.setValueAtTime(baseVol, ctx.currentTime);
+    gain.gain.setValueAtTime(0.025, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.0005, ctx.currentTime + 0.02);
-
     osc.connect(lp);
     lp.connect(gain);
     gain.connect(ctx.destination);
-
     osc.start();
     osc.stop(ctx.currentTime + 0.022);
   } catch {}
