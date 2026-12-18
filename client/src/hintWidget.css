@@ -119,10 +119,27 @@
 }
 
 .dc-hint-card.is-black {
-  background: #050505;
-  color: #d4d4d4;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 4px;
+  background: linear-gradient(180deg, #0b0b0e 0%, #050507 100%);
+  color: #dcd9d0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  outline: 1px solid rgba(255, 255, 255, 0.05);
+  outline-offset: -5px;
+  border-radius: 3px;
+  padding: 20px 22px 18px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.92);
+}
+.dc-hint-card.is-black .dc-hint-top {
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
+}
+.dc-hint-card.is-black .dc-hint-title {
+  letter-spacing: 0.14em;
+  font-size: 11.5px;
+  color: #b8b4aa;
+}
+.dc-hint-card.is-black .dc-hint-empty {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
 }
 
 .dc-hint-top {

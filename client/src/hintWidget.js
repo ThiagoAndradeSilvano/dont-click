@@ -181,7 +181,10 @@ export async function openHintModal({
     const level = Number(data.level) || 0;
     const revealed = Array.isArray(data.revealed) ? data.revealed : [];
 
-    if (titleEl) titleEl.textContent = `💡 ${data.title || 'Dicas'} (${level}/${total})`;
+    if (titleEl) {
+      const prefix = theme === 'black' ? '' : '💡 ';
+      titleEl.textContent = `${prefix}${data.title || 'Dicas'} (${level}/${total})`;
+    }
     if (dotsEl) {
       dotsEl.innerHTML = Array.from({ length: total }, (_, i) =>
         `<i class="dc-hint-dot ${i < level ? 'on' : ''}"></i>`
@@ -192,7 +195,7 @@ export async function openHintModal({
       if (revealed.length === 0) {
         listEl.innerHTML = `
           <div class="dc-hint-empty">
-            Empacou neste enigma? Você pode pedir até <strong>3 dicas graduais</strong> — mas cada uma custa acertar uma questão de prova do <strong>Ensino Fundamental I</strong>.
+            Empacou neste enigma? Você pode pedir até <strong>3 dicas graduais</strong>. Porém terá de fazer uma questão de <strong>Harvard</strong>, está pronto?
           </div>
         `;
       } else {

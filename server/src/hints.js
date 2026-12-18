@@ -144,9 +144,9 @@ const HINTS_DB = {
     ],
   },
 
-  // --- AS 11 TELAS PRETAS ---
+  // --- AS 11 MEMÓRIAS (DISQUETES / TELAS PRETAS) ---
   riddle_luz: {
-    title: 'Tela Preta #01',
+    title: 'Memória #01',
     hints: [
       'Nem tudo o que foi escrito nesta página está pintado de branco.',
       'Selecione todo o conteúdo da tela arrastando o mouse ou pressionando Ctrl + A.',
@@ -154,7 +154,7 @@ const HINTS_DB = {
     ],
   },
   riddle_ninguem: {
-    title: 'Tela Preta #02',
+    title: 'Memória #02',
     hints: [
       'Espere alguns segundos olhando para os cantos da tela: há um pequeno ponto de luz piscando sozinho.',
       'As piscadas curtas (.) e longas (-) repetem uma palavra de 7 letras em Código Morse.',
@@ -162,7 +162,7 @@ const HINTS_DB = {
     ],
   },
   riddle_dias: {
-    title: 'Tela Preta #03',
+    title: 'Memória #03',
     hints: [
       'Leve a pista ao pé da letra: "lá em cima, onde ninguém olha" fica fora do corpo da página.',
       'Olhe para a aba do navegador, bem no topo da janela (ou para o final da barra de endereço no celular), e aguarde alguns segundos.',
@@ -170,7 +170,7 @@ const HINTS_DB = {
     ],
   },
   riddle_mil: {
-    title: 'Tela Preta #04',
+    title: 'Memória #04',
     hints: [
       '"Eu já não queria ver": há algo escondido no escuro abaixo da frase — selecione a página inteira (Ctrl + A) para enxergar.',
       'O "lugar mais alto" do navegador é a barra de endereço lá no topo: abra outra aba acrescentando /rascunho ao endereço do site para ler a folha guardada lá.',
@@ -178,7 +178,7 @@ const HINTS_DB = {
     ],
   },
   riddle_voz: {
-    title: 'Tela Preta #05',
+    title: 'Memória #05',
     hints: [
       'Repare na única palavra destacada da segunda frase — assim como em outros segredos do site, experimente visitá-la na barra de endereço do navegador (/telefone).',
       'Em /telefone há apenas um papel com um número anotado. Pegue o seu próprio celular na vida real, ligue para esse número e ouça a gravação até o fim.',
@@ -186,7 +186,7 @@ const HINTS_DB = {
     ],
   },
   riddle_treze: {
-    title: 'Tela Preta #06',
+    title: 'Memória #06',
     hints: [
       'Esse número de 10 dígitos (1189695600) é a forma clássica como sistemas de computador registram um instante no calendário.',
       'Trata-se de um Unix Timestamp (total de segundos desde 01/01/1970).',
@@ -194,7 +194,7 @@ const HINTS_DB = {
     ],
   },
   riddle_parede: {
-    title: 'Tela Preta #07',
+    title: 'Memória #07',
     hints: [
       'Preste atenção na cadência das batidas: elas vêm sempre em pares (um grupo rápido, pausa curta, outro grupo rápido, pausa longa).',
       'É o código de batidas de parede (Tap Code / grade 5×5 do alfabeto de A a Z, onde C e K dividem a mesma casa): o 1º grupo indica a linha (1–5) e o 2º indica a coluna (1–5).',
@@ -202,7 +202,7 @@ const HINTS_DB = {
     ],
   },
   riddle_quimica: {
-    title: 'Tela Preta #08',
+    title: 'Memória #08',
     hints: [
       'Cinco números inteiros: 11 · 8 · 27 · 7 · 73. Em que tabela famosa da ciência cada número inteiro corresponde a um símbolo de 1 ou 2 letras?',
       'Consulte a Tabela Periódica dos elementos químicos e pegue apenas os símbolos correspondentes a esses cinco números atômicos.',
@@ -210,7 +210,7 @@ const HINTS_DB = {
     ],
   },
   riddle_chiado: {
-    title: 'Tela Preta #09',
+    title: 'Memória #09',
     hints: [
       'Não tente decifrar este áudio apenas com o ouvido — a mensagem foi desenhada dentro do som.',
       'Baixe o arquivo de áudio no player e abra-o em qualquer leitor de espectrograma online (busque por "audio spectrogram viewer online").',
@@ -218,7 +218,7 @@ const HINTS_DB = {
     ],
   },
   riddle_olho: {
-    title: 'Tela Preta #10',
+    title: 'Memória #10',
     hints: [
       'Esse quadro de pontos é um autoestereograma ("Olho Mágico"): focar nos pontos na superfície esconde o relevo.',
       'Relaxe o foco olhando "através" da tela até a profundidade 3D saltar (ou envie a imagem para um "stereogram solver" online).',
@@ -226,7 +226,7 @@ const HINTS_DB = {
     ],
   },
   riddle_fresta: {
-    title: 'Tela Preta #11',
+    title: 'Memória #11',
     hints: [
       'Esses pontos brancos não são constelações: repare que cada grupo cabe numa pequena cela vertical de 2 colunas por 3 linhas.',
       'É escrita em Braile lida da esquerda para a direita.',
