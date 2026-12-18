@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { registerSantuarioRoutes, publicSanctuary, devSetSanctuary, pickReturnVisit } from './santuario.js';
-import { registerRiddleRoutes, riddleClient, devRiddle, tickRiddleClock, clearDevRiddleLock } from './riddles.js';
+import { registerRiddleRoutes, riddleClient, devRiddle, tickRiddleClock, clearDevRiddleLock, armRiddleClock } from './riddles.js';
 import { registerArquivoRoutes, publicArquivo, devSetArquivo } from './arquivo.js';
 import { registerHintRoutes } from './hints.js';
 
@@ -816,6 +816,7 @@ app.post('/api/buy', (req, res) => {
 app.post('/api/enter-awakened', (req, res) => {
   const { db, player } = resolvePlayer(req, res, req.body);
   player.stage = 'awakened_clicker';
+  armRiddleClock(player);
   saveDb(db);
   res.json({ ok: true, ...buildClientPayload(player) });
 });
@@ -1107,6 +1108,14 @@ app.post('/api/cave/complete-story', (req, res) => {
   }
 
   const count = player.caveState.booksOwned.length;
+  const remarksByStory = {
+    '1': 'voltamos pro túnel... e vc saiu da fenda com um livro encadernado na mão. isso não tava no meu servidor.',
+    '2': 'acabou o teatrinho de fita crepe... e veio outro livro junto. abre a última página aí — ninguém esconde foto escura e código de coleira num conto infantil à toa.',
+    '3': '...essa musiquinha quando o livro abre parece história contada com lanterna debaixo de lençol. esquece, não sei por que pensei nisso.',
+    '4': 'quatro livros. eu não escrevi uma única linha dessas coisas. vê direito o que tem na última página.',
+    '5': 'quinto. falta só um pra ver o que aquela estante trancada lá em cima exige.',
+    '6': 'os seis. leva tudo pra estante do corredor de cima pra gente sair logo desse buraco.',
+  };
   const remarksByCount = {
     1: 'voltamos pro túnel... e vc saiu da fenda com um livro encadernado na mão. isso não tava no meu servidor.',
     2: 'outro livro. alguém montou um acervo inteiro debaixo do meu assoalho.',
@@ -1121,7 +1130,7 @@ app.post('/api/cave/complete-story', (req, res) => {
     ok: true,
     bookId,
     caveState: player.caveState,
-    remark: remarksByCount[count] || null,
+    remark: remarksByStory[storyId] || remarksByCount[count] || null,
   });
 });
 

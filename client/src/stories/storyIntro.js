@@ -700,14 +700,16 @@ function startMusic(m) {
   const dl = c.createDelay(); dl.delayTime.value = 0.33; const fb = c.createGain(); fb.gain.value = 0.35; dl.connect(fb); fb.connect(dl); dl.connect(out);
   let i = 0; let tm = null;
   const tick = () => {
-    const n = m.notes[i % m.notes.length]; i += 1;
-    if (n) {
-      const f = midi(n) * (m.detune ? Math.pow(2, ((Math.random() - 0.5) * m.detune) / 1200) : 1);
-      tone(f, f, m.every * 2.2, { type: m.noteType, vol: m.vol, out });
-      tone(f, f, m.every * 2.2, { type: 'sine', vol: m.vol * 0.5, out: dl });
-      if (m.bass && i % 2 === 1) tone(f / 4, f / 4, m.every * 1.6, { type: 'triangle', vol: m.vol * 2.5, out });
-      if (m.waltz && i % 3 === 1) tone(f / 4, f / 4, m.every * 2, { type: 'triangle', vol: m.vol * 0.8, out });
-      if (m.pulse) tone(55, 40, 0.25, { type: 'sine', vol: 0.12, out });
+    if (c.state === 'running') {
+      const n = m.notes[i % m.notes.length]; i += 1;
+      if (n) {
+        const f = midi(n) * (m.detune ? Math.pow(2, ((Math.random() - 0.5) * m.detune) / 1200) : 1);
+        tone(f, f, m.every * 2.2, { type: m.noteType, vol: m.vol, out });
+        tone(f, f, m.every * 2.2, { type: 'sine', vol: m.vol * 0.5, out: dl });
+        if (m.bass && i % 2 === 1) tone(f / 4, f / 4, m.every * 1.6, { type: 'triangle', vol: m.vol * 2.5, out });
+        if (m.waltz && i % 3 === 1) tone(f / 4, f / 4, m.every * 2, { type: 'triangle', vol: m.vol * 0.8, out });
+        if (m.pulse) tone(55, 40, 0.25, { type: 'sine', vol: 0.12, out });
+      }
     }
     tm = setTimeout(tick, m.every * 1000 * (m.waltz ? 1 : 1 + (Math.random() - 0.5) * 0.1));
   };
@@ -741,7 +743,7 @@ export function storyIntro({ theme, kicker, titleLines, sub, tagline, foot, page
   return new Promise((resolve) => {
     const root = document.createElement('div');
     root.className = `si si-${theme}`;
-    root.innerHTML = `<canvas class="si-bg" width="${T.res || 640}" height="360"></canvas><div class="si-vig"></div><div class="si-layer"></div><div class="si-wake"></div>`;
+    root.innerHTML = `<canvas class="si-bg" width="${T.res || 640}" height="360"></canvas><div class="si-vig"></div><div class="operator-feed si-operator-feed log-idle"><span class="operator-tag">log</span><span class="si-operator-msg" data-operator-overlay="si"></span></div><div class="si-layer"></div><div class="si-wake"></div>`;
     root.classList.add('in');
     document.body.appendChild(root);
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('awake')));

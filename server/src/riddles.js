@@ -59,7 +59,25 @@ function stateOf(player) {
   if (typeof r.nextDueActiveMs !== 'number' || !Number.isFinite(r.nextDueActiveMs) || r.nextDueActiveMs <= 0) {
     r.nextDueActiveMs = r.activeMs + randomIntervalMs();
   }
+  // Migração para garantir que sessões antigas com timer encurtado (Santuário/DEV) voltem à janela estrita de 20–30 min
+  if (r.scheduleVer !== 2) {
+    r.scheduleVer = 2;
+    r.soonAt = null;
+    if (!r.pending && !r.disk) {
+      r.nextDueActiveMs = r.activeMs + randomIntervalMs();
+    }
+  }
   return r;
+}
+
+// Rearma a janela completa de 20 a 30 minutos ao entrar no Despertar pela primeira vez
+export function armRiddleClock(player) {
+  const r = stateOf(player);
+  r.soonAt = null;
+  r.lastTickAt = Date.now();
+  if (!r.pending && !r.disk) {
+    r.nextDueActiveMs = r.activeMs + randomIntervalMs();
+  }
 }
 
 // Acumula apenas tempo real com o jogo aberto em estágio elegível (ignora períodos offline > 2 min)
@@ -125,7 +143,7 @@ export function riddleClient(player, now = Date.now()) {
   const left = nextRiddle(r);
   let nextAt = null;
   if (left && eligible && !pendingObj && !diskObj) {
-    const remMs = Math.max(45000, r.nextDueActiveMs - r.activeMs);
+    const remMs = Math.max(1500, r.nextDueActiveMs - r.activeMs);
     nextAt = r.soonAt && r.soonAt > now - 30000 ? r.soonAt : now + remMs;
   }
   return {
@@ -161,6 +179,7 @@ export function registerRiddleRoutes(app, { resolvePlayer, saveDb }) {
         r.diskAt = new Date(now).toISOString();
         r.soonAt = null;
         r.devOpened = false;
+        r.nextDueActiveMs = r.activeMs + randomIntervalMs(); // já agenda o próximo somente p/ 20–30 min depois!
       }
     }
     const client = riddleClient(player, now);
@@ -217,6 +236,7 @@ export function registerRiddleRoutes(app, { resolvePlayer, saveDb }) {
 }
 
 // Limpa qualquer tela preta ou disquete pendurado quando o desenvolvedor pula de capítulo pelo painel DEV
+// e rearma um intervalo cheio de 20 a 30 minutos para não brotar disquete 45s após o pulo!
 export function clearDevRiddleLock(player) {
   const r = stateOf(player);
   r.pending = null;
@@ -226,17 +246,12 @@ export function clearDevRiddleLock(player) {
   r.soonAt = null;
   r.devOpened = false;
   r.lastTickAt = Date.now();
+  r.nextDueActiveMs = r.activeMs + randomIntervalMs();
 }
 
-// Se o jogador estiver avançando muito rápido no final do Santuário com vários fragmentos pra trás,
-// aproxima suavemente o próximo disquete (mas sempre como disquete na tela, nunca corte brusco!).
-export function nudgeRiddleIfBehind(player, minSolved = 6) {
-  const r = stateOf(player);
-  if (r.pending || r.disk || r.solved.length >= minSolved || r.solved.length >= RIDDLES.length) return;
-  const softWait = Math.floor((3 + Math.random() * 2) * 60 * 1000); // 3 a 5 min
-  if (r.nextDueActiveMs - r.activeMs > softWait) {
-    r.nextDueActiveMs = r.activeMs + softWait;
-  }
+// Mantém a distância estrita de 20 a 30 minutos mesmo no Santuário (nunca encurta o intervalo).
+export function nudgeRiddleIfBehind(_player, _minSolved = 6) {
+  // Intencionalmente vazio: os disquetes sempre respeitam 20–30 min de distância entre si.
 }
 
 // DEV: faz o disquete aparecer agora / agenda disquete pra 5s / abre um enigma específico / limpa / zera

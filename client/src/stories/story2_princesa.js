@@ -144,6 +144,7 @@ export function runStory2Princesa({
 
     // conversa de RPG: quantas vezes xingou cada um, taxa de grosseria do bardo, princesa te bloqueou
     insults: { bardo: 0, cavalo: 0, troll: 0, dragao: 0, princesa: 0 },
+    usedTalks: new Set(),
     bardTax: 0,
     princessBlocked: false,
     loggedInsult: false,
@@ -301,141 +302,161 @@ export function runStory2Princesa({
 
   function talkOptions(actor) {
     const say = (txt, mood = 'normal') => () => showStageBubble(TALK_NAME[actor], txt, mood);
+    let opts = [];
     if (actor === 'bardo') {
-      const opts = [
-        { label: '🙋 Quem é você?', run: say('Sou o Bardo. Era pra eu ser o herói dessa história, mas o papel foi pro cara da régua. Agora eu vendo açaí.') },
-        { label: '❓ O que eu faço aqui?', run: say('O cavalo lá fora tá de greve: quer um papel assinado e uma cenoura. E a Princesa só abre a porta pra quem levar açaí.') },
-        { label: '👑 Me fala da Princesa', run: say('Mora lá no alto da torre gravando vídeo. Ninguém vê ela sem celular desde 2019.') },
+      opts = [
+        { key: 'who', label: '🙋 Quem é você?', run: say('Sou o Bardo. Era pra eu ser o herói dessa história, mas o papel foi pro cara da régua. Agora eu vendo açaí.') },
+        { key: 'todo', label: '❓ O que faço aqui?', run: say('O cavalo lá fora tá de greve: quer um papel assinado e uma cenoura. E a Princesa só abre a porta pra quem levar açaí.') },
+        { key: 'princess', label: '👑 Sobre a Princesa', run: say('Mora lá no alto da torre gravando vídeo. Ninguém vê ela sem celular desde 2019.') },
         {
-          label: '🎵 Canta uma música aí',
+          key: 'sing',
+          label: '🎵 Canta uma aí',
           run: () => {
             playToyFanfare(true);
             showStageBubble('Bardo', '♪ Era uma vez um cavalo de greve... ♪ ...tá, não rimou. Tô sem ensaio, pega leve.', 'happy');
           },
         },
         {
+          key: 'insult',
           label: '🤬 Xingar o bardo',
           rude: true,
           run: () =>
             insult('bardo', [
               ['Bardo de quinta! Teu alaúde é colado com fita crepe!', 'Fita crepe é cenografia, seu ignorante!'],
-              ['Desafinado!', 'Pronto. Taxa de grosseria: tudo aqui ficou 5 moedas mais caro pra você.', () => { st.bardTax = 5; renderRoom(false); openTalk('bardo'); }],
-              ['Ninguém nunca pediu bis pra você!', '...foi isso que meu pai falou. Some da minha taverna.'],
             ]),
         },
       ];
       if (st.bardTax > 0) {
         opts.push({
+          key: 'sorry',
           label: '🙏 Pedir desculpa',
           run: () => {
             st.bardTax = 0;
             st.insults.bardo = 0;
             playerSays('Foi mal, bardo. Você canta bem.');
             showStageBubble('Bardo', 'Mentira, mas aceito. Preço normal de novo.', 'happy');
-            renderRoom(false);
-            openTalk('bardo');
           },
         });
       }
-      return opts;
-    }
-    if (actor === 'cavalo') {
-      return [
-        { label: '🙋 Por que você tá de greve?', run: say('Dezesseis horas por dia carregando herói, e me pagam em feno. FENO! Eu quero contrato assinado e cenoura.', 'angry') },
-        { label: '👑 Quem é teu patrão?', run: say('O Rei. Nunca vi a cara dele. Ele só manda bilhete... e o bilhete também é de papelão.') },
-        { label: '🤚 Fazer carinho', run: say('Hmm... tá. Pode continuar. Mas não conta pro sindicato.', 'happy') },
+    } else if (actor === 'cavalo') {
+      if (st.horseSigned && st.horseFed) return [];
+      opts = [
+        { key: 'strike', label: '🙋 Por que a greve?', run: say('Dezesseis horas por dia carregando herói, e me pagam em feno. FENO! Eu quero contrato assinado e cenoura.', 'angry') },
+        { key: 'boss', label: '👑 Quem é teu patrão?', run: say('O Rei. Nunca vi a cara dele. Ele só manda bilhete... e o bilhete também é de papelão.') },
+        { key: 'pet', label: '🤚 Fazer carinho', run: say('Hmm... tá. Pode continuar. Mas não conta pro sindicato.', 'happy') },
         {
+          key: 'insult',
           label: '🤬 Xingar o cavalo',
           rude: true,
           run: () =>
             insult('cavalo', [
               ['Pangaré preguiçoso!', 'Pangaré é a tua avó!'],
-              ['Cavalo de pau!', 'Isso foi baixo. Eu SOU de papelão, mas tenho sentimentos.'],
-              ['Vou te trocar por uma bicicleta!', 'Bicicleta não faz greve porque bicicleta não tem dignidade.'],
             ]),
         },
       ];
-    }
-    if (actor === 'troll') {
-      const opts = [
-        { label: '🙋 Quem é você?', run: say('Troll Sênior de RH. Antes eu cobrava pedágio debaixo da ponte. Agora faço entrevista. Dá na mesma.') },
-        { label: '💰 Quanto você ganha?', run: say('Isso é confidencial. ...três moedas e um vale-coxinha.') },
+    } else if (actor === 'troll') {
+      opts = [
+        { key: 'who', label: '🙋 Quem é você?', run: say('Troll Sênior de RH. Antes eu cobrava pedágio debaixo da ponte. Agora faço entrevista. Dá na mesma.') },
+        { key: 'salary', label: '💰 Quanto ganha?', run: say('Isso é confidencial. ...três moedas e um vale-coxinha.') },
         {
+          key: 'insult',
           label: '🤬 Xingar o troll',
           rude: true,
           run: () =>
             insult('troll', [
               ['Troll de LinkedIn!', 'Anotado no seu perfil: "não sabe receber feedback".'],
-              ['Ninguém lê teus posts!', 'Eu leio. Eu curto todos. Sozinho.'],
-              ['Vai fazer dinâmica de grupo no inferno!', 'Já fiz. Lá tem plano de carreira, sabia?'],
             ]),
         },
       ];
       if (!st.rhPassed) {
-        opts.splice(1, 0, { label: '🚪 Posso passar sem entrevista?', run: say('Claro! ...brincadeira. Responde lá a entrevista.') });
-        opts.push({ label: '📝 Voltar pra entrevista', run: () => renderRoom(false) });
+        opts.splice(1, 0, { key: 'skip', label: '🚪 Passar sem entrevista?', run: say('Claro! ...brincadeira. Responde lá a entrevista.') });
+        opts.push({ key: 'back_quiz', keep: true, label: '📝 Voltar pra entrevista', run: () => renderRoom(false) });
       }
-      return opts;
-    }
-    if (actor === 'dragao') {
-      if (st.dragonAsleep) return [{ label: '🤫 Deixar ele dormir', run: say('Zzz... *ronco*...', 'happy') }];
-      return [
-        { label: '🙋 Você tá bem?', run: say('Tenho rinite desde 1998. Sou um dragão de papelão com alergia a pó de papelão. Pensa na ironia.') },
-        { label: '🏰 O que você guarda aqui?', run: say('Nada. Eu só moro aqui. A torre quem guarda é o elevador, e ele tá sem energia.') },
-        { label: '🤧 Falar "saúde!"', run: say('Obrigado! Ninguém fala "saúde" pra dragão. Todo mundo só sai correndo.', 'happy') },
+    } else if (actor === 'dragao') {
+      if (st.dragonAsleep) return [];
+      opts = [
+        { key: 'ok', label: '🙋 Você tá bem?', run: say('Tenho rinite desde 1998. Sou um dragão de papelão com alergia a pó de papelão. Pensa na ironia.') },
+        { key: 'guard', label: '🏰 O que guarda aqui?', run: say('Nada. Eu só moro aqui. A torre quem guarda é o elevador, e ele tá sem energia.') },
+        { key: 'bless', label: '🤧 Falar "saúde!"', run: say('Obrigado! Ninguém fala "saúde" pra dragão. Todo mundo só sai correndo.', 'happy') },
         {
+          key: 'insult',
           label: '🤬 Xingar o dragão',
           rude: true,
           run: () =>
             insult('dragao', [
               ['Lagartixa gripada!', 'ATCHIM! Eu ia responder à altura, mas... cof, cof...', () => playSneezeBurst()],
-              ['Dragão de festa junina!', '*espirra uma brasinha no teu sapato*', () => playSneezeBurst()],
-              ['Vai pegar um ar, lagartão!', 'É O QUE EU MAIS QUERO! Abre aquela cortina então!'],
             ]),
         },
       ];
-    }
-    // princesa
-    if (st.princessBlocked) {
-      return [
-        {
-          label: '🙏 Pedir desculpa',
-          run: () => {
-            playerSays('Desculpa, princesa. Teus seguidores são de verdade.');
-            showStageBubble('Princesa', 'Vou pensar. Me dá meu açaí que eu te desbloqueio.', 'normal');
+    } else {
+      // princesa
+      if (st.guardCleared) return [];
+      if (st.princessBlocked) {
+        opts = [
+          {
+            key: 'sorry',
+            label: '🙏 Pedir desculpa',
+            run: () => {
+              st.princessBlocked = false;
+              playerSays('Desculpa, princesa. Teus seguidores são de verdade.');
+              showStageBubble('Princesa', 'Vou pensar. Me dá meu açaí que eu te desbloqueio de vez.', 'normal');
+            },
           },
-        },
-        { label: '🙋 Oi?', run: say('Você tá bloqueado, querido.', 'angry') },
-      ];
+          { key: 'hi_blk', label: '🙋 Oi?', run: say('Você tá bloqueado, querido.', 'angry') },
+        ];
+      } else {
+        opts = [
+          { key: 'who', label: '🙋 Quem é você?', run: say('Princesa influencer. Dois milhões de seguidores. Até sapo me manda direct.') },
+          { key: 'trapped', label: '🏰 Tá presa na torre?', run: say('Presa? Eu MORO aqui. O wi-fi é ótimo e ninguém me pede pra salvar reino nenhum.') },
+          { key: 'selfie', label: '📸 Tirar selfie', run: say('Só se for do meu lado bom. Os dois são bons. Clica.', 'happy') },
+          {
+            key: 'insult',
+            label: '🤬 Xingar a princesa',
+            rude: true,
+            run: () =>
+              insult('princesa', [
+                ['Patricinha de plástico!', 'Pronto, te expus nos stories. Dois milhões de pessoas te odeiam agora.'],
+              ]),
+          },
+        ];
+      }
     }
-    return [
-      { label: '🙋 Quem é você?', run: say('Princesa influencer. Dois milhões de seguidores. Até sapo me manda direct.') },
-      { label: '🏰 Você tá presa na torre?', run: say('Presa? Eu MORO aqui. O wi-fi é ótimo e ninguém me pede pra salvar reino nenhum.') },
-      { label: '📸 Tirar uma selfie', run: say('Só se for do meu lado bom. Os dois são bons. Clica.', 'happy') },
-      {
-        label: '🤬 Xingar a princesa',
-        rude: true,
-        run: () =>
-          insult('princesa', [
-            ['Patricinha de plástico!', 'Pronto, te expus nos stories. Dois milhões de pessoas te odeiam agora.'],
-            ['Teus seguidores são tudo robô!', 'BLOQUEADO.', () => { st.princessBlocked = true; openTalk('princesa'); }],
-          ]),
-      },
-    ];
+    return opts.filter((o) => o.keep || !st.usedTalks.has(`${actor}:${o.key}`));
+  }
+
+  function actorStillNeedsItem(actor) {
+    if (actor === 'cavalo') return !st.horseSigned || !st.horseFed;
+    if (actor === 'dragao') return !st.dragonAsleep;
+    if (actor === 'princesa') return !st.guardCleared;
+    return false;
+  }
+
+  function canInteractWithActor(actor) {
+    if (talkOptions(actor).length > 0) return true;
+    if (actorStillNeedsItem(actor) && GIVEABLE.some((id) => st.bag.includes(id))) return true;
+    return false;
   }
 
   function openTalk(actor) {
     const sub = document.getElementById('s2-subpanel');
     if (!sub) return;
     const opts = talkOptions(actor);
-    const giveAct = TALK_GIVE_ACT[actor];
+    const giveAct = actorStillNeedsItem(actor) ? TALK_GIVE_ACT[actor] : null;
     const usable = giveAct ? GIVEABLE.filter((id) => st.bag.includes(id)) : [];
+    if (opts.length === 0 && (!giveAct || usable.length === 0)) {
+      sub.innerHTML = '';
+      return;
+    }
     sub.innerHTML = `
       <div class="s2-talk">
-        <div class="s2-talk-hdr">💬 Falar com ${TALK_TITLE[actor]}</div>
-        <div class="s2-talk-opts">
-          ${opts.map((o, i) => `<button type="button" class="s2-talk-btn ${o.rude ? 'rude' : ''}" data-talk="${i}">${o.label}</button>`).join('')}
-        </div>
+        <div class="s2-talk-hdr">💬 ${TALK_NAME[actor]}</div>
+        ${
+          opts.length
+            ? `<div class="s2-talk-opts">
+                ${opts.map((o, i) => `<button type="button" class="s2-talk-btn ${o.rude ? 'rude' : ''}" data-talk="${i}">${o.label}</button>`).join('')}
+              </div>`
+            : ''
+        }
         ${
           giveAct
             ? `<div class="s2-give-menu">
@@ -453,9 +474,17 @@ export function runStory2Princesa({
       b.addEventListener('click', () => {
         playBeep();
         const roomBefore = st.room;
-        opts[Number(b.getAttribute('data-talk'))]?.run();
-        // atualiza as opções (aparece "pedir desculpa", some "entrevista"...) se ainda estiver na mesma sala e a caixa não foi trocada
-        if (isAlive && st.room === roomBefore && document.querySelector('#s2-subpanel .s2-talk')) openTalk(actor);
+        const chosen = opts[Number(b.getAttribute('data-talk'))];
+        if (!chosen) return;
+        if (!chosen.keep) st.usedTalks.add(`${actor}:${chosen.key}`);
+        chosen.run();
+        if (!isAlive || st.room !== roomBefore) return;
+        if (chosen.key === 'back_quiz') return;
+        // Re-renderiza a barra de botões da sala (some o botão de falar se acabaram as falas!) e atualiza a caixa de diálogo
+        renderRoom(false);
+        const remOpts = talkOptions(actor);
+        if (actor === 'troll' && !st.rhPassed && remOpts.every((o) => o.keep)) return;
+        if (canInteractWithActor(actor)) openTalk(actor);
       });
     });
     sub.querySelectorAll('[data-give]').forEach((b) => {
@@ -800,15 +829,20 @@ export function runStory2Princesa({
             <span class="s2-glow" style="--x:63.5%; --y:44%; --s:9%; animation-delay:-0.4s;"></span>
             <span class="s2-glow" style="--x:59%; --y:7%; --s:24%; animation-delay:-1.9s;"></span>
 
-            <button type="button" class="s2-art-hotspot ${st.mugChecked ? 'checked' : ''}" data-stage-act="mug" style="--x:9.5%; --y:57%; --w:11%; --h:19%;" title="Levantar o Caneco">
-              <span class="s2-hotspot-tag">${st.mugChecked ? '🫗 Vazio' : 'Caneco Suspeito'}</span>
-            </button>
+            ${
+              !st.mugChecked
+                ? `<button type="button" class="s2-art-hotspot" data-stage-act="mug" style="--x:9.5%; --y:57%; --w:11%; --h:19%;" title="Levantar o Caneco">
+                     <span class="s2-hotspot-tag">Caneco Suspeito</span>
+                   </button>`
+                : ''
+            }
 
             <div class="s2-menu-board s2-anchored s2-parchment" style="--x:61.2%; --y:17%; --w:14.6%; --h:23.5%; --rot:2deg;">
               <div class="s2-menu-hdr">PREÇOS</div>
-              <button type="button" class="s2-menu-item" data-stage-act="buy_carrot" title="Cenoura — ${25 + st.bardTax} moedas" ${st.boughtCarrot ? 'disabled' : ''}><span class="s2-mi-ico">🥕</span><span class="s2-mi-name">Cenoura</span><span class="s2-mi-price">${25 + st.bardTax}🪙</span></button>
-              <button type="button" class="s2-menu-item" data-stage-act="buy_acai" title="Açaí 500ml — ${45 + st.bardTax} moedas" ${st.boughtAcai ? 'disabled' : ''}><span class="s2-mi-ico">🥣</span><span class="s2-mi-name">Açaí 500ml</span><span class="s2-mi-price">${45 + st.bardTax}🪙</span></button>
-              <button type="button" class="s2-menu-item" data-stage-act="buy_ruler" title="Espada de Régua — ${15 + st.bardTax} moedas" ${st.boughtRuler ? 'disabled' : ''}><span class="s2-mi-ico">📏</span><span class="s2-mi-name">Espada de Régua</span><span class="s2-mi-price">${15 + st.bardTax}🪙</span></button>
+              ${!st.boughtCarrot ? `<button type="button" class="s2-menu-item" data-stage-act="buy_carrot" title="Cenoura — ${25 + st.bardTax} moedas"><span class="s2-mi-ico">🥕</span><span class="s2-mi-name">Cenoura</span><span class="s2-mi-price">${25 + st.bardTax}🪙</span></button>` : ''}
+              ${!st.boughtAcai ? `<button type="button" class="s2-menu-item" data-stage-act="buy_acai" title="Açaí 500ml — ${45 + st.bardTax} moedas"><span class="s2-mi-ico">🥣</span><span class="s2-mi-name">Açaí 500ml</span><span class="s2-mi-price">${45 + st.bardTax}🪙</span></button>` : ''}
+              ${!st.boughtRuler ? `<button type="button" class="s2-menu-item" data-stage-act="buy_ruler" title="Espada de Régua — ${15 + st.bardTax} moedas"><span class="s2-mi-ico">📏</span><span class="s2-mi-name">Espada de Régua</span><span class="s2-mi-price">${15 + st.bardTax}🪙</span></button>` : ''}
+              ${st.boughtCarrot && st.boughtAcai && st.boughtRuler ? `<div class="s2-menu-hdr" style="border:none; opacity:0.65;">ESGOTADO</div>` : ''}
             </div>
           </div>
 
@@ -833,10 +867,14 @@ export function runStory2Princesa({
               <span class="s2-pt-small">SINDICATO DOS CORCÉIS</span>
               <span class="s2-pt-big">GREVE!</span>
             </div>
-            <button type="button" class="s2-stage-prop s2-art-prop" data-stage-act="saddlebag" style="--x:79%; --y:59%;" title="Bolsa pendurada na cerca">
-              <span class="s2-prop-emoji">👜</span>
-              <span class="s2-prop-tag">${st.saddleBagChecked ? 'Bolsa vazia' : 'Bolsa na cerca'}</span>
-            </button>
+            ${
+              !st.saddleBagChecked
+                ? `<button type="button" class="s2-stage-prop s2-art-prop" data-stage-act="saddlebag" style="--x:79%; --y:59%;" title="Bolsa pendurada na cerca">
+                     <span class="s2-prop-emoji">👜</span>
+                     <span class="s2-prop-tag">Bolsa na cerca</span>
+                   </button>`
+                : ''
+            }
           </div>
 
           <div class="s2-actor-hitbox" id="s2-actor-slot" data-actor="cavalo" data-stage-act="horse" style="left:33%; bottom:6px;" title="Falar com o cavalo">
@@ -875,21 +913,33 @@ export function runStory2Princesa({
             <span class="s2-glow s2-glow-red" style="--x:83%; --y:14%; --s:34%; animation-duration:3.4s;"></span>
 
             <!-- maleta em cima da bancada de pintura da esquerda -->
-            <button type="button" class="s2-stage-prop s2-art-prop" data-stage-act="meds" style="--x:14%; --y:60%;">
-              <span class="s2-prop-emoji">🧰</span>
-              <span class="s2-prop-tag">${st.medBoxOpened ? 'Maleta vazia' : 'Maleta'}</span>
-            </button>
+            ${
+              !st.medBoxOpened
+                ? `<button type="button" class="s2-stage-prop s2-art-prop" data-stage-act="meds" style="--x:14%; --y:60%;">
+                     <span class="s2-prop-emoji">🧰</span>
+                     <span class="s2-prop-tag">Maleta</span>
+                   </button>`
+                : ''
+            }
 
             <!-- folha do roteiro largada em cima das caixas de papelão ao pé da arara -->
-            <button type="button" class="s2-stage-prop s2-art-prop" data-stage-act="page1697" style="--x:55.5%; --y:52%;">
-              <span class="s2-prop-emoji">📜</span>
-              <span class="s2-prop-tag">Nota do Camarim ${st.scriptRead ? '✓' : ''}</span>
-            </button>
+            ${
+              !st.scriptRead
+                ? `<button type="button" class="s2-stage-prop s2-art-prop" data-stage-act="page1697" style="--x:55.5%; --y:52%;">
+                     <span class="s2-prop-emoji">📜</span>
+                     <span class="s2-prop-tag">Nota do Camarim</span>
+                   </button>`
+                : ''
+            }
 
             <!-- o negativo É a tira de filme pintada no varal da câmara escura -->
-            <button type="button" class="s2-art-hotspot s2-hotspot-neg ${st.negativeFound ? 'checked' : ''}" data-stage-act="negative" style="--x:69.8%; --y:17.5%; --w:5%; --h:18%;" title="Tira de negativo no varal">
-              <span class="s2-hotspot-tag">🎞️ Negativo #02 ${st.negativeFound ? '✓' : ''}</span>
-            </button>
+            ${
+              !st.negativeFound
+                ? `<button type="button" class="s2-art-hotspot s2-hotspot-neg" data-stage-act="negative" style="--x:69.8%; --y:17.5%; --w:5%; --h:18%;" title="Tira de negativo no varal">
+                     <span class="s2-hotspot-tag">🎞️ Negativo #02</span>
+                   </button>`
+                : ''
+            }
           </div>
         </div>
       `;
@@ -906,17 +956,25 @@ export function runStory2Princesa({
             ${st.curtainOpened ? '<span class="s2-glow s2-glow-cold s2-window-light" style="--x:15%; --y:28%; --s:34%;"></span>' : ''}
 
             <!-- a cortina É a cortina de veludo empoeirada pintada na janelinha do castelo -->
-            <button type="button" class="s2-art-hotspot ${st.curtainOpened ? 'checked' : ''}" data-stage-act="curtain" style="--x:5%; --y:9%; --w:18%; --h:35%;" title="${st.curtainOpened ? 'Janela aberta' : 'Cortina empoeirada'}" ${st.curtainOpened ? 'disabled' : ''}>
-              <span class="s2-hotspot-tag">${st.curtainOpened ? '🪟 Janela aberta ✓' : 'Cortina empoeirada'}</span>
-            </button>
+            ${
+              !st.curtainOpened
+                ? `<button type="button" class="s2-art-hotspot" data-stage-act="curtain" style="--x:5%; --y:9%; --w:18%; --h:35%;" title="Cortina empoeirada">
+                     <span class="s2-hotspot-tag">Cortina empoeirada</span>
+                   </button>`
+                : ''
+            }
           </div>
 
           <div class="s2-actor-hitbox" id="s2-actor-slot" data-actor="dragao" data-stage-act="dragon" style="left:36%; bottom:6px;" title="Falar com o dragão">
             ${renderCharacterCutout('dragao', st.dragonAsleep ? 'happy' : st.actorMood)}
-            <!-- a placa #0x2F é a da coleira NO PESCOÇO dele (dormindo ele encolhe e a placa sobe) -->
-            <button type="button" class="s2-actor-sub ${st.collarInspected ? 'checked' : ''}" data-stage-act="collar" style="--x:30%; --y:${(st.dragonAsleep ? 'happy' : st.actorMood) === 'happy' ? 49 : 57}%; --w:29%; --h:14%;" title="Ler a placa da coleira">
-              <span class="s2-hotspot-tag">🏷️ Coleira de Latão ${st.collarInspected ? '✓' : ''}</span>
-            </button>
+            <!-- a placa #0x2F é a da coleira NO PESCOÇO dele (some depois de inspecionada) -->
+            ${
+              !st.collarInspected
+                ? `<button type="button" class="s2-actor-sub" data-stage-act="collar" style="--x:30%; --y:${(st.dragonAsleep ? 'happy' : st.actorMood) === 'happy' ? 49 : 57}%; --w:29%; --h:14%;" title="Ler a placa da coleira">
+                     <span class="s2-hotspot-tag">🏷️ Coleira de Latão</span>
+                   </button>`
+                : ''
+            }
           </div>
         </div>
       `;
@@ -931,9 +989,13 @@ export function runStory2Princesa({
             <span class="s2-glow s2-glow-cold" style="--x:46%; --y:10%; --s:30%; animation-duration:4.2s;"></span>
             <span class="s2-glow s2-glow-red" style="--x:91.5%; --y:19%; --s:12%; animation-delay:-1.1s;"></span>
             <!-- o leitor de crachá É o leitor pintado ao lado do elevador -->
-            <button type="button" class="s2-art-hotspot s2-hotspot-reader s2-tag-left ${st.elevatorUnlocked ? 'unlocked' : ''}" data-stage-act="badge_reader" style="--x:86.8%; --y:34.5%; --w:5.4%; --h:14%;" title="Leitor de Crachá">
-              <span class="s2-hotspot-tag">${st.elevatorUnlocked ? '🟢 Elevador aberto!' : '🪪 Leitor de crachá'}</span>
-            </button>
+            ${
+              !st.elevatorUnlocked
+                ? `<button type="button" class="s2-art-hotspot s2-hotspot-reader s2-tag-left" data-stage-act="badge_reader" style="--x:86.8%; --y:34.5%; --w:5.4%; --h:14%;" title="Leitor de Crachá">
+                     <span class="s2-hotspot-tag">🪪 Leitor de crachá</span>
+                   </button>`
+                : ''
+            }
           </div>
 
           <div class="s2-breakers-box">
@@ -1008,6 +1070,10 @@ export function runStory2Princesa({
 
     if (act === 'bard') {
       playBeep();
+      if (!canInteractWithActor('bardo')) {
+        showStageBubble('Bardo', 'Já te contei tudo, herói! O cardápio tá ali na parede.', 'happy');
+        return;
+      }
       showStageBubble('Bardo', st.insults.bardo ? 'Você de novo? Fala logo.' : 'Bem-vindo à taverna! Quer conversar ou comprar?', st.insults.bardo ? 'angry' : 'normal');
       openTalk('bardo');
       return;
@@ -1161,7 +1227,7 @@ export function runStory2Princesa({
         st.rhPassed ? 'Você já é da firma! Pode seguir pros bastidores ou pro dragão.' : 'Pra passar na minha ponte tem que fazer a entrevista.',
         st.rhPassed ? 'happy' : 'normal'
       );
-      openTalk('troll');
+      if (canInteractWithActor('troll')) openTalk('troll');
       return;
     }
 
@@ -1179,17 +1245,16 @@ export function runStory2Princesa({
           'action'
         );
         renderRoom(false);
-      } else {
-        sayNarrator('A maleta já tá vazia.');
       }
       return;
     }
 
     if (act === 'page1697') {
+      if (st.scriptRead) return;
       playBeep();
       st.scriptRead = true;
       addItem('roteiro_1697');
-      renderMapAndInventory();
+      renderRoom(false);
       const sub = document.getElementById('s2-subpanel');
       if (sub) {
         sub.innerHTML = `
@@ -1209,11 +1274,12 @@ export function runStory2Princesa({
     }
 
     if (act === 'negative') {
+      if (st.negativeFound) return;
       playBeep();
       st.negativeFound = true;
       addItem('negativo_02');
       playToyFanfare(true);
-      renderMapAndInventory();
+      renderRoom(false);
       const sub = document.getElementById('s2-subpanel');
       if (sub) {
         sub.innerHTML = `
@@ -1223,7 +1289,7 @@ export function runStory2Princesa({
               <div style="flex:1; min-width:220px;">
                 <strong>🎞️ NEGATIVO 02</strong><br/>
                 Escuro demais pra ser só uma foto ruim. Ninguém pendura no varal uma chapa que não deu em nada.<br/>
-                <a href="/story2/negativo_torre_02.png" download="negativo_torre_02.png" class="s2-dl-big">⬇ negativo_torre_02.png</a>
+                <a href="/story2/negativo_torre_02.png" download="negativo_torre_02.png" class="s2-dl-big">⬇ baixar foto</a>
               </div>
             </div>
           </div>
@@ -1239,6 +1305,7 @@ export function runStory2Princesa({
 
     // ---- DRAGÃO ----
     if (act === 'curtain') {
+      if (st.curtainOpened) return;
       playCardboardCreak();
       st.curtainOpened = true;
       st.dustLevel = Math.max(0, st.dustLevel - 45);
@@ -1255,7 +1322,6 @@ export function runStory2Princesa({
     if (act === 'dragon') {
       if (st.dragonAsleep) {
         showStageBubble('Dragão', 'Zzzzz... *ronco*...', 'happy');
-        openTalk('dragao');
         return;
       }
       const item = st.selectedItem;
@@ -1270,7 +1336,7 @@ export function runStory2Princesa({
           'normal'
         );
         renderRoom(false);
-        openTalk('dragao');
+        if (canInteractWithActor('dragao')) openTalk('dragao');
         return;
       }
       if (item === 'neosoro') {
@@ -1303,11 +1369,12 @@ export function runStory2Princesa({
       }
       playSneezeBurst();
       showStageBubble('Dragão', 'ATCHIM! Essa poeira tá me matando... me ajuda?', 'angry');
-      openTalk('dragao');
+      if (canInteractWithActor('dragao')) openTalk('dragao');
       return;
     }
 
     if (act === 'collar') {
+      if (st.collarInspected) return;
       playBeep();
       if (!st.dragonAsleep) {
         playSneezeBurst();
@@ -1316,7 +1383,7 @@ export function runStory2Princesa({
       }
       st.collarInspected = true;
       addItem('placa_hex');
-      renderMapAndInventory();
+      renderRoom(false);
       const sub = document.getElementById('s2-subpanel');
       if (sub) {
         sub.innerHTML = `
@@ -1388,7 +1455,6 @@ export function runStory2Princesa({
       playBeep();
       if (st.guardCleared) {
         showStageBubble('Princesa', 'Já te dei 5 estrelas no app. Pega o livro ali e tchau!', 'happy');
-        openTalk('princesa');
         return;
       }
       const item = st.selectedItem;
@@ -1403,10 +1469,10 @@ export function runStory2Princesa({
           wasBlocked ? '...é açaí? Tá, desbloqueado. Pode levar aquele livro chato ali do pufe.' : 'Até que enfim! Pode levar aquele livro chato ali do pufe.',
           'happy'
         );
-        narratorThenLog(
-          'A Princesa pegou o açaí, voltou pros stories e largou o livro no pufe.',
-          'mano kkkkkkk a jornada épica inteira era um frete de açaí sem gorjeta. pega esse livro e vamo vazar.',
-          'urgent'
+        sayNarrator('A Princesa pegou o açaí, voltou pros stories e largou o livro no pufe.');
+        setOperatorRemark(
+          'mano kkkkkkk a jornada épica inteira era um frete de açaí sem gorjeta. pega esse livro no pufe e vamo vazar.',
+          { delayBefore: 420, priority: 'urgent', key: true }
         );
         renderRoom(false);
         return;
@@ -1423,7 +1489,7 @@ export function runStory2Princesa({
       } else {
         showStageBubble('Princesa', 'Ai, finalmente o delivery! Cadê meu açaí?', 'normal');
       }
-      openTalk('princesa');
+      if (canInteractWithActor('princesa')) openTalk('princesa');
       return;
     }
 
@@ -1499,11 +1565,11 @@ export function runStory2Princesa({
     if (st.room === 'tavern') {
       hdr.innerHTML = `<span>🍺 PALCO 1 — TAVERNA</span><span>Clique nas coisas e nas pessoas do palco</span>`;
       if (announceArrival) sayNarrator('O Bardo boceja encostado no balcão.');
-      spots.innerHTML = `
-        <button type="button" class="s2-spot-btn" data-bar-act="mug">🍺 Olhar Caneco ${st.mugChecked ? '✓' : ''}</button>
-        <button type="button" class="s2-spot-btn" data-bar-act="bard">🎭 Falar com o Bardo</button>
-        <button type="button" class="s2-spot-btn" id="s2-goto-stable">🐴 Ir ao Estábulo ➡️</button>
-      `;
+      spots.innerHTML = [
+        !st.mugChecked ? `<button type="button" class="s2-spot-btn" data-bar-act="mug">🍺 Olhar Caneco</button>` : '',
+        canInteractWithActor('bardo') ? `<button type="button" class="s2-spot-btn" data-bar-act="bard">🎭 Falar com o Bardo</button>` : '',
+        `<button type="button" class="s2-spot-btn" id="s2-goto-stable">🐴 Ir ao Estábulo ➡️</button>`,
+      ].join('');
       document.getElementById('s2-goto-stable')?.addEventListener('click', () => {
         playCardboardCreak();
         st.room = 'stable';
@@ -1512,10 +1578,15 @@ export function runStory2Princesa({
     } else if (st.room === 'stable') {
       hdr.innerHTML = `<span>🐴 PALCO 2 — ESTÁBULO</span><span>${st.horseSigned && st.horseFed ? '✅ Greve acabou' : `⚠️ Cavalo de greve (${[st.horseSigned, st.horseFed].filter(Boolean).length}/2)`}</span>`;
       if (announceArrival) sayNarrator('O cavalo cruza os cascos na frente da faixa de greve.');
-      spots.innerHTML = `
-        <button type="button" class="s2-spot-btn" data-bar-act="saddlebag">👜 Bolsa na cerca ${st.saddleBagChecked ? '✓' : ''}</button>
-        <button type="button" class="s2-spot-btn" data-bar-act="horse">${st.horseSigned && st.horseFed ? '🏇 Ir até a ponte ➡️' : '🐴 Falar com o cavalo'}</button>
-      `;
+      const horseReady = st.horseSigned && st.horseFed;
+      spots.innerHTML = [
+        !st.saddleBagChecked ? `<button type="button" class="s2-spot-btn" data-bar-act="saddlebag">👜 Bolsa na cerca</button>` : '',
+        horseReady
+          ? `<button type="button" class="s2-spot-btn" data-bar-act="horse">🏇 Ir até a ponte ➡️</button>`
+          : canInteractWithActor('cavalo')
+            ? `<button type="button" class="s2-spot-btn" data-bar-act="horse">🐴 Falar com o cavalo</button>`
+            : '',
+      ].join('');
     } else if (st.room === 'bridge') {
       hdr.innerHTML = `<span>💼 PALCO 3 — PONTE DO TROLL DO RH</span><span>${st.rhPassed ? '✅ Aprovado' : 'Entrevista'}</span>`;
       const RH_ROUNDS = [
@@ -1604,14 +1675,14 @@ export function runStory2Princesa({
         });
       }
     } else if (st.room === 'backstage') {
-      hdr.innerHTML = `<span>🎞️ PALCO 4 — BASTIDORES</span><span>Tem coisa pra pegar aqui</span>`;
+      hdr.innerHTML = `<span>🎞️ PALCO 4 — BASTIDORES</span><span>${st.medBoxOpened && st.scriptRead && st.negativeFound ? '✅ Tudo recolhido' : 'Tem coisa pra pegar aqui'}</span>`;
       if (announceArrival) sayNarrator('Atrás do cenário tem uma maleta, uma folha largada e um varal de fotos com luz vermelha.');
-      spots.innerHTML = `
-        <button type="button" class="s2-spot-btn" data-bar-act="meds">🧰 Maleta ${st.medBoxOpened ? '✓' : ''}</button>
-        <button type="button" class="s2-spot-btn" data-bar-act="page1697">📜 Folha ${st.scriptRead ? '✓' : ''}</button>
-        <button type="button" class="s2-spot-btn" data-bar-act="negative">🎞️ Negativo ${st.negativeFound ? '✓' : ''}</button>
-        <button type="button" class="s2-spot-btn" id="s2-bs-dragon">🐉 Ir pro Dragão ➡️</button>
-      `;
+      spots.innerHTML = [
+        !st.medBoxOpened ? `<button type="button" class="s2-spot-btn" data-bar-act="meds">🧰 Maleta</button>` : '',
+        !st.scriptRead ? `<button type="button" class="s2-spot-btn" data-bar-act="page1697">📜 Folha</button>` : '',
+        !st.negativeFound ? `<button type="button" class="s2-spot-btn" data-bar-act="negative">🎞️ Negativo</button>` : '',
+        `<button type="button" class="s2-spot-btn" id="s2-bs-dragon">🐉 Ir pro Dragão ➡️</button>`,
+      ].join('');
       document.getElementById('s2-bs-dragon')?.addEventListener('click', () => {
         playCardboardCreak();
         st.room = 'dragon';
@@ -1620,12 +1691,12 @@ export function runStory2Princesa({
     } else if (st.room === 'dragon') {
       hdr.innerHTML = `<span>🐉 PALCO 5 — COVIL DO DRAGÃO</span><span>Poeira no ar: ${st.dustLevel}%</span>`;
       if (announceArrival) sayNarrator(st.dragonAsleep ? 'O dragão dorme tranquilo.' : 'O dragão funga alto, com uma bolsa de gelo na cabeça.');
-      spots.innerHTML = `
-        <button type="button" class="s2-spot-btn" data-bar-act="curtain" ${st.curtainOpened ? 'disabled' : ''}>🪟 Abrir a cortina</button>
-        <button type="button" class="s2-spot-btn" data-bar-act="dragon">🐉 Falar com o dragão</button>
-        <button type="button" class="s2-spot-btn" data-bar-act="collar">🏷️ Coleira ${st.collarInspected ? '✓' : ''}</button>
-        ${st.dragonAsleep ? `<button type="button" class="s2-spot-btn" id="s2-dr-elev">⚡ Casa de Máquinas ➡️</button>` : ''}
-      `;
+      spots.innerHTML = [
+        !st.curtainOpened ? `<button type="button" class="s2-spot-btn" data-bar-act="curtain">🪟 Abrir a cortina</button>` : '',
+        !st.dragonAsleep && canInteractWithActor('dragao') ? `<button type="button" class="s2-spot-btn" data-bar-act="dragon">🐉 Falar com o dragão</button>` : '',
+        !st.collarInspected ? `<button type="button" class="s2-spot-btn" data-bar-act="collar">🏷️ Coleira</button>` : '',
+        st.dragonAsleep ? `<button type="button" class="s2-spot-btn" id="s2-dr-elev">⚡ Casa de Máquinas ➡️</button>` : '',
+      ].join('');
       document.getElementById('s2-dr-elev')?.addEventListener('click', () => {
         playCardboardCreak();
         st.room = 'elevator';
@@ -1636,10 +1707,10 @@ export function runStory2Princesa({
       const curSum = st.breakers.reduce((acc, on, k) => acc + (on ? volts[k] : 0), 0);
       hdr.innerHTML = `<span>⚡ PALCO 6 — CASA DE MÁQUINAS</span><span>Energia: ${curSum}V / 220V</span>`;
       if (announceArrival) sayNarrator('O elevador tá sem força. Tem um painel de alavancas e um leitor de crachá na parede.');
-      spots.innerHTML = `
-        <button type="button" class="s2-spot-btn" data-bar-act="badge_reader">🪪 Leitor de crachá</button>
-        ${st.elevatorUnlocked ? `<button type="button" class="s2-spot-btn" id="s2-el-top">👑 Subir pra cobertura ➡️</button>` : ''}
-      `;
+      spots.innerHTML = [
+        !st.elevatorUnlocked ? `<button type="button" class="s2-spot-btn" data-bar-act="badge_reader">🪪 Leitor de crachá</button>` : '',
+        st.elevatorUnlocked ? `<button type="button" class="s2-spot-btn" id="s2-el-top">👑 Subir pra cobertura ➡️</button>` : '',
+      ].join('');
       document.getElementById('s2-el-top')?.addEventListener('click', () => {
         playCardboardCreak();
         st.room = 'penthouse';
@@ -1657,7 +1728,9 @@ export function runStory2Princesa({
         `;
       }
       spots.innerHTML = !st.guardCleared
-        ? `<button type="button" class="s2-spot-btn" data-bar-act="princess">👑 Falar com a Princesa</button>`
+        ? canInteractWithActor('princesa')
+          ? `<button type="button" class="s2-spot-btn" data-bar-act="princess">👑 Falar com a Princesa</button>`
+          : ''
         : `<button type="button" class="s2-spot-btn" data-bar-act="take_book" style="background:#be185d; color:#fff; border-color:#fde047;">📕 Pegar o Livro e Voltar pra Caverna</button>`;
     }
 

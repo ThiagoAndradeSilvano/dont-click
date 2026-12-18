@@ -316,6 +316,10 @@ export function openBookReaderModal(
   modal.id = 'book-reader-modal';
   modal.className = 'book-modal-backdrop';
   modal.innerHTML = `
+    <div class="operator-feed br-operator-feed log-idle">
+      <span class="operator-tag">log</span>
+      <span class="br-operator-msg" data-operator-overlay="book"></span>
+    </div>
     <div class="book-open-spread ${meta.themeClass} has-spread" data-book="${bookId}" style="--spread:url('/cave/book_${String(bookId).replace('book_', '')}_spread.webp')">
       <div class="book-page book-page-left">
         <div class="book-left-top">
@@ -775,8 +779,8 @@ const ENTRY_LOG = {
     },
   },
   2: {
-    at: 0,
-    delay: 650,
+    at: 'title',
+    delay: 1150,
     async say(sor, duck) {
       const hasVoice = await fetch('/voices/story2_entrada.mp3', { method: 'HEAD' })
         .then((r) => r.ok && (r.headers.get('content-type') || '').includes('audio'))

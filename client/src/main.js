@@ -1,9 +1,9 @@
+import { initRiddleGate, syncRiddleGate, isRiddleOpen } from './riddleGate.js';
 import './stories.css';
 import { BOOKS_META, openBookReaderModal, openFinalShelfModal, launchStory, stopActiveStory } from './stories/storyRegistry.js';
 import { createTroteScope, TROTE_RUNNERS } from './trote.js';
 import { renderSantuarioScreen, stopSantuario } from './santuario/santuario.js';
 import { renderArquivoScreen, stopArquivo } from './arquivo/arquivo.js';
-import { initRiddleGate, syncRiddleGate, isRiddleOpen } from './riddleGate.js';
 import { openHintModal, openUselessClickerHintModal } from './hintWidget.js';
 import { playBgm, stopBgm, duckBgm } from './soundtracks.js';
 import {
@@ -336,11 +336,19 @@ const IDLE_NUDGE_SECOND_MS = 95000;
 const IDLE_NUDGE_MIN_GAP_MS = 75000;
 let lastIdleNudgeAt = 0;
 
+function getOperatorMsgEl() {
+  const brMsg = document.querySelector('#book-reader-modal [data-operator-overlay="book"]');
+  if (brMsg) return brMsg;
+  const siMsg = document.querySelector('.si:not(.out) [data-operator-overlay="si"]');
+  if (siMsg) return siMsg;
+  return document.getElementById('operator-msg');
+}
+
 function canIdleNudge() {
   if (isOverheatedLocal || document.hidden || isVoiceSpeakingNow || isRiddleOpen()) return false;
-  if (!isLogPresentOnScreen() || !document.getElementById('operator-msg')) return false;
+  if (!isLogPresentOnScreen() || !getOperatorMsgEl()) return false;
   // Não atropela a intro da caverna, prólogo de livro aberto nem livro/enigma aberto na tela
-  if (document.querySelector('.csb-intro') || document.getElementById('story-portal-overlay')) return false;
+  if (document.querySelector('.csb-intro') || document.querySelector('.si') || document.querySelector('.bk2') || document.getElementById('story-portal-overlay')) return false;
   if (document.getElementById('book-reader-modal') || document.getElementById('final-shelf-modal')) return false;
   if (Date.now() - lastIdleNudgeAt < IDLE_NUDGE_MIN_GAP_MS) return false;
   return true;
@@ -2572,7 +2580,7 @@ async function processRemarkQueue() {
   isProcessingQueue = true;
 
   while (remarkQueue.length > 0) {
-    const el = document.getElementById('operator-msg');
+    const el = getOperatorMsgEl();
     if (!el) {
       remarkQueue.length = 0;
       break;
@@ -5246,11 +5254,15 @@ function renderCaveChapterScreen(savedCave = null, { justFell = false, justEarne
     })();
   } else {
     playBgm('cave', { fadeInSec: 1.8 });
-    if (remark) {
-      setOperatorRemark(remark, { delayBefore: 250, priority: 'urgent' });
-    }
     if (justEarnedBook) {
-      setTimeout(() => openBookFromBag(justEarnedBook), 450);
+      setTimeout(() => {
+        openBookFromBag(justEarnedBook);
+        if (remark) {
+          setOperatorRemark(remark, { delayBefore: 260, priority: 'urgent', key: true });
+        }
+      }, 420);
+    } else if (remark) {
+      setOperatorRemark(remark, { delayBefore: 250, priority: 'urgent', key: true });
     }
     resetIdleChillTimer();
   }
@@ -5658,7 +5670,7 @@ function typeLogNow(steps) {
   remarkQueue.length = 0;
   remarkTypingId += 1;
   isProcessingQueue = false;
-  const el = document.getElementById('operator-msg');
+  const el = getOperatorMsgEl();
   if (!el) return Promise.resolve();
   el.textContent = '';
   return humanTypeSequence(el, steps);

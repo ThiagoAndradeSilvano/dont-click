@@ -8,6 +8,27 @@
 const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 let currentBgm = null; // { id, ctx, master, baseVol, timer, unlock, ducked }
+let gateSilenced = false;
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('naoclique:gate', (ev) => {
+    gateSilenced = Boolean(ev?.detail?.open);
+    if (!currentBgm) return;
+    const { ctx, master, baseVol, ducked } = currentBgm;
+    try {
+      const now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      if (gateSilenced) {
+        master.gain.setValueAtTime(0.0001, now);
+        if (ctx.state === 'running') ctx.suspend().catch(() => {});
+      } else {
+        const target = ducked ? Math.max(0.012, baseVol * 0.16) : baseVol;
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(target, now + 1.3);
+      }
+    } catch {}
+  });
+}
 
 function makeReverb(ctx, seconds = 2.6, cutoffHz = 2200, decay = 2.5) {
   const len = Math.floor(ctx.sampleRate * seconds);
@@ -474,7 +495,9 @@ export function playBgm(trackId, { fadeInSec = 1.8 } = {}) {
 
   const master = ctx.createGain();
   master.gain.setValueAtTime(0.0001, ctx.currentTime);
-  master.gain.linearRampToValueAtTime(spec.vol, ctx.currentTime + fadeInSec);
+  if (!gateSilenced) {
+    master.gain.linearRampToValueAtTime(spec.vol, ctx.currentTime + fadeInSec);
+  }
   master.connect(ctx.destination);
 
   const dry = ctx.createGain();
@@ -490,6 +513,7 @@ export function playBgm(trackId, { fadeInSec = 1.8 } = {}) {
   const inst = createInstruments(ctx, dry, rev.in);
 
   const unlock = () => {
+    if (gateSilenced) return;
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   };
   ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, unlock, { capture: true }));
@@ -506,10 +530,10 @@ export function playBgm(trackId, { fadeInSec = 1.8 } = {}) {
   currentBgm = state;
 
   const tick = () => {
-    if (currentBgm !== state) return;
+    if (currentBgm !== state || gateSilenced) return;
     try { spec.schedule(inst); } catch {}
   };
-  tick();
+  if (!gateSilenced) tick();
   state.timer = setInterval(tick, spec.loopSec * 1000);
 }
 

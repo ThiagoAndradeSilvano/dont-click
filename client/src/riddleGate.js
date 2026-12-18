@@ -13,10 +13,21 @@ import { openHintModal } from './hintWidget.js';
 // --- som + loops de animação: guarda AudioContexts e pausa requestAnimationFrame dos livros/minijogos
 // enquanto a Tela Preta estiver aberta, para o jogador poder clicar no disquete até no meio de um conto de ação!
 const CONTEXTS = new Set();
+let gateAudioFrozen = false;
 const NativeAC = window.AudioContext || window.webkitAudioContext;
 if (NativeAC && !NativeAC.__rgTracked) {
   class TrackedAC extends NativeAC {
-    constructor(...args) { super(...args); CONTEXTS.add(this); }
+    constructor(...args) {
+      super(...args);
+      CONTEXTS.add(this);
+      if (gateAudioFrozen) {
+        try { NativeAC.prototype.suspend.call(this); } catch {}
+      }
+    }
+    resume() {
+      if (gateAudioFrozen) return Promise.resolve();
+      return NativeAC.prototype.resume.call(this);
+    }
   }
   TrackedAC.__rgTracked = true;
   if (window.AudioContext) window.AudioContext = TrackedAC;
@@ -513,11 +524,25 @@ function showDisk(disk, { silent = false } = {}) {
 // ---------------------------------------------------------------- congela o jogo por baixo
 function freeze() {
   if (frozen) return;
+  gateAudioFrozen = true;
   rafFrozen = true;
-  const media = [...document.querySelectorAll('audio, video')].filter((m) => !m.paused);
+  window.dispatchEvent(new CustomEvent('naoclique:gate', { detail: { open: true } }));
+  const media = [...document.querySelectorAll('audio, video')].filter((m) => !m.closest('.rg-root') && !m.paused);
   media.forEach((m) => { try { m.pause(); } catch {} });
-  const ctxs = [...CONTEXTS].filter((c) => c.state === 'running');
-  ctxs.forEach((c) => { try { c.suspend(); } catch {} });
+  const blockMediaPlay = (e) => {
+    const t = e.target;
+    if (gateAudioFrozen && (t instanceof HTMLMediaElement) && !t.closest('.rg-root')) {
+      try { t.pause(); } catch {}
+    }
+  };
+  document.addEventListener('play', blockMediaPlay, true);
+  const ctxs = [...CONTEXTS].filter((c) => c.state !== 'closed');
+  ctxs.forEach((c) => {
+    try {
+      if (NativeAC?.prototype?.suspend) NativeAC.prototype.suspend.call(c);
+      else c.suspend();
+    } catch {}
+  });
   try { if (document.pointerLockElement) document.exitPointerLock(); } catch {}
   const block = (e) => {
     if (e.key === 'Escape' && document.getElementById('dc-hint-modal')) return;
@@ -528,21 +553,28 @@ function freeze() {
     if (!inside && !e.ctrlKey && !e.metaKey) e.preventDefault(); // Ctrl+A / Ctrl+C continuam valendo na página preta
   };
   ['keydown', 'keyup', 'keypress'].forEach((k) => window.addEventListener(k, block, true));
-  frozen = { media, ctxs, block, title: document.title };
-  window.dispatchEvent(new CustomEvent('naoclique:gate', { detail: { open: true } }));
+  frozen = { media, ctxs, block, blockMediaPlay, title: document.title };
 }
 function unfreeze() {
   stopBlackMusic(0.9);
   if (!frozen) return;
   const f = frozen; frozen = null;
+  gateAudioFrozen = false;
   rafFrozen = false;
+  document.removeEventListener('play', f.blockMediaPlay, true);
   if (PAUSED_RAFS.size && NativeRAF) {
     const cbs = [...PAUSED_RAFS.values()];
     PAUSED_RAFS.clear();
     cbs.forEach((cb) => NativeRAF(cb));
   }
   ['keydown', 'keyup', 'keypress'].forEach((k) => window.removeEventListener(k, f.block, true));
-  f.ctxs.forEach((c) => { try { c.resume(); } catch {} });
+  f.ctxs.forEach((c) => {
+    if (c.state === 'closed') return;
+    try {
+      if (NativeAC?.prototype?.resume) NativeAC.prototype.resume.call(c);
+      else c.resume();
+    } catch {}
+  });
   f.media.forEach((m) => { try { m.play(); } catch {} });
   document.title = f.title;
   window.dispatchEvent(new CustomEvent('naoclique:gate', { detail: { open: false } }));
